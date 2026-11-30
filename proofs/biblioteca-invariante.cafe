@@ -113,10 +113,189 @@ open PROVA-BIBLIOTECA .
 close
 
 -- ============================================================
--- [3] INVARIANTE: Validade da biblioteca é preservada
+-- [3] LEMA: Empréstimos válidos é preservado pela inserção de 
+-- usuário
 -- ============================================================
 -- ============================================================
--- [3] Caso Base: B = bibliotecaVazia
+-- [3] Caso Base: ES = semEmprestimo
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a  : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op u  : -> Usuario .
+
+  -- Prova:
+  set trace on
+  red emprestimosValidos?(biblioteca(a, u us, semEmprestimo)) .
+  set trace off
+close
+
+-- ============================================================
+-- [3] Caso Indutivo:
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es' : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+  op u   : -> Usuario .
+
+  -- Hipóteses:
+  eq pertenceAcervo?(lid, a) = true .
+  eq pertence?(uid, us) = true .
+
+  -- Hipótese de indução:
+  eq emprestimosValidos?(biblioteca(a, u us, es')) = true .
+
+  -- Prova:
+  set trace on
+  red emprestimosValidos?(biblioteca(a, u us, emprestar(lid, uid) es')) .
+  set trace off
+close
+
+-- ============================================================
+-- [4] LEMA: Empréstimos válidos é preservado pela remoção de 
+-- usuário sem empréstimos
+-- ============================================================
+-- ============================================================
+-- [4] Caso Base: ES = semEmprestimo
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op uid : -> UsuarioId .
+
+  -- Prova:
+  set trace on
+  red emprestimosValidos?(biblioteca(a, removerUsuario(uid, us), semEmprestimo)) .
+  set trace off
+close
+
+-- ============================================================
+-- [4] Caso Indutivo:
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op  a         : -> Acervo .
+  op  us        : -> ConjuntoUsuarios .
+  op  es'       : -> ConjuntoEmprestimos .
+  op lid        : -> LivroId .
+  ops uid1 uid2 : -> UsuarioId .
+
+  -- Hipóteses:
+  eq pertence?(uid2, us) = true .
+  eq pertenceAcervo?(lid, a) = true .
+  eq (uid1 == uid2) = false .
+  eq temLivro?(uid1, emprestar(lid, uid2) es') = false .
+
+  -- Hipótese de indução:
+  eq emprestimosValidos?(
+    biblioteca(a, removerUsuario(uid1, us), es')
+  ) = true .
+
+  -- Derivados de lemas:
+  eq pertence?(uid2, removerUsuario(uid1, us)) = true .
+
+  -- Prova:
+  set trace on
+  red emprestimosValidos?(biblioteca(
+   a, removerUsuario(uid1, us), emprestar(lid, uid2) es')
+  ) .
+  set trace off
+close
+
+-- ============================================================
+-- [5] LEMA: Empréstimos válidos é preservado pela devolução de 
+-- um livro
+-- ============================================================
+-- ============================================================
+-- [5] Caso Base: ES = semEmprestimo
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op lid : -> LivroId .
+
+  -- Prova:
+  set trace on
+  red emprestimosValidos?(
+    biblioteca(
+      a, us, devolver(lid, semEmprestimo)
+    )
+  ) .
+  set trace off
+close
+
+-- ============================================================
+-- [5] Caso Indutivo (1): topo
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op  a         : -> Acervo .
+  op  us        : -> ConjuntoUsuarios .
+  op  es'       : -> ConjuntoEmprestimos .
+  ops lid1 lid2 : -> LivroId .
+  op  uid       : -> UsuarioId .
+
+  -- Hipóteses:
+  eq (lid1 == lid2) = true .
+
+  -- Hipótese de indução:
+  eq emprestimosValidos?(
+    biblioteca(a, us, devolver(lid1, es'))
+  ) = true .
+
+  -- Prova:
+  set trace on
+  red emprestimosValidos?(
+    biblioteca(
+      a, us, devolver(lid1, emprestar(lid2, uid) es')
+    )
+  ) .
+  set trace off
+close
+
+-- ============================================================
+-- [5] Caso Indutivo (2): centro
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op  a         : -> Acervo .
+  op  us        : -> ConjuntoUsuarios .
+  op  es'       : -> ConjuntoEmprestimos .
+  ops lid1 lid2 : -> LivroId .
+  op  uid       : -> UsuarioId .
+
+  -- Hipóteses:
+  eq (lid1 == lid2) = false .
+  eq pertence?(uid, us) = true .
+  eq pertenceAcervo?(lid2, a) = true .
+
+  -- Hipótese de indução:
+  eq emprestimosValidos?(
+    biblioteca(a, us, devolver(lid1, es'))
+  ) = true .
+
+  -- Prova:
+  set trace on
+  red emprestimosValidos?(
+    biblioteca(
+      a, us, devolver(lid1, emprestar(lid2, uid) es')
+    )
+  ) .
+  set trace off
+close
+
+-- ============================================================
+-- [6] INVARIANTE: Validade da biblioteca é preservada
+-- ============================================================
+-- ============================================================
+-- [6] Caso Base: B = bibliotecaVazia
 -- ============================================================
 open PROVA-BIBLIOTECA .
   -- Prova:
@@ -126,10 +305,10 @@ open PROVA-BIBLIOTECA .
 close
 
 -- ============================================================
--- [3] Preservação por registrarLivro(l, b)
+-- [6] Preservação por registrarLivro(l, b)
 -- ============================================================
 -- ============================================================
--- [3] Caso indutivo (1): l not in a and l is valid
+-- [6] Caso indutivo (1): l not in a and l is valid
 -- ============================================================
 open PROVA-BIBLIOTECA .
   -- Operandos:
@@ -160,7 +339,7 @@ open PROVA-BIBLIOTECA .
 close
 
 -- ============================================================
--- [3] Caso indutivo (2): l not in a and l is invalid
+-- [6] Caso indutivo (2): l not in a and l is invalid
 -- ============================================================
 open PROVA-BIBLIOTECA .
   -- Operandos:
@@ -189,7 +368,7 @@ close
 
 
 -- ============================================================
--- [3] Caso indutivo (3): l in a
+-- [6] Caso indutivo (3): l in a
 -- ============================================================
 open PROVA-BIBLIOTECA .
   -- Operandos:
@@ -216,10 +395,10 @@ open PROVA-BIBLIOTECA .
 close
 
 -- ============================================================
--- [3] Preservação por removerLivro(lid, b)
+-- [6] Preservação por removerLivro(lid, b)
 -- ============================================================
 -- ============================================================
--- [3] Caso indutivo (1): l in a and l is disponível
+-- [6] Caso indutivo (1): l in a and l is disponível
 -- ============================================================
 open PROVA-BIBLIOTECA .
   -- Operandos:
@@ -252,17 +431,447 @@ open PROVA-BIBLIOTECA .
 close
 
 -- ============================================================
--- [3] Preservação por registrarUsuario(u, b)
+-- [6] Caso indutivo (2): l in a and l not is disponível
 -- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+
+  -- Hipóteses:
+  eq idsUnicos?(a) = true .
+  eq todosValidos?(a) = true . 
+  eq idsUnicos?(us) = true . 
+  eq todosValidos?(us) = true .
+  eq livrosUnicos?(es) = true .
+  eq emprestimosValidos?(biblioteca(a, us, es)) = true .
+
+  -- Condições:
+  eq pertenceAcervo?(lid, a) = true .
+  eq emprestado?(lid, es) = true .
+
+  -- Lemas derivados:
+  eq idsUnicos?(removerDoAcervo(lid, a)) = true .
+  eq todosValidos?(removerDoAcervo(lid, a)) = true .
+
+  -- Prova:
+  set trace on
+  red invValido(removerLivro(lid, biblioteca(a, us, es))) .
+  set trace off
+close
 
 -- ============================================================
--- [3] Preservação por removerUsuario(uid, b)
+-- [6] Caso indutivo (3): l not in a
 -- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+
+  -- Hipóteses:
+  eq idsUnicos?(a) = true .
+  eq todosValidos?(a) = true . 
+  eq idsUnicos?(us) = true . 
+  eq todosValidos?(us) = true .
+  eq livrosUnicos?(es) = true .
+  eq emprestimosValidos?(biblioteca(a, us, es)) = true .
+
+  -- Condições:
+  eq pertenceAcervo?(lid, a) = false .
+
+  -- Lemas derivados:
+  eq idsUnicos?(removerDoAcervo(lid, a)) = true .
+  eq todosValidos?(removerDoAcervo(lid, a)) = true .
+
+  -- Prova:
+  set trace on
+  red invValido(removerLivro(lid, biblioteca(a, us, es))) .
+  set trace off
+close
 
 -- ============================================================
--- [3] Preservação por emprestarLivro(lid, uid, b)
+-- [6] Preservação por registrarUsuario(u, b)
 -- ============================================================
+-- ============================================================
+-- [6] Caso indutivo (1): u not in us and u is valid
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a  : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op u  : -> Usuario .
+
+  -- Hipóteses:
+  eq idsUnicos?(a) = true .
+  eq todosValidos?(a) = true . 
+  eq idsUnicos?(us) = true . 
+  eq todosValidos?(us) = true .
+  eq livrosUnicos?(es) = true .
+  eq emprestimosValidos?(biblioteca(a, us, es)) = true .
+
+  -- Condições:
+  eq pertence?(id(u), us) = false .
+  eq valido?(u) = true .
+
+  -- Lemas derivados:
+  eq emprestimosValidos?(biblioteca(a, u us, es)) = true .  
+
+  -- Prova:
+  set trace on
+  red invValido(registrarUsuario(u, biblioteca(a, us, es))) .
+  set trace off
+close
 
 -- ============================================================
--- [3] Preservação por devolverLivro(lid, uid, b)
+-- [6] Caso indutivo (2): u not in us and u is invalid
 -- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a  : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op u  : -> Usuario .
+
+  -- Hipóteses:
+  eq idsUnicos?(a) = true .
+  eq todosValidos?(a) = true . 
+  eq idsUnicos?(us) = true . 
+  eq todosValidos?(us) = true .
+  eq livrosUnicos?(es) = true .
+  eq emprestimosValidos?(biblioteca(a, us, es)) = true .
+
+  -- Condições:
+  eq pertence?(id(u), us) = false .
+  eq valido?(u) = false .
+
+  -- Prova:
+  set trace on
+  red invValido(registrarUsuario(u, biblioteca(a, us, es))) .
+  set trace off
+close
+
+
+-- ============================================================
+-- [6] Caso indutivo (3): u in us
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a  : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op u  : -> Usuario .
+
+  -- Hipóteses:
+  eq idsUnicos?(a) = true .
+  eq todosValidos?(a) = true . 
+  eq idsUnicos?(us) = true . 
+  eq todosValidos?(us) = true .
+  eq livrosUnicos?(es) = true .
+  eq emprestimosValidos?(biblioteca(a, us, es)) = true .
+
+  -- Condições:
+  eq pertence?(id(u), us) = true .
+
+  -- Prova:
+  set trace on
+  red invValido(registrarUsuario(u, biblioteca(a, us, es))) .
+  set trace off
+close
+
+-- ============================================================
+-- [6] Preservação por removerUsuario(uid, b)
+-- ============================================================
+-- ============================================================
+-- [6] Caso indutivo (1): u in us and u não tem empréstimo
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+  op uid : -> UsuarioId .
+
+  -- Hipóteses:
+  eq idsUnicos?(a) = true .
+  eq todosValidos?(a) = true . 
+  eq idsUnicos?(us) = true . 
+  eq todosValidos?(us) = true .
+  eq livrosUnicos?(es) = true .
+  eq emprestimosValidos?(biblioteca(a, us, es)) = true .
+
+  -- Condições:
+  eq pertence?(uid, us) = true .
+  eq temLivro?(uid, es) = false .
+
+  -- Lemas derivados:
+  eq emprestimosValidos?(biblioteca(a, removerUsuario(uid, us), es)) = true .
+  eq idsUnicos?(removerUsuario(uid, us)) = true .
+  eq todosValidos?(removerUsuario(uid, us)) = true .
+
+  -- Prova:
+  set trace on
+  red invValido(removerUsuario(uid, biblioteca(a, us, es))) .
+  set trace off
+close
+
+-- ============================================================
+-- [6] Caso indutivo (2): u in us and u tem empréstimo
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+  op uid : -> UsuarioId .
+
+  -- Hipóteses:
+  eq idsUnicos?(a) = true .
+  eq todosValidos?(a) = true . 
+  eq idsUnicos?(us) = true . 
+  eq todosValidos?(us) = true .
+  eq livrosUnicos?(es) = true .
+  eq emprestimosValidos?(biblioteca(a, us, es)) = true .
+
+  -- Condições:
+  eq pertence?(uid, us) = true .
+  eq temLivro?(uid, es) = true .
+
+  -- Lemas derivados:
+  eq idsUnicos?(removerUsuario(uid, us)) = true .
+  eq todosValidos?(removerUsuario(uid, us)) = true .
+
+  -- Prova:
+  set trace on
+  red invValido(removerUsuario(uid, biblioteca(a, us, es))) .
+  set trace off
+close
+
+-- ============================================================
+-- [6] Caso indutivo (2): u not in us
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+  op uid : -> UsuarioId .
+
+  -- Hipóteses:
+  eq idsUnicos?(a) = true .
+  eq todosValidos?(a) = true . 
+  eq idsUnicos?(us) = true . 
+  eq todosValidos?(us) = true .
+  eq livrosUnicos?(es) = true .
+  eq emprestimosValidos?(biblioteca(a, us, es)) = true .
+
+  -- Condições:
+  eq pertence?(uid, us) = false .
+  eq temLivro?(uid, es) = false .
+
+  -- Lemas derivados:
+  eq idsUnicos?(removerUsuario(uid, us)) = true .
+  eq todosValidos?(removerUsuario(uid, us)) = true .
+  eq emprestimosValidos?(biblioteca(a, removerUsuario(uid, us), es)) = true .
+
+  -- Prova:
+  set trace on
+  red invValido(removerUsuario(uid, biblioteca(a, us, es))) .
+  set trace off
+close
+
+-- ============================================================
+-- [6] Preservação por emprestarLivro(lid, uid, b)
+-- ============================================================
+-- ============================================================
+-- [6] Caso indutivo (1): livro not in acervo
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+
+  -- Hipóteses:
+  eq idsUnicos?(a) = true .
+  eq todosValidos?(a) = true . 
+  eq idsUnicos?(us) = true . 
+  eq todosValidos?(us) = true .
+  eq livrosUnicos?(es) = true .
+  eq emprestimosValidos?(biblioteca(a, us, es)) = true .
+
+  -- Condições:
+  eq pertenceAcervo?(lid, a) = false . 
+
+  -- Prova:
+  set trace on
+  red invValido(emprestarLivro(lid, uid, biblioteca(a, us, es))) .
+  set trace off
+close
+
+-- ============================================================
+-- [6] Caso indutivo (2): livro emprestado
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+
+  -- Hipóteses:
+  eq idsUnicos?(a) = true .
+  eq todosValidos?(a) = true . 
+  eq idsUnicos?(us) = true . 
+  eq todosValidos?(us) = true .
+  eq livrosUnicos?(es) = true .
+  eq emprestimosValidos?(biblioteca(a, us, es)) = true .
+
+  -- Condições:
+  eq pertenceAcervo?(lid, a) = true .
+  eq emprestado?(lid, es) = true .
+
+  -- Prova:
+  set trace on
+  red invValido(emprestarLivro(lid, uid, biblioteca(a, us, es))) .
+  set trace off
+close
+
+-- ============================================================
+-- [6] Caso indutivo (3): livro disponível e usuário não 
+-- registrado
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+
+  -- Hipóteses:
+  eq idsUnicos?(a) = true .
+  eq todosValidos?(a) = true . 
+  eq idsUnicos?(us) = true . 
+  eq todosValidos?(us) = true .
+  eq livrosUnicos?(es) = true .
+  eq emprestimosValidos?(biblioteca(a, us, es)) = true .
+
+  -- Condições:
+  eq pertenceAcervo?(lid, a) = true . 
+  eq emprestado?(lid, es) = false .
+  eq pertence?(uid, us) = false .
+
+  -- Hipóteses derivadas:
+  eq temLivro?(uid, lid, es) = false .
+
+  -- Prova:
+  set trace on
+  red invValido(emprestarLivro(lid, uid, biblioteca(a, us, es))) .
+  set trace off
+close
+
+-- ============================================================
+-- [6] Caso indutivo (4): livro disponível e usuário registrado
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+
+  -- Hipóteses:
+  eq idsUnicos?(a) = true .
+  eq todosValidos?(a) = true . 
+  eq idsUnicos?(us) = true . 
+  eq todosValidos?(us) = true .
+  eq livrosUnicos?(es) = true .
+  eq emprestimosValidos?(biblioteca(a, us, es)) = true .
+
+  -- Condições:
+  eq pertenceAcervo?(lid, a) = true . 
+  eq emprestado?(lid, es) = false .
+  eq pertence?(uid, us) = true .
+
+  -- Hipóteses derivadas:
+  eq temLivro?(uid, lid, es) = false .
+
+  -- Prova:
+  set trace on
+  red invValido(emprestarLivro(lid, uid, biblioteca(a, us, es))) .
+  set trace off
+close
+
+-- ============================================================
+-- [6] Preservação por devolverLivro(lid, uid, b)
+-- ============================================================
+-- ============================================================
+-- [6] Caso indutivo (1): usuário não tem o livro
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+
+  -- Hipóteses:
+  eq idsUnicos?(a) = true .
+  eq todosValidos?(a) = true . 
+  eq idsUnicos?(us) = true . 
+  eq todosValidos?(us) = true .
+  eq livrosUnicos?(es) = true .
+  eq emprestimosValidos?(biblioteca(a, us, es)) = true .
+
+  -- Condições:
+  eq temLivro?(uid, lid, es) = false . 
+
+  -- Prova:
+  set trace on
+  red invValido(devolverLivro(lid, uid, biblioteca(a, us, es))) .
+  set trace off
+close
+
+-- ============================================================
+-- [6] Caso indutivo (2): usuário tem o livro
+-- ============================================================
+open PROVA-BIBLIOTECA .
+  -- Operandos:
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+
+  -- Hipóteses:
+  eq idsUnicos?(a) = true .
+  eq todosValidos?(a) = true . 
+  eq idsUnicos?(us) = true . 
+  eq todosValidos?(us) = true .
+  eq livrosUnicos?(es) = true .
+  eq emprestimosValidos?(biblioteca(a, us, es)) = true .
+
+  -- Condições:
+  eq temLivro?(uid, lid, es) = true . 
+
+  -- Hipóteses derivadas:
+  eq emprestimosValidos?(
+    biblioteca(a, us, devolver(lid, es))
+  ) = true .
+  eq livrosUnicos?(devolver(lid, es)) = true .
+
+  -- Prova:
+  set trace on
+  red invValido(devolverLivro(lid, uid, biblioteca(a, us, es))) .
+  set trace off
+close

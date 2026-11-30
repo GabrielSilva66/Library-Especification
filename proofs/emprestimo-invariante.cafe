@@ -1,0 +1,318 @@
+cd spec
+in emprestimo.mod
+cd ..
+
+-- ============================================================
+-- Módulo auxiliar da prova
+-- ============================================================
+mod! PROVA-EMPRESTIMO {
+  protecting(EMPRESTIMO)
+
+  pred lemaNaoEmprestadoNaoTemLivro : UsuarioId LivroId ConjuntoEmprestimos
+  pred lemaNaoEmprestadoDevolver : LivroId LivroId ConjuntoEmprestimos
+  pred lemaLivrosUnicosPreservaPelaDevolucao : LivroId ConjuntoEmprestimos
+
+  vars LID LID1 LID2 : LivroId
+  var  ES            : ConjuntoEmprestimos
+  var  UID           : UsuarioId
+
+  -- Lemas:
+  eq lemaNaoEmprestadoNaoTemLivro(UID, LID, ES) = 
+    (not emprestado?(LID, ES)) 
+    implies (not temLivro?(UID, LID, ES)) .
+
+  eq lemaNaoEmprestadoDevolver(LID1, LID2, ES) =
+    (not emprestado?(LID2, ES))
+    implies (not emprestado?(LID2, devolver(LID1, ES))) .
+
+  eq lemaLivrosUnicosPreservaPelaDevolucao(LID, ES) = 
+    livrosUnicos?(ES)
+    implies livrosUnicos?(devolver(LID, ES)) .
+}
+
+-- ============================================================
+-- [1] LEMA: Se um livro não estiver emprestado a ninguém,
+-- então um usuário específico não possui o livro
+-- ============================================================
+-- ============================================================
+-- [1] Caso Base: ES = iniciarEmprestimos = semEmprestimo
+-- ============================================================
+open PROVA-EMPRESTIMO .
+  -- Operandos:
+  op uid : -> UsuarioId .
+  op lid : -> LivroId .
+
+  -- Prova:
+  set trace on
+  red lemaNaoEmprestadoNaoTemLivro(uid, lid, semEmprestimo) .
+  set trace off
+close
+
+-- ============================================================
+-- [1] Caso Indutivo (1): livro emprestado no topo
+-- ============================================================
+open PROVA-EMPRESTIMO .
+  -- Operandos:
+  op  es'       : -> ConjuntoEmprestimos .
+  ops uid1 uid2 : -> UsuarioId .
+  op  lid       : -> LivroId .
+
+  -- Prova:
+  set trace on
+  red lemaNaoEmprestadoNaoTemLivro(
+    uid1, lid, emprestar(lid, uid2) es'
+  )  .
+  set trace off
+close
+
+-- ============================================================
+-- [1] Caso Indutivo (2): livro emprestado diferente do topo
+-- ============================================================
+open PROVA-EMPRESTIMO .
+  -- Operandos:
+  op  es'       : -> ConjuntoEmprestimos .
+  ops uid1 uid2 : -> UsuarioId .
+  ops lid1 lid2 : -> LivroId .
+
+  -- Hipóteses:
+  eq (lid1 == lid2) = false .
+  eq emprestado?(lid1, es') = true . 
+
+  -- Prova:
+  set trace on
+  red lemaNaoEmprestadoNaoTemLivro(
+    uid1, lid1, emprestar(lid2, uid2) es'
+  )  .
+  set trace off
+close
+
+-- ============================================================
+-- [1] Caso Indutivo (3): livro não emprestado diferente do 
+-- topo
+-- ============================================================
+open PROVA-EMPRESTIMO .
+  -- Operandos:
+  op  es'       : -> ConjuntoEmprestimos .
+  ops uid1 uid2 : -> UsuarioId .
+  ops lid1 lid2 : -> LivroId .
+
+  -- Hipóteses:
+  eq (lid1 == lid2) = false .
+  eq emprestado?(lid1, es') = false . 
+  eq temLivro?(uid1, lid1, es') = false .
+
+  -- Prova:
+  set trace on
+  red lemaNaoEmprestadoNaoTemLivro(
+    uid1, lid1, emprestar(lid2, uid2) es'
+  )  .
+  set trace off
+close
+
+-- ============================================================
+-- [2] LEMA: Devolver um livro não torna outro livro emprestado
+-- ============================================================
+-- ============================================================
+-- [2] Caso Base: ES = semEmprestimo
+-- ============================================================
+open PROVA-EMPRESTIMO .
+  -- Operandos:
+  ops lid1 lid2 : -> LivroId .
+
+  -- Prova:
+  set trace on
+  red lemaNaoEmprestadoDevolver(lid1, lid2, semEmprestimo) .
+  set trace off
+close
+
+-- ============================================================
+-- [2] Caso Indutivo (1): lid1 == lid2 no topo
+-- ============================================================
+open PROVA-EMPRESTIMO .
+  -- Operandos:
+  op es' : -> ConjuntoEmprestimos .
+  op uid : -> UsuarioId .
+  op lid : -> LivroId .
+
+  -- Prova:
+  set trace on
+  red lemaNaoEmprestadoDevolver(lid, lid, emprestar(lid, uid) es') .
+  set trace off
+close
+
+-- ============================================================
+-- [2] Caso Indutivo (2): lid1 no topo, lid1 /= lid2, lid2 em es'
+-- ============================================================
+open PROVA-EMPRESTIMO .
+  -- Operandos:
+  op  es'       : -> ConjuntoEmprestimos .
+  op  uid       : -> UsuarioId .
+  ops lid1 lid2 : -> LivroId .
+
+  -- Hipóteses:
+  eq (lid1 == lid2) = false .
+  eq emprestado?(lid2, es') = true .
+
+  -- Prova:
+  set trace on
+  red lemaNaoEmprestadoDevolver(lid1, lid2, emprestar(lid1, uid) es') .
+  set trace off
+close
+
+-- ============================================================
+-- [2] Caso Indutivo (3): lid1 no topo, lid1 /= lid2, lid2 fora de es'
+-- ============================================================
+open PROVA-EMPRESTIMO .
+  -- Operandos:
+  op  es'       : -> ConjuntoEmprestimos .
+  op  uid       : -> UsuarioId .
+  ops lid1 lid2 : -> LivroId .
+
+  -- Hipóteses:
+  eq (lid1 == lid2) = false .
+  eq emprestado?(lid2, es') = false .
+
+  -- Hipótese de indução:
+  eq emprestado?(lid2, devolver(lid1, es')) = false .
+
+  -- Prova:
+  set trace on
+  red lemaNaoEmprestadoDevolver(lid1, lid2, emprestar(lid1, uid) es') .
+  set trace off
+close
+
+-- ============================================================
+-- [2] Caso Indutivo (4): lid2 no topo, lid1 /= lid2
+-- ============================================================
+open PROVA-EMPRESTIMO .
+  -- Operandos:
+  op  es'       : -> ConjuntoEmprestimos .
+  op  uid       : -> UsuarioId .
+  ops lid1 lid2 : -> LivroId .
+
+  -- Hipóteses:
+  eq (lid1 == lid2) = false .
+
+  -- Prova:
+  set trace on
+  red lemaNaoEmprestadoDevolver(lid1, lid2, emprestar(lid2, uid) es') .
+  set trace off
+close
+
+-- ============================================================
+-- [2] Caso Indutivo (5): lid3 no topo (lid3 /= lid1, lid3 /= lid2),
+-- lid2 em es'
+-- ============================================================
+open PROVA-EMPRESTIMO .
+  -- Operandos:
+  op  es'            : -> ConjuntoEmprestimos .
+  op  uid            : -> UsuarioId .
+  ops lid1 lid2 lid3 : -> LivroId .
+
+  -- Hipóteses:
+  eq (lid1 == lid3) = false .
+  eq (lid2 == lid3) = false .
+  eq emprestado?(lid2, es') = true .
+
+  -- Prova:
+  set trace on
+  red lemaNaoEmprestadoDevolver(lid1, lid2, emprestar(lid3, uid) es') .
+  set trace off
+close
+
+-- ============================================================
+-- [2] Caso Indutivo (6): lid3 no topo (lid3 /= lid1, lid3 /= lid2),
+-- lid2 fora de es'
+-- ============================================================
+open PROVA-EMPRESTIMO .
+  -- Operandos:
+  op  es'            : -> ConjuntoEmprestimos .
+  op  uid            : -> UsuarioId .
+  ops lid1 lid2 lid3 : -> LivroId .
+
+  -- Hipóteses:
+  eq (lid1 == lid3) = false .
+  eq (lid2 == lid3) = false .
+  eq emprestado?(lid2, es') = false .
+
+  -- Hipótese de indução:
+  eq emprestado?(lid2, devolver(lid1, es')) = false .
+
+  -- Prova:
+  set trace on
+  red lemaNaoEmprestadoDevolver(lid1, lid2, emprestar(lid3, uid) es') .
+  set trace off
+close
+
+-- ============================================================
+-- [3] LEMA: A condição livros únicos é preservada pela
+-- devolução
+-- ============================================================
+-- ============================================================
+-- [3] Caso Base: ES = iniciarEmprestimos = semEmprestimo
+-- ============================================================
+open PROVA-EMPRESTIMO .
+  -- Operandos:
+  op lid : -> LivroId .
+
+  -- Prova:
+  set trace on
+  red lemaLivrosUnicosPreservaPelaDevolucao(
+    lid, semEmprestimo
+  ) .
+  set trace off
+close
+
+-- ============================================================
+-- [3] Caso Indutivo (1): livro devolvido no topo (lid1 == lid2)
+-- ============================================================
+open PROVA-EMPRESTIMO .
+  -- Operandos:
+  op es' : -> ConjuntoEmprestimos .
+  op uid : -> UsuarioId .
+  op lid : -> LivroId .
+
+  -- Hipóteses sobre es' (abertura de livrosUnicos?(emprestar(lid, uid) es')):
+  eq emprestado?(lid, es') = false .
+  eq livrosUnicos?(es') = true .
+
+  -- Hipótese de indução:
+  eq livrosUnicos?(devolver(lid, es')) = true .
+
+  -- Prova:
+  set trace on
+  red lemaLivrosUnicosPreservaPelaDevolucao(
+    lid, emprestar(lid, uid) es'
+  ) .
+  set trace off
+close
+
+-- ============================================================
+-- [3] Caso Indutivo (2): livro diferente do topo (lid1 /= lid2)
+-- ============================================================
+open PROVA-EMPRESTIMO .
+  -- Operandos:
+  op  es'       : -> ConjuntoEmprestimos .
+  op  uid       : -> UsuarioId .
+  ops lid1 lid2 : -> LivroId .
+
+  -- Condição do caso:
+  eq (lid1 == lid2) = false .
+
+  -- Hipóteses sobre es' (abertura de livrosUnicos?(emprestar(lid2, uid) es')):
+  eq emprestado?(lid2, es') = false .
+  eq livrosUnicos?(es') = true .
+
+  -- Hipótese de indução:
+  eq livrosUnicos?(devolver(lid1, es')) = true .
+
+  -- Derivado do lema [2] (lemaNaoEmprestadoDevolver):
+  eq emprestado?(lid2, devolver(lid1, es')) = false .
+
+  -- Prova:
+  set trace on
+  red lemaLivrosUnicosPreservaPelaDevolucao(
+    lid1, emprestar(lid2, uid) es'
+  ) .
+  set trace off
+close

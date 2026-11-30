@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Executa os proof scores em proofs/ e exibe um resumo limpo das reduções."""
 import argparse
+from dataclasses import dataclass, field
 from pathlib import Path
 import re
 import shutil
@@ -8,15 +9,65 @@ import subprocess
 import sys
 
 
+RE_RED_START = re.compile(r"^\s*red\s+(.*)$")
 RE_REDUCE_START = re.compile(r"^-- reduce in [^:]+:\s*(.+?)\s*$")
 RE_TIMING = re.compile(r"^\(\d+\.\d+\s+sec\s+for\s+parse,")
-RE_DIAGNOSTIC = re.compile(r"\[(?:Error|Warning)\]|Caught an exception", re.IGNORECASE)
+RE_DIAGNOSTIC = re.compile(
+    r"\[(?:Error|Warning)\]|Caught an exception|\*\* Exiting CafeOBJ",
+    re.IGNORECASE,
+)
 
 
-def extract_reductions(output: str) -> list[tuple[str, str]]:
-    """Extrai pares (expressão, resultado_final) da saída do CafeOBJ."""
-    results: list[tuple[str, str]] = []
+@dataclass
+class ExpectedReduction:
+    index: int
+    line: int
+    text: str
+
+
+@dataclass
+class ReductionResult:
+    expr: str
+    value: str
+    diagnostics: list[str] = field(default_factory=list)
+
+
+def extract_expected_reductions(proof_file: Path) -> list[ExpectedReduction]:
+    """Extrai os comandos `red` do arquivo .cafe com número da linha e expressão."""
+    expected: list[ExpectedReduction] = []
+    lines = proof_file.read_text(encoding="utf-8").splitlines()
+    i = 0
+    while i < len(lines):
+        match = RE_RED_START.match(lines[i])
+        if not match:
+            i += 1
+            continue
+
+        start_line = i + 1
+        parts = [match.group(1).strip()]
+        while not parts[-1].endswith(".") and i + 1 < len(lines):
+            i += 1
+            parts.append(lines[i].strip())
+
+        expr_text = " ".join(part for part in parts if part)
+        expected.append(
+            ExpectedReduction(
+                index=len(expected) + 1,
+                line=start_line,
+                text=expr_text,
+            )
+        )
+        i += 1
+
+    return expected
+
+
+def parse_cafeobj_output(output: str) -> tuple[list[ReductionResult], list[str]]:
+    """Extrai resultados das reduções e associa diagnósticos ao ponto em que ocorreram."""
+    results: list[ReductionResult] = []
+    pending_diagnostics: list[str] = []
     current_expr: str | None = None
+    current_diags: list[str] = []
     last_value: str | None = None
 
     for raw_line in output.splitlines():
@@ -24,18 +75,41 @@ def extract_reductions(output: str) -> list[tuple[str, str]]:
         match = RE_REDUCE_START.match(line)
         if match:
             if current_expr is not None:
-                results.append((current_expr, last_value or "<sem resultado>"))
+                results.append(
+                    ReductionResult(
+                        expr=current_expr,
+                        value=last_value or "<sem resultado>",
+                        diagnostics=current_diags,
+                    )
+                )
             current_expr = match.group(1)
+            current_diags = pending_diagnostics
+            pending_diagnostics = []
             last_value = None
             continue
 
+        is_diag = bool(RE_DIAGNOSTIC.search(line))
+
         if current_expr is None:
+            if is_diag:
+                pending_diagnostics.append(line)
             continue
 
         if RE_TIMING.match(line):
-            results.append((current_expr, last_value or "<sem resultado>"))
+            results.append(
+                ReductionResult(
+                    expr=current_expr,
+                    value=last_value or "<sem resultado>",
+                    diagnostics=current_diags,
+                )
+            )
             current_expr = None
+            current_diags = []
             last_value = None
+            continue
+
+        if is_diag:
+            current_diags.append(line)
             continue
 
         # Ignora linhas de trace e metadados para capturar apenas a linha de resultado.
@@ -47,15 +121,20 @@ def extract_reductions(output: str) -> list[tuple[str, str]]:
             last_value = line
 
     if current_expr is not None:
-        results.append((current_expr, last_value or "<sem resultado>"))
+        results.append(
+            ReductionResult(
+                expr=current_expr,
+                value=last_value or "<sem resultado>",
+                diagnostics=current_diags,
+            )
+        )
 
-    return results
+    return results, pending_diagnostics
 
 
 def run_proof_file(executable: str, root: Path, proof_file: Path, verbose: bool) -> bool:
-    expected = len(
-        re.findall(r"^\s*red\s+", proof_file.read_text(encoding="utf-8"), re.MULTILINE)
-    )
+    expected_list = extract_expected_reductions(proof_file)
+    expected = len(expected_list)
     rel_path = proof_file.relative_to(root)
 
     try:
@@ -76,27 +155,54 @@ def run_proof_file(executable: str, root: Path, proof_file: Path, verbose: bool)
     if verbose:
         print(output)
 
-    reductions = extract_reductions(output)
-    diagnostics = RE_DIAGNOSTIC.findall(output)
-    passed = sum(1 for _, val in reductions if val == "(true):Bool")
+    reductions, trailing_diagnostics = parse_cafeobj_output(output)
+    has_diagnostics = bool(trailing_diagnostics) or any(r.diagnostics for r in reductions)
+    passed = sum(
+        1 for r in reductions if r.value == "(true):Bool" and not r.diagnostics
+    )
     ok = (
         expected > 0
         and result.returncode == 0
-        and not diagnostics
+        and not has_diagnostics
         and len(reductions) == expected
         and passed == expected
     )
 
     status = "OK" if ok else "FALHA"
     print(f"=== {rel_path} [{status}: {passed}/{expected}] ===")
-    for idx, (expr, val) in enumerate(reductions, start=1):
-        tag = "PASS" if val == "(true):Bool" else "FAIL"
-        print(f"  [{tag}] #{idx}: {expr} => {val}")
+    for idx, res in enumerate(reductions, start=1):
+        exp = expected_list[idx - 1] if idx <= len(expected_list) else None
+        line_info = f" (linha {exp.line})" if exp else ""
+        is_pass = res.value == "(true):Bool" and not res.diagnostics
+        tag = "PASS" if is_pass else "FAIL"
+        print(f"  [{tag}] #{idx}{line_info}: {res.expr} => {res.value}")
+        if not is_pass and exp:
+            print(f"    Local: {rel_path}:{exp.line}")
+        for diag in res.diagnostics:
+            print(f"    {diag}")
 
-    if diagnostics:
-        print(f"  [AVISO] Diagnósticos encontrados: {len(diagnostics)}")
+    if trailing_diagnostics:
+        next_idx = len(reductions) + 1
+        if next_idx <= expected:
+            exp = expected_list[next_idx - 1]
+            print(f"  [ERRO] #{next_idx} ({rel_path}:{exp.line}): red {exp.text}")
+        else:
+            print(f"  [ERRO] Diagnóstico após a última redução ({rel_path}):")
+        for diag in trailing_diagnostics:
+            print(f"    {diag}")
+
     if len(reductions) != expected:
-        print(f"  [AVISO] Esperadas {expected} reduções, executadas {len(reductions)}.")
+        first_missing = len(reductions) + (2 if trailing_diagnostics else 1)
+        if first_missing <= expected:
+            if first_missing == expected:
+                print(f"  [AVISO] Redução #{expected} não foi executada.")
+            else:
+                print(
+                    f"  [AVISO] Reduções #{first_missing}..#{expected} não foram executadas "
+                    f"(esperadas {expected}, executadas {len(reductions)})."
+                )
+        elif not trailing_diagnostics:
+            print(f"  [AVISO] Esperadas {expected} reduções, executadas {len(reductions)}.")
 
     return ok
 
