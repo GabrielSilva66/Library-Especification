@@ -1,0 +1,329 @@
+cd spec
+in biblioteca.mod
+cd ..
+
+-- ============================================================
+-- Módulo auxiliar da prova de conservação do acervo
+-- ============================================================
+mod! PROVA-CONSERVACAO {
+  protecting(BIBLIOTECA)
+
+  pred invConservacao             : Biblioteca
+  pred lemaNaoAcervoNaoEmprestado : LivroId Acervo ConjuntoUsuarios ConjuntoEmprestimos
+  pred lemaQtdRemoverLivro        : LivroId Acervo
+  pred lemaDispRemoverLivro       : LivroId Acervo ConjuntoEmprestimos
+  pred lemaDispEmprestar          : LivroId Acervo ConjuntoEmprestimos
+  pred lemaQtdRevolver            : LivroId Acervo ConjuntoEmprestimos
+  pred lemaDispDevolver           : LivroId Acervo ConjuntoEmprestimos
+
+  var  B   : Biblioteca
+  var  A   : Acervo
+  var  US  : ConjuntoUsuarios
+  var  ES  : ConjuntoEmprestimos
+  var  LID : LivroId
+
+  -- Invariante principal:
+  -- Em todo estado válido, livros disponíveis + emprestados = total do acervo
+  eq invConservacao(B) = (qtdDisponiveis(B) + qtdEmprestimos(B) == qtdAcervo(B)) .
+
+  eq lemaNaoAcervoNaoEmprestado(LID, A, US, ES) =
+    (emprestimosValidos?(biblioteca(A, US, ES)) and not(pertenceAcervo?(LID, A)))
+    implies not(emprestado?(LID, ES)) .
+
+  eq lemaQtdRemoverLivro(LID, A) =
+    (idsUnicos?(A) and pertenceAcervo?(LID, A))
+    implies (qtdAcervo(A) == 1 + qtdAcervo(removerDoAcervo(LID, A))) .
+
+  eq lemaDispRemoverLivro(LID, A, ES) =
+    (idsUnicos?(A) and pertenceAcervo?(LID, A) and not(emprestado?(LID, ES)))
+    implies (contarDisponiveis(A, ES) == 1 + contarDisponiveis(removerDoAcervo(LID, A), ES)) .
+
+  eq lemaDispEmprestar(LID, A, ES) =
+   (idsUnicos?(A) and pertenceAcervo(LID, A) and not(emprestado?(LID, ES)))
+   implies (contarDisponiveis(A, ES) == 1 + contarDisponiveis(A, emprestar(LID, A, ES))) .
+
+  eq lemaQtdRemover(LID, A, ES)  = 
+   (idsUnicos?(A) and (emprestado?(LID, ES)))
+    implies (qtdEmprestimos(ES) == 1 + qtdEmprestimos(devolver(LID, ES))) .
+
+  eq lemaDispDevolver(LID, A, ES) = 
+   (idsUnicos?(A) and pertenceAcervo?(LID, A) and livrosUnicos(LID, ES) and (emprestado?(LID, ES)))
+    implies (contarDisponiveis(A, ES) + 1 == contarDisponiveis(A, devolverLivro(LID, ES))) .
+}
+
+-- ============================================================
+-- [1] LEMA: Livro fora do acervo não está emprestado 
+-- ============================================================
+
+-- [1] Caso Base
+open PROVA-CONSERVACAO .
+  op lid : -> LivroId .
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+
+  set trace on
+  red lemaNaoAcervoNaoEmprestado(lid, a, us, semEmprestimo) .
+  set trace off
+close
+
+-- [1] Caso Indutivo (1): topo da lista é o próprio lid
+open PROVA-CONSERVACAO .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es' : -> ConjuntoEmprestimos .
+
+  -- Caso: lid não pertence ao acervo
+  eq pertenceAcervo?(lid, a) = false .
+
+  red lemaNaoAcervoNaoEmprestado(lid, a, us, emprestar(lid, uid) es') .
+close
+
+-- [1] Caso Indutivo (2): topo é lid2 /= lid, lid fora do acervo, es' tem empréstimos válidos
+open PROVA-CONSERVACAO .
+  ops lid lid2 : -> LivroId .
+  op  uid      : -> UsuarioId .
+  op  a        : -> Acervo .
+  op  us       : -> ConjuntoUsuarios .
+  op  es'      : -> ConjuntoEmprestimos .
+
+  -- Caso da análise
+  eq (lid == lid2) = false .
+  eq pertenceAcervo?(lid, a) = false .
+  eq pertenceAcervo?(lid2, a) = true .
+  eq pertence?(uid, us) = true .
+  eq emprestimosValidos?(biblioteca(a, us, es')) = true .
+
+  eq emprestado?(lid, es') = false .
+
+  red lemaNaoAcervoNaoEmprestado(lid, a, us, emprestar(lid2, uid) es') .
+close
+
+-- [1] Caso Indutivo (2b): topo é lid2 /= lid, mas es' NÃO tem empréstimos válidos
+open PROVA-CONSERVACAO .
+  ops lid lid2 : -> LivroId .
+  op  uid      : -> UsuarioId .
+  op  a        : -> Acervo .
+  op  us       : -> ConjuntoUsuarios .
+  op  es'      : -> ConjuntoEmprestimos .
+
+  eq (lid == lid2) = false .
+  eq emprestimosValidos?(biblioteca(a, us, es')) = false .
+
+  red lemaNaoAcervoNaoEmprestado(lid, a, us, emprestar(lid2, uid) es') .
+close
+
+-- [1] Caso Indutivo (3): topo é lid2 /= lid, mas o registro do topo é inválido
+open PROVA-CONSERVACAO .
+  ops lid lid2 : -> LivroId .
+  op  uid      : -> UsuarioId .
+  op  a        : -> Acervo .
+  op  us       : -> ConjuntoUsuarios .
+  op  es'      : -> ConjuntoEmprestimos .
+
+  eq (lid == lid2) = false .
+  eq pertenceAcervo?(lid2, a) = false .
+
+  red lemaNaoAcervoNaoEmprestado(lid, a, us, emprestar(lid2, uid) es') .
+close
+
+-- [1] Caso Indutivo (4): topo é lid2 /= lid, mas usuário do topo não está registrado
+open PROVA-CONSERVACAO .
+  ops lid lid2 : -> LivroId .
+  op  uid      : -> UsuarioId .
+  op  a        : -> Acervo .
+  op  us       : -> ConjuntoUsuarios .
+  op  es'      : -> ConjuntoEmprestimos .
+
+  eq (lid == lid2) = false .
+  eq pertence?(uid, us) = false .
+
+  red lemaNaoAcervoNaoEmprestado(lid, a, us, emprestar(lid2, uid) es') .
+close
+
+-- [1] Caso Indutivo (5): lid pertence ao acervo (antecedente falso)
+open PROVA-CONSERVACAO .
+  ops lid lid2 : -> LivroId .
+  op  uid      : -> UsuarioId .
+  op  a        : -> Acervo .
+  op  us       : -> ConjuntoUsuarios .
+  op  es'      : -> ConjuntoEmprestimos .
+
+  eq pertenceAcervo?(lid, a) = true .
+
+  red lemaNaoAcervoNaoEmprestado(lid, a, us, emprestar(lid2, uid) es') .
+close
+
+-- ============================================================
+-- [2] LEMA: Remover livro existente reduz qtdAcervo em 1
+-- ============================================================
+
+-- [2] Caso Base: A = vazioAcervo
+open PROVA-CONSERVACAO .
+  op lid : -> LivroId .
+
+  red lemaQtdRemoverLivro(lid, vazioAcervo) .
+close
+
+-- [2] Caso Indutivo (1): livro removido está no topo (id(l) == lid)
+open PROVA-CONSERVACAO .
+  op l  : -> Livro .
+  op a' : -> Acervo .
+
+  -- Por idsUnicos?(l a'), id(l) não está em a'
+  eq pertenceAcervo?(id(l), a') = false .
+
+  -- Lema auxiliar local: remover quem não pertence não altera o acervo
+  -- (aqui testamos diretamente quando idsUnicos?(a') = true)
+  eq idsUnicos?(a') = true .
+  eq removerDoAcervo(id(l), a') = a' .
+
+  set trace on
+  red lemaQtdRemoverLivro(id(l), l a') .
+  set trace off
+close
+
+-- [2] Caso Indutivo (2): livro removido não está no topo (lid /= id(l)), mas está em a'
+open PROVA-CONSERVACAO .
+  op lid : -> LivroId .
+  op l   : -> Livro .
+  op a'  : -> Acervo .
+
+  eq (lid == id(l)) = false .
+  eq pertenceAcervo?(id(l), a') = false .
+  eq pertenceAcervo?(lid, a') = true .
+  eq idsUnicos?(a') = true .
+
+  -- Hipótese de indução (aplicada a a', onde idsUnicos?(a') e pertenceAcervo?(lid, a'))
+  eq qtdAcervo(a') = 1 + qtdAcervo(removerDoAcervo(lid, a')) .
+
+  red lemaQtdRemoverLivro(lid, l a') .
+close
+
+-- [2] Caso Indutivo (3): livro não está no topo nem em a' (antecedente falso)
+open PROVA-CONSERVACAO .
+  op lid : -> LivroId .
+  op l   : -> Livro .
+  op a'  : -> Acervo .
+
+  eq (lid == id(l)) = false .
+  eq pertenceAcervo?(lid, a') = false .
+
+  red lemaQtdRemoverLivro(lid, l a') .
+close
+
+-- [2] Caso Indutivo (4): id(l) duplicado em a' (idsUnicos? falso)
+open PROVA-CONSERVACAO .
+  op lid : -> LivroId .
+  op l   : -> Livro .
+  op a'  : -> Acervo .
+
+  eq pertenceAcervo?(id(l), a') = true .
+
+  red lemaQtdRemoverLivro(lid, l a') .
+close
+
+-- ============================================================
+-- [3] LEMA: Remover livro existente e não emprestado reduz contarDisponiveis em 1
+-- ============================================================
+
+-- [3] Caso Base: A = vazioAcervo
+open PROVA-CONSERVACAO .
+  op lid : -> LivroId .
+  op es  : -> ConjuntoEmprestimos .
+
+  red lemaDispRemoverLivro(lid, vazioAcervo, es) .
+close
+
+-- [3] Caso Indutivo (1): livro removido está no topo (id(l) == lid), não emprestado
+open PROVA-CONSERVACAO .
+  op l  : -> Livro .
+  op a' : -> Acervo .
+  op es : -> ConjuntoEmprestimos .
+
+  eq pertenceAcervo?(id(l), a') = false .
+  eq idsUnicos?(a') = true .
+  eq emprestado?(id(l), es) = false .
+  eq removerDoAcervo(id(l), a') = a' .
+
+  set trace on
+  red lemaDispRemoverLivro(id(l), l a', es) .
+  set trace off
+close
+
+-- [3] Caso Indutivo (2): livro no topo (id(l) == lid), mas está emprestado (antecedente falso)
+open PROVA-CONSERVACAO .
+  op l  : -> Livro .
+  op a' : -> Acervo .
+  op es : -> ConjuntoEmprestimos .
+
+  eq emprestado?(id(l), es) = true .
+
+  red lemaDispRemoverLivro(id(l), l a', es) .
+close
+
+-- [3] Caso Indutivo (3): lid /= id(l), lid em a', topo l disponível (não emprestado)
+open PROVA-CONSERVACAO .
+  op lid : -> LivroId .
+  op l   : -> Livro .
+  op a'  : -> Acervo .
+  op es  : -> ConjuntoEmprestimos .
+
+  eq (lid == id(l)) = false .
+  eq pertenceAcervo?(id(l), a') = false .
+  eq pertenceAcervo?(lid, a') = true .
+  eq idsUnicos?(a') = true .
+  eq emprestado?(lid, es) = false .
+  eq emprestado?(id(l), es) = false .
+
+  -- Hipótese de indução (aplicada a a', onde idsUnicos?(a'), pertenceAcervo?(lid, a') e not emprestado?(lid, es))
+  eq contarDisponiveis(a', es) = 1 + contarDisponiveis(removerDoAcervo(lid, a'), es) .
+
+  red lemaDispRemoverLivro(lid, l a', es) .
+close
+
+-- [3] Caso Indutivo (4): lid /= id(l), lid em a', topo l emprestado
+open PROVA-CONSERVACAO .
+  op lid : -> LivroId .
+  op l   : -> Livro .
+  op a'  : -> Acervo .
+  op es  : -> ConjuntoEmprestimos .
+
+  eq (lid == id(l)) = false .
+  eq pertenceAcervo?(id(l), a') = false .
+  eq pertenceAcervo?(lid, a') = true .
+  eq idsUnicos?(a') = true .
+  eq emprestado?(lid, es) = false .
+  eq emprestado?(id(l), es) = true .
+
+  -- Hipótese de indução (aplicada a a', onde idsUnicos?(a'), pertenceAcervo?(lid, a') e not emprestado?(lid, es))
+  eq contarDisponiveis(a', es) = 1 + contarDisponiveis(removerDoAcervo(lid, a'), es) .
+
+  red lemaDispRemoverLivro(lid, l a', es) .
+close
+
+-- [3] Caso Indutivo (5): lid /= id(l), lid fora de a' (antecedente falso)
+open PROVA-CONSERVACAO .
+  op lid : -> LivroId .
+  op l   : -> Livro .
+  op a'  : -> Acervo .
+  op es  : -> ConjuntoEmprestimos .
+
+  eq (lid == id(l)) = false .
+  eq pertenceAcervo?(lid, a') = false .
+
+  red lemaDispRemoverLivro(lid, l a', es) .
+close
+
+-- [3] Caso Indutivo (6): id(l) duplicado em a' (idsUnicos? falso)
+open PROVA-CONSERVACAO .
+  op lid : -> LivroId .
+  op l   : -> Livro .
+  op a'  : -> Acervo .
+  op es  : -> ConjuntoEmprestimos .
+
+  eq pertenceAcervo?(id(l), a') = true .
+
+  red lemaDispRemoverLivro(lid, l a', es) .
+close
