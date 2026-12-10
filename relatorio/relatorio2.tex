@@ -1,0 +1,709 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[provide=*,portuguese-brazil]{babel}
+\usepackage{lmodern}
+\usepackage[margin=1.85cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,longtable,array}
+\usepackage{graphicx}
+\usepackage{xcolor,tcolorbox}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\setcounter{tocdepth}{1}
+\setlist{nosep,leftmargin=1.4em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Ajustes de nomes em português
+\renewcommand{\contentsname}{Sumário}
+\renewcommand{\proofname}{Demonstração}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\appendixname}{Apêndice}
+
+% Ambientes formais (espelhando ref/exemplo.pdf)
+\theoremstyle{definition}
+\newtheorem{definicao}{Definição}
+\newtheorem{lema}{Lema}
+\newtheorem{teorema}{Teorema}
+\newtheorem{corolario}{Corolário}
+\newtheorem{contraexemplo}{Contraexemplo}
+\newtheorem{observacao}{Observação}
+
+% Macros auxiliares
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\step}[1]{\xrightarrow{[\text{#1}]}}
+\newcommand{\pendencia}[1]{%
+  \begin{tcolorbox}[
+    colback=gray!6,
+    colframe=gray!45,
+    boxrule=0.4pt,
+    arc=2pt,
+    left=4pt,
+    right=4pt,
+    top=2pt,
+    bottom=2pt,
+    before skip=3pt,
+    after skip=3pt
+  ]
+  \footnotesize\textbf{A preencher:} #1
+  \end{tcolorbox}%
+}
+
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% Capa
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+  \IfFileExists{Imagens/ufrn-brasao.png}{%
+    \includegraphics[scale=0.05]{Imagens/ufrn-brasao.png}\\[0.6cm]%
+  }{\vspace*{1.5cm}}
+
+  \textbf{\large Universidade Federal do Rio Grande do Norte}\\
+  \textbf{\large Estruturas Algébricas (DIM0167) -- 2026.2}\\
+  {\normalsize Trabalho Prático 2 -- Prof.\ Valdigleis S.\ Costa}
+
+  \vspace*{2.2cm}
+  {\Huge \textbf{Especificação Algébrica de Sistema de Biblioteca em CafeOBJ}}\\[0.4cm]
+  {\large Invariantes, Provas por Reescrita e Análise dos Resultados}
+
+  \vspace*{1.5cm}
+  {\large
+    Amauri Lacerda de Brito Junior\\
+    Kael Amir Pina Paraguassu Silva\\
+    Gabriel Victor da Silva\\
+    Pedro Lucas Medeiros do Nascimento\\
+    Samuel Morais da Rocha e Silva
+  }
+
+  \vfill
+  \normalsize Natal, \today.
+\end{center}
+\end{titlepage}
+
+\tableofcontents
+\vspace{0.6em}
+
+% ============================================================================
+\section{Fundamentos das provas}
+% ============================================================================
+
+\subsection{Notação}
+
+Para simplificar a escrita das demonstrações ao longo deste relatório, utilizamos as seguintes abreviações para os construtores das entidades da especificação (mantendo os identificadores exatos dos módulos em \code{spec/*.mod}):
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Estado global (\code{Biblioteca}):} $B := \code{biblioteca}(A, US, ES)$, em que $A$ tem sort \code{Acervo}, $US$ tem sort \code{ConjuntoUsuarios} e $ES$ tem sort \code{ConjuntoEmprestimos}. O estado inicial é\\ $\code{bibliotecaVazia} = \code{biblioteca}(\code{vazioAcervo}, \code{vazioUsuarios}, \code{semEmprestimo})$.
+  \item \textbf{Livro (\code{Livro}):} $L := \code{livro}(ID, Obra, T, Au, Ano)$, onde $ID : \code{LivroId}$, $Obra : \code{ObraId}$, $T, Au : \code{String}$ e $Ano : \code{Nat}$.
+  \item \textbf{Usuário (\code{Usuario}):} $U := \code{usuario}(UID, N, E)$, onde $UID : \code{UsuarioId}$ e $N, E : \code{String}$.
+  \item \textbf{Constantes simbólicas:} nos blocos \code{open ... close} dos \emph{proof scores}, constantes em minúsculas representam termos arbitrários do respectivo sort: \code{a}, \code{a'} (\code{Acervo}), \code{us}, \code{us'} (\code{ConjuntoUsuarios}), \code{es}, \code{es'} (\code{ConjuntoEmprestimos}), \code{l} (\code{Livro}), \code{u} (\code{Usuario}), \code{lid}, \code{lid1}, \code{lid2} (\code{LivroId}) e \code{uid}, \code{uid1}, \code{uid2} (\code{UsuarioId}).
+\end{itemize}
+
+Um passo de reescrita escrito na forma $t_1 \step{X} t_2$ indica que o termo $t_1$ é reescrito em $t_2$ pela aplicação da equação de rótulo \code{X} (Seção~\ref{sec:rotulos}), da esquerda para a direita, sobre o termo completo ou sobre um de seus subtermos.
+
+\subsection{Regras de prova}
+
+Além das equações definidas nos módulos da especificação, as reduções e derivações apoiam-se nas regras gerais do sistema CafeOBJ:
+
+\begin{description}[leftmargin=1.5em,style=nextline]
+  \item[\code{[IF1]} / \code{[IF2]}] \code{if true then X else Y fi = X} e \code{if false then X else Y fi = Y}. Quando a condição depende de variáveis ou constantes simbólicas, a prova divide-se exaustivamente em dois casos: \code{condição = true} e \code{condição = false}.
+  \item[\code{[Bool]}] Leis do módulo embutido \code{BOOL}: \code{true and X = X}, \code{false and X = false}, \code{true or X = true}, \code{false or X = X}, \code{not true = false}, \code{not false = true}, \code{false implies X = true}, \code{X implies true = true}, bem como simplificações via forma normal (\code{xor}) executadas internamente pelo CafeOBJ. Se \code{X and Y = true}, então \code{X = true} e \code{Y = true}.
+  \item[\code{[Ctor]}] Igualdade operacional (\code{\_==\_}): para qualquer termo reduzido $X$, vale $X == X = \code{true}$; termos formados por construtores distintos são diferentes. Quando igualdades entre constantes abstratas de \code{LivroId} ou \code{UsuarioId} aparecem em condições, a análise de casos explicita \code{(id1 == id2) = true} ou \code{false}.
+  \item[\code{[Arit]}] Fatos da aritmética de \code{NAT} embutida no CafeOBJ: associatividade e comutatividade de $+$, elemento neutro $0 + X = X$, $1 + X = 1 + Y \iff X = Y$, e propriedades de \code{<=}.
+  \item[\code{[AC]}] Casamento módulo associatividade, comutatividade e identidade (\code{assoc comm id:}) nos monóides \code{Acervo} (elemento neutro \code{vazioAcervo}), \code{ConjuntoUsuarios} (elemento neutro \code{vazioUsuarios}) e \code{ConjuntoEmprestimos} (elemento neutro \code{semEmprestimo}).
+  \item[Casos por construtor] Pela semântica inicial dos módulos \code{mod!}, todo termo de \code{Biblioteca} tem a forma \code{biblioteca(a, us, es)} (único construtor \code{constr}), todo \code{Livro} tem a forma \code{livro(ID, Obra, T, Au, Ano)} e todo \code{Usuario} tem a forma \code{usuario(UID, N, E)}.
+  \item[Indução estrutural] Nos lemas e invariantes sobre coleções, provamos $P(\code{vazio})$ (base) e $P(C) \implies P(x\;C)$ (passo, onde $x$ é um elemento e $C$ o restante da coleção). No passo, $P(C)$ é assumida como equação de hipótese de indução \code{[HI]}.
+  \item[Hipóteses e análise de casos (\code{[HI]}, \code{[Caso]})] A hipótese de indução e as condições que caracterizam cada ramo da análise de casos são declaradas como equações dentro de blocos \code{open ... close}, sendo utilizadas como regras de reescrita orientadas da esquerda para a direita.
+\end{description}
+
+\subsection{Estados alcançáveis e invariantes}
+
+\begin{definicao}[Estado alcançável]
+Um estado de \code{Biblioteca} é \emph{alcançável} se for igual a \code{bibliotecaVazia} ou se for obtido a partir de um estado alcançável $B$ pela aplicação de uma das seis operações modificadoras do sistema:
+\begin{itemize}[leftmargin=1.5em]
+  \item \code{registrarLivro(L, B)} e \code{removerLivro(LID, B)};
+  \item \code{registrarUsuario(U, B)} e \code{removerUsuario(UID, B)};
+  \item \code{emprestarLivro(LID, UID, B)} e \code{devolverLivro(LID, UID, B)}.
+\end{itemize}
+\end{definicao}
+
+\begin{definicao}[Invariante e prova por indução sobre alcançabilidade]
+Um \emph{invariante} é um predicado $\code{inv} : \code{Biblioteca} \to \code{Bool}$ que assume o valor \code{true} em todo estado alcançável. Como \code{Biblioteca} possui um único construtor de dados, a prova é conduzida por indução sobre o conjunto de estados alcançáveis:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Caso base:} $\code{inv}(\code{bibliotecaVazia}) = \code{true}$;
+  \item \textbf{Passo indutivo:} para cada uma das seis operações modificadoras $f$, supondo $\code{inv}(B) = \code{true}$ (hipótese de indução \code{[HI]}), demonstra-se que $\code{inv}(f(B, \dots)) = \code{true}$, por análise exaustiva de casos sobre as guardas e uso de lemas auxiliares.
+\end{enumerate}
+Quando um predicado desejado não é suficientemente forte para sustentar o passo indutivo isoladamente, ele é \emph{fortalecido} por conjunção com outras propriedades invariantes até tornar-se indutivo. Adicionalmente, propriedades relacionais que comparam dois estados (antes e depois de uma operação), como a preservação do estado em operações inválidas ($f(B, \dots) == B$), são verificadas por análise exaustiva de casos sobre estados arbitrários.
+\end{definicao}
+
+% ============================================================================
+\section{Rótulos das equações}\label{sec:rotulos}
+% ============================================================================
+
+As tabelas a seguir atribuem rótulos únicos às equações da especificação original em \code{spec/*.mod} (mantida inalterada) e às definições dos módulos auxiliares de prova em \code{proofs/*.cafe}, para citação precisa nas demonstrações e nas tabelas de reescrita.
+
+\paragraph*{Módulos de entidades: \code{LIVRO} e \code{USUARIO}}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}l L{14.2cm}@{}}
+\toprule
+\textbf{Rótulo} & \textbf{Equação (\code{spec/livro.mod} e \code{spec/usuario.mod})} \\
+\midrule
+\code{[LV1]}--\code{[LV5]} & Projeções \code{id}, \code{obra}, \code{titulo}, \code{autor}, \code{ano} sobre \code{livro(ID, Obra, T, A, Ano)} \\
+\code{[LV6]} & \code{valido?(livro(ID, Obra, T, A, Ano)) = (T =/= "") and (A =/= "") and (Ano > 0)} \\
+\code{[US1]}--\code{[US3]} & Projeções \code{id}, \code{nome}, \code{email} sobre \code{usuario(ID, N, E)} \\
+\code{[US4]} & \code{valido?(usuario(ID, N, E)) = (N =/= "") and (E =/= "")} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph*{Módulo \code{ACERVO} (\code{spec/acervo.mod})}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}l L{14.2cm}@{}}
+\toprule
+\textbf{Rótulo} & \textbf{Equação} \\
+\midrule
+\code{[IA]} & \code{iniciarAcervo = vazioAcervo} \\
+\code{[AD]} & \code{adicionarLivro(L, A) = if not(pertenceAcervo?(id(L), A)) and valido?(L) then L A else A fi} \\
+\code{[RA1]} & \code{removerDoAcervo(ID, vazioAcervo) = vazioAcervo} \\
+\code{[RA2]} & \code{removerDoAcervo(ID, L A) = if ID == id(L) then removerDoAcervo(ID, A) else L removerDoAcervo(ID, A) fi} \\
+\code{[BL]} & \code{buscarLivro(ID, A) = resultadoBusca(filtrarId(ID, A))} \\
+\code{[FI1]}--\code{[FI2]} & \code{filtrarId(ID, vazioAcervo) = vazioAcervo}; \code{filtrarId(ID, L A) = if ID == id(L) then L filtrarId(ID, A) else filtrarId(ID, A) fi} \\
+\code{[RB1]}--\code{[RB3]} & \code{resultadoBusca(vazioAcervo) = livroInexistente}; \code{resultadoBusca(L) = L}; \code{resultadoBusca(L L' A) = livroDuplicado} \\
+\code{[QA1]}--\code{[QA2]} & \code{qtdAcervo(vazioAcervo) = 0}; \code{qtdAcervo(L A) = 1 + qtdAcervo(A)} \\
+\code{[QE1]}--\code{[QE2]} & \code{qtdExemplaresObra(O, vazioAcervo) = 0}; \code{qtdExemplaresObra(O, L A)} \\
+\code{[BT1]}--\code{[BT2]} & \code{buscarTitulo(T, vazioAcervo) = vazioAcervo}; \code{buscarTitulo(T, L A)} \\
+\code{[TA1]}--\code{[TA2]} & \code{tituloDeAutor(T, vazioAcervo) = vazioAcervo}; \code{tituloDeAutor(T, L A)} \\
+\code{[PA1]} & \code{pertenceAcervo?(ID, vazioAcervo) = false} \\
+\code{[PA2]} & \code{pertenceAcervo?(ID, L A) = if ID == id(L) then true else pertenceAcervo?(ID, A) fi} \\
+\code{[IU1]} & \code{idsUnicos?(vazioAcervo) = true} \\
+\code{[IU2]} & \code{idsUnicos?(L A) = if pertenceAcervo?(id(L), A) then false else idsUnicos?(A) fi} \\
+\code{[TV1]} & \code{todosValidos?(vazioAcervo) = true} \\
+\code{[TV2]} & \code{todosValidos?(L A) = if not(valido?(L)) then false else todosValidos?(A) fi} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph*{Módulo \code{COLECAO-USUARIOS} (\code{spec/colecao-usuarios.mod})}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}l L{14.2cm}@{}}
+\toprule
+\textbf{Rótulo} & \textbf{Equação} \\
+\midrule
+\code{[IC]} & \code{iniciarColecao = vazioUsuarios} \\
+\code{[AU]} & \code{adicionarUsuario(U, US) = if not(pertence?(id(U), US)) and valido?(U) then U US else US fi} \\
+\code{[RU1]} & \code{removerUsuario(ID, vazioUsuarios) = vazioUsuarios} \\
+\code{[RU2]} & \code{removerUsuario(ID, U US) = if ID == id(U) then removerUsuario(ID, US) else U removerUsuario(ID, US) fi} \\
+\code{[QU1]}--\code{[QU2]} & \code{qtdUsuarios(vazioUsuarios) = 0}; \code{qtdUsuarios(U US) = 1 + qtdUsuarios(US)} \\
+\code{[PU1]} & \code{pertence?(ID, vazioUsuarios) = false} \\
+\code{[PU2]} & \code{pertence?(ID, U US) = if ID == id(U) then true else pertence?(ID, US) fi} \\
+\code{[IUU1]} & \code{idsUnicos?(vazioUsuarios) = true} \\
+\code{[IUU2]} & \code{idsUnicos?(U US) = if pertence?(id(U), US) then false else idsUnicos?(US) fi} \\
+\code{[TVU1]} & \code{todosValidos?(vazioUsuarios) = true} \\
+\code{[TVU2]} & \code{todosValidos?(U US) = if valido?(U) then todosValidos?(US) else false fi} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph*{Módulo \code{EMPRESTIMO} (\code{spec/emprestimo.mod})}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}l L{14.2cm}@{}}
+\toprule
+\textbf{Rótulo} & \textbf{Equação} \\
+\midrule
+\code{[IE]} & \code{iniciarEmprestimos = semEmprestimo} \\
+\code{[EM]} & \code{emprestar(LID, UID, ES) = if temLivro?(UID, LID, ES) then ES else emprestar(LID, UID) ES fi} \\
+\code{[DV1]} & \code{devolver(LID, semEmprestimo) = semEmprestimo} \\
+\code{[DV2]} & \code{devolver(LID, emprestar(LID2, UID) ES) = if LID == LID2 then devolver(LID, ES) else emprestar(LID2, UID) devolver(LID, ES) fi} \\
+\code{[QEM1]}--\code{[QEM2]} & \code{qtdEmprestimos(semEmprestimo) = 0}; \code{qtdEmprestimos(emprestar(LID, UID) ES) = 1 + qtdEmprestimos(ES)} \\
+\code{[EP1]} & \code{emprestado?(LID, semEmprestimo) = false} \\
+\code{[EP2]} & \code{emprestado?(LID, emprestar(LID2, UID) ES) = if LID == LID2 then true else emprestado?(LID, ES) fi} \\
+\code{[TL1]} & \code{temLivro?(UID, LID, semEmprestimo) = false} \\
+\code{[TL2]} & \code{temLivro?(UID, LID, emprestar(LID2, UID2) ES) = if (LID == LID2) and (UID == UID2) then true else temLivro?(UID, LID, ES) fi} \\
+\code{[TU1]} & \code{temLivro?(UID, semEmprestimo) = false} \\
+\code{[TU2]} & \code{temLivro?(UID, emprestar(LID, UID2) ES) = if UID == UID2 then true else temLivro?(UID, ES) fi} \\
+\code{[LU1]} & \code{livrosUnicos?(semEmprestimo) = true} \\
+\code{[LU2]} & \code{livrosUnicos?(emprestar(LID, UID) ES) = if emprestado?(LID, ES) then false else livrosUnicos?(ES) fi} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph*{Módulo \code{BIBLIOTECA} (\code{spec/biblioteca.mod})}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}l L{14.2cm}@{}}
+\toprule
+\textbf{Rótulo} & \textbf{Equação} \\
+\midrule
+\code{[BV]} & \code{bibliotecaVazia = biblioteca(vazioAcervo, vazioUsuarios, semEmprestimo)} \\
+\code{[P1]}--\code{[P3]} & \code{acervo(biblioteca(A,US,ES)) = A}; \code{usuarios(biblioteca(A,US,ES)) = US}; \code{emprestimos(biblioteca(A,US,ES)) = ES} \\
+\code{[RL]} & \code{registrarLivro(L, biblioteca(A,US,ES)) = biblioteca(adicionarLivro(L, A), US, ES)} \\
+\code{[RML]} & \code{removerLivro(LID, biblioteca(A,US,ES)) = if disponivel?(LID, biblioteca(A,US,ES)) then biblioteca(removerDoAcervo(LID, A), US, ES) else biblioteca(A,US,ES) fi} \\
+\code{[RGU]} & \code{registrarUsuario(U, biblioteca(A,US,ES)) = biblioteca(A, adicionarUsuario(U, US), ES)} \\
+\code{[RMU]} & \code{removerUsuario(UID, biblioteca(A,US,ES)) = if not(temLivro?(UID, ES)) then biblioteca(A, removerUsuario(UID, US), ES) else biblioteca(A,US,ES) fi} \\
+\code{[EL]} & \code{emprestarLivro(LID, UID, biblioteca(A,US,ES)) = if disponivel?(LID, biblioteca(A,US,ES)) and usuarioRegistrado?(UID, biblioteca(A,US,ES)) then biblioteca(A, US, emprestar(LID, UID, ES)) else biblioteca(A,US,ES) fi} \\
+\code{[DL]} & \code{devolverLivro(LID, UID, biblioteca(A,US,ES)) = if temLivro?(UID, LID, biblioteca(A,US,ES)) then biblioteca(A, US, devolver(LID, ES)) else biblioteca(A,US,ES) fi} \\
+\code{[QAB]}--\code{[QDB]} & \code{qtdAcervo(B) = qtdAcervo(acervo(B))}; \code{qtdUsuarios(B) = qtdUsuarios(usuarios(B))}; \code{qtdEmprestimos(B) = qtdEmprestimos(emprestimos(B))}; \code{qtdDisponiveis(B) = contarDisponiveis(acervo(B), emprestimos(B))} \\
+\code{[CD1]} & \code{contarDisponiveis(vazioAcervo, ES) = 0} \\
+\code{[CD2]} & \code{contarDisponiveis(L A, ES) = if emprestado?(id(L), ES) then contarDisponiveis(A, ES) else 1 + contarDisponiveis(A, ES) fi} \\
+\code{[PAB]}--\code{[TUB]} & \code{pertenceAcervo?(LID, B) = pertenceAcervo?(LID, acervo(B))}; \code{usuarioRegistrado?(UID, B) = pertence?(UID, usuarios(B))}; \code{emprestado?(LID, B) = emprestado?(LID, emprestimos(B))}; \code{temLivro?(UID, LID, B) = temLivro?(UID, LID, emprestimos(B))}; \code{temLivro?(UID, B) = temLivro?(UID, emprestimos(B))} \\
+\code{[DS]} & \code{disponivel?(LID, B) = pertenceAcervo?(LID, B) and not emprestado?(LID, B)} \\
+\code{[EV1]} & \code{emprestimosValidos?(biblioteca(A,US,semEmprestimo)) = true} \\
+\code{[EV2]} & \code{emprestimosValidos?(biblioteca(A,US,emprestar(LID, UID) ES)) = pertenceAcervo?(LID, A) and pertence?(UID, US) and emprestimosValidos?(biblioteca(A, US, ES))} \\
+\code{[VB]} & \code{valido?(biblioteca(A,US,ES)) = idsUnicos?(A) and todosValidos?(A) and idsUnicos?(US) and todosValidos?(US) and livrosUnicos?(ES) and emprestimosValidos?(biblioteca(A, US, ES))} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph*{Módulos auxiliares de prova (\code{proofs/*.cafe})}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}l L{14.0cm}@{}}
+\toprule
+\textbf{Rótulo} & \textbf{Predicado definido nos módulos \code{PROVA-*}} \\
+\midrule
+\code{[IV-A]} & \code{invValido(A) = idsUnicos?(A) and todosValidos?(A)} (\code{PROVA-ACERVO}) \\
+\code{[IV-U]} & \code{invValido(US) = idsUnicos?(US) and todosValidos?(US)} (\code{PROVA-COLECAO-USUARIOS}) \\
+\code{[IV-B]} & \code{invValido(B) = valido?(B)} (\code{PROVA-BIBLIOTECA}) \\
+\code{[ICONS]} & \code{invConservacao(B) = (qtdDisponiveis(B) + qtdEmprestimos(B) == qtdAcervo(B))} (\code{PROVA-CONSERVACAO}) \\
+\code{[IINV1]}--\code{[IINV6]} & Predicados \code{invRegistrarLivroInvalido}, \dots, \code{invDevolverLivroInvalido} (\code{PROVA-INVALIDAS}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\pendencia{Caso novos predicados sejam introduzidos na revisão da conservação ou no invariante adicional sobre \code{Biblioteca} (Seção~\ref{sec:inv5}), incluir seus rótulos na tabela acima.}
+
+% ============================================================================
+\section{Lemas auxiliares sobre as coleções e empréstimos}
+% ============================================================================
+
+\subsection{Lemas sobre o acervo (\code{acervo-invariante.cafe})}
+\begin{lema}[Preservação de pertinência na remoção de outro livro]
+Se $\code{pertenceAcervo?}(ID_2, A)$ e $ID_1 \neq ID_2$, então:
+\[
+  \code{pertenceAcervo?}(ID_2, \code{removerDoAcervo}(ID_1, A)) = \code{true}.
+\]
+\end{lema}
+\begin{lema}[Não pertinência preservada após remoção]
+Se $\neg \code{pertenceAcervo?}(ID_1, A)$, então:
+\[
+  \neg \code{pertenceAcervo?}(ID_1, \code{removerDoAcervo}(ID_2, A)) = \code{true}.
+\]
+\end{lema}
+\pendencia{Detalhar a estratégia por indução estrutural sobre \code{Acervo} e listar os 7 + 4 casos de \code{proofs/acervo-invariante.cafe}.}
+
+\subsection{Lemas sobre a coleção de usuários (\code{colecao-usuarios-invariante.cafe})}
+\begin{lema}[Preservação de pertinência na remoção de outro usuário]
+Se $\code{pertence?}(ID_2, US)$ e $ID_1 \neq ID_2$, então:
+\[
+  \code{pertence?}(ID_2, \code{removerUsuario}(ID_1, US)) = \code{true}.
+\]
+\end{lema}
+\begin{lema}[Não pertinência de usuário preservada após remoção]
+Se $\neg \code{pertence?}(ID_1, US)$, então:
+\[
+  \neg \code{pertence?}(ID_1, \code{removerUsuario}(ID_2, US)) = \code{true}.
+\]
+\end{lema}
+\pendencia{Detalhar os 7 + 4 casos de \code{proofs/colecao-usuarios-invariante.cafe}.}
+
+\subsection{Lemas sobre empréstimos (\code{emprestimo-invariante.cafe})}
+\begin{lema}[Livro não emprestado não pertence a nenhum usuário]
+\[
+  \neg \code{emprestado?}(LID, ES) \implies \neg \code{temLivro?}(UID, LID, ES).
+\]
+\end{lema}
+\begin{lema}[Devolução não torna outro livro emprestado]
+\[
+  \neg \code{emprestado?}(LID_2, ES) \implies \neg \code{emprestado?}(LID_2, \code{devolver}(LID_1, ES)).
+\]
+\end{lema}
+\begin{lema}[Unicidade de livros preservada pela devolução]
+\[
+  \code{livrosUnicos?}(ES) \implies \code{livrosUnicos?}(\code{devolver}(LID, ES)).
+\]
+\end{lema}
+\pendencia{Detalhar os 4 + 7 + 3 casos de \code{proofs/emprestimo-invariante.cafe}.}
+
+\subsection{Lemas de preservação de \code{emprestimosValidos?} (\code{biblioteca-invariante.cafe})}
+Os cinco lemas provados por indução sobre \code{ConjuntoEmprestimos} em \code{proofs/biblioteca-invariante.cafe} garantem que \code{emprestimosValidos?} é preservado por: (1) inserção de livro no acervo, (2) remoção de livro não emprestado, (3) inserção de usuário, (4) remoção de usuário sem empréstimos ativos e (5) devolução de livro.
+\pendencia{Listar os casos base e passos indutivos dos 5 lemas (11 blocos \code{open ... close}).}
+
+\subsection{Lemas de contagem e conservação (\code{conservacao-invariante.cafe})}
+\pendencia{Descrever os lemas de \code{PROVA-CONSERVACAO} após a revisão e validação final de \code{proofs/conservacao-invariante.cafe} (inclui \code{lemaNaoAcervoNaoEmprestado}, variações de \code{qtdAcervo}/\code{contarDisponiveis}/\code{qtdEmprestimos} e lemas auxiliares de suporte).}
+
+% ============================================================================
+\section{Invariante 1: Validade do acervo (\code{ACERVO})}
+% ============================================================================
+
+\subsection{Enunciado informal e formal}
+\begin{teorema}[Validade do acervo]
+Todo acervo construído a partir de \code{iniciarAcervo} pelas operações \code{adicionarLivro} e \code{removerDoAcervo} possui identificadores únicos e apenas livros válidos:
+\[
+  \code{invValido}(A) \;=\; \code{idsUnicos?}(A) \;\land\; \code{todosValidos?}(A).
+\]
+\end{teorema}
+\pendencia{Relacionar explicitamente com as regras do TP1 (unicidade de tombos/IDs e integridade dos dados de livro).}
+
+\subsection{Estratégia de prova, casos exaustivos e saída da ferramenta}
+\pendencia{Descrever a indução sobre alcançabilidade no componente \code{Acervo} (base + \code{adicionarLivro} + \code{removerDoAcervo}, 7 blocos em \code{proofs/acervo-invariante.cafe}) e preencher a tabela de casos abaixo a partir de \code{logs/acervo-invariante.log}.}
+
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Caso} & \textbf{Condição} & \textbf{Saída} & \textbf{Reescritas} \\
+\midrule
+Base & $A = \code{iniciarAcervo}$ & \code{(true):Bool} & (preencher do log) \\
+\code{adicionarLivro} (1)--(3) & (listar os 3 casos) & \code{(true):Bool} & (preencher do log) \\
+\code{removerDoAcervo} (base + 2) & (listar os 3 casos) & \code{(true):Bool} & (preencher do log) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Caminho completo de reescrita e análise da prova}
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Termo} & \textbf{Equação aplicada} \\
+\midrule
+\code{invValido(adicionarLivro(l, a))} & (preencher passo a passo a partir do trace real) \\
+\dots & \dots \\
+\code{true} & \code{[Bool]} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pendencia{Explicar o uso de \code{[HI]}, equações de caso, lemas da Seção~3.1 e eventuais dificuldades.}
+
+% ============================================================================
+\section{Invariante 2: Validade da coleção de usuários (\code{COLECAO-USUARIOS})}
+% ============================================================================
+
+\subsection{Enunciado informal e formal}
+\begin{teorema}[Validade da coleção de usuários]
+Toda coleção de usuários alcançável a partir de \code{iniciarColecao} por \code{adicionarUsuario} e \code{removerUsuario} mantém identificadores únicos e apenas usuários válidos:
+\[
+  \code{invValido}(US) \;=\; \code{idsUnicos?}(US) \;\land\; \code{todosValidos?}(US).
+\]
+\end{teorema}
+\pendencia{Relacionar explicitamente com as regras do TP1 (unicidade de identificadores de usuários e integridade cadastral).}
+
+\subsection{Estratégia de prova, casos exaustivos e saída da ferramenta}
+\pendencia{Descrever a indução sobre alcançabilidade no componente \code{ConjuntoUsuarios} (base + \code{adicionarUsuario} + \code{removerUsuario}, 7 blocos em \code{proofs/colecao-usuarios-invariante.cafe}) e preencher a tabela de casos abaixo a partir de \code{logs/colecao-usuarios-invariante.log}.}
+
+\begin{center}
+\small
+\begin{tabular}{@{}l L{6.2cm} l l@{}}
+\toprule
+\textbf{Caso} & \textbf{Condição} & \textbf{Saída} & \textbf{Reescritas} \\
+\midrule
+Base & $US = \code{iniciarColecao}$ & \code{(true):Bool} & (preencher do log) \\
+\code{adicionarUsuario} (1)--(3) & (listar os 3 casos) & \code{(true):Bool} & (preencher do log) \\
+\code{removerUsuario} (base + 2) & (listar os 3 casos) & \code{(true):Bool} & (preencher do log) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Caminho completo de reescrita e análise da prova}
+\begin{center}
+\small
+\begin{tabular}{@{}L{8.4cm} L{6.8cm}@{}}
+\toprule
+\textbf{Termo} & \textbf{Equação aplicada} \\
+\midrule
+\code{invValido(adicionarUsuario(u, us))} & (preencher passo a passo a partir do trace real) \\
+\dots & \dots \\
+\code{true} & \code{[Bool]} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pendencia{Explicar o uso de \code{[HI]}, equações de caso, lemas da Seção~3.2 e eventuais dificuldades.}
+
+% ============================================================================
+\section{Invariante 3: Validade global da biblioteca (\code{BIBLIOTECA})}
+% ============================================================================
+
+\subsection{Enunciado informal e formal}
+\begin{teorema}[Validade global da biblioteca]
+Em todo estado alcançável $B = \code{biblioteca}(A, US, ES)$, vale $\code{invValido}(B) = \code{valido?}(B) = \code{true}$, isto é: livros e usuários têm IDs únicos e atributos válidos, nenhum livro possui dois empréstimos simultâneos (\code{livrosUnicos?}) e todo empréstimo referencia livro pertencente a $A$ e usuário registrado em $US$ (\code{emprestimosValidos?}).
+\end{teorema}
+\pendencia{Relacionar com as regras do TP1 (unicidade, não emprestar livro ausente ou já emprestado, não remover livro emprestado nem usuário com empréstimo).}
+
+\subsection{Estratégia, casos exaustivos e saída da ferramenta}
+\pendencia{Listar os 19 blocos principais de \code{proofs/biblioteca-invariante.cafe} (Base + 6 operações: \code{registrarLivro} [3], \code{removerLivro} [3], \code{registrarUsuario} [3], \code{removerUsuario} [3], \code{emprestarLivro} [4], \code{devolverLivro} [2]) e suas saídas em \code{logs/biblioteca-invariante.log}.}
+
+\subsection{Caminho completo de reescrita, uso da HI e dificuldades}
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Termo} & \textbf{Equação aplicada} \\
+\midrule
+\code{invValido(emprestarLivro(lid, uid, biblioteca(a, us, es)))} & (preencher a partir do trace real) \\
+\dots & \dots \\
+\code{true} & \code{[Bool]} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pendencia{Descrever o uso de \code{[HI]}, das equações de caso, dos 5 lemas da Seção~3.4 e das dificuldades enfrentadas.}
+
+% ============================================================================
+\section{Invariante 4: Conservação de cardinalidade}
+% ============================================================================
+
+\subsection{Enunciado informal, formal e fortalecimento}
+\begin{teorema}[Conservação do acervo]
+Em todo estado alcançável $B$ da biblioteca, a soma dos exemplares disponíveis com os exemplares emprestados é igual ao total de exemplares do acervo:
+\[
+  \code{invConservacao}(B) \;=\; \bigl(\code{qtdDisponiveis}(B) + \code{qtdEmprestimos}(B) == \code{qtdAcervo}(B)\bigr).
+\]
+\end{teorema}
+
+\begin{contraexemplo}[Necessidade de fortalecimento com \code{valido?}]\leavevmode\par
+\pendencia{Documentar o contraexemplo que demonstra por que \code{invConservacao} não é indutivo sem \code{valido?(B)} (por exemplo, acervo com identificador duplicado onde o empréstimo de um único ID torna dois exemplares indisponíveis) após validação final de \code{proofs/conservacao-invariante.cafe}.}
+\end{contraexemplo}
+
+\subsection{Estratégia de prova, casos exaustivos e saída da ferramenta}
+\pendencia{Descrever a estratégia de prova (invariante fortalecido, caso base \code{bibliotecaVazia} e passos indutivos sobre todas as 6 operações) e preencher a tabela exaustiva de casos a partir do log validado.}
+
+\begin{center}
+\small
+\begin{tabular}{@{}l L{6.2cm} l l@{}}
+\toprule
+\textbf{Caso} & \textbf{Condição} & \textbf{Saída} & \textbf{Reescritas} \\
+\midrule
+Base & $B = \code{bibliotecaVazia}$ & \code{(true):Bool} & (preencher do log) \\
+\code{registrarUsuario} & (casos válidos/inválidos) & \code{(true):Bool} & (preencher do log) \\
+\code{removerUsuario} & (casos válidos/inválidos) & \code{(true):Bool} & (preencher do log) \\
+\code{registrarLivro} & (casos válidos/inválidos) & \code{(true):Bool} & (preencher do log) \\
+\code{removerLivro} & (casos válidos/inválidos) & \code{(true):Bool} & (preencher do log) \\
+\code{emprestarLivro} & (casos válidos/inválidos) & \code{(true):Bool} & (preencher do log) \\
+\code{devolverLivro} & (casos válidos/inválidos) & \code{(true):Bool} & (preencher do log) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Caminho completo de reescrita, uso da HI e dificuldades}
+\begin{center}
+\small
+\begin{tabular}{@{}L{8.4cm} L{6.8cm}@{}}
+\toprule
+\textbf{Termo} & \textbf{Equação aplicada} \\
+\midrule
+\code{invConservacaoValida(b) implies invConservacaoValida(op(..., b))} & (preencher passo a passo após validação final) \\
+\dots & \dots \\
+\code{true} & \code{[Bool]} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pendencia{Explicar o uso de \code{[HI]}, das equações de caso, dos lemas auxiliares da Seção~3.5 e das dificuldades (cancelamento aritmético e eliminação de premissas implícitas).}
+
+% ============================================================================
+\section{Invariante 5: Invariante adicional sobre o estado \code{Biblioteca}}\label{sec:inv5}
+% ============================================================================
+
+\subsection{Enunciado informal e formal}
+\pendencia{Definir o terceiro invariante indutivo sobre o estado global \code{Biblioteca} (requisito mínimo do \code{P2.pdf} §4.1: pelo menos três invariantes sobre os estados do sistema provados por indução em base + todas as operações modificadoras). Candidatos naturais: (i) todo usuário com empréstimo ativo está registrado (\code{temLivro?(uid, B) implies usuarioRegistrado?(uid, B)}), (ii) unicidade global de livros emprestados isolada (\code{livrosUnicos?(emprestimos(B))}), ou (iii) \code{emprestimosValidos?(B)} isolado.}
+
+\subsection{Estratégia de prova, casos exaustivos e saída da ferramenta}
+\pendencia{Descrever estratégia (base + 6 operações), lemas reutilizados e preencher a tabela de casos exaustivos com as saídas do CafeOBJ.}
+
+\begin{center}
+\small
+\begin{tabular}{@{}l L{6.2cm} l l@{}}
+\toprule
+\textbf{Caso} & \textbf{Condição} & \textbf{Saída} & \textbf{Reescritas} \\
+\midrule
+Base & $B = \code{bibliotecaVazia}$ & (a preencher) & (a preencher) \\
+Passos indutivos (6 operações) & (listar todos os subcasos) & (a preencher) & (a preencher) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Caminho completo de reescrita, uso da HI e dificuldades}
+\begin{center}
+\small
+\begin{tabular}{@{}L{8.4cm} L{6.8cm}@{}}
+\toprule
+\textbf{Termo} & \textbf{Equação aplicada} \\
+\midrule
+\code{inv5(op(..., biblioteca(a, us, es)))} & (preencher a partir do trace real) \\
+\dots & \dots \\
+\code{true} & \code{[Bool]} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pendencia{Explicar uso da HI, equações de caso, lemas e dificuldades encontradas.}
+
+% ============================================================================
+\section{Invariante 6: Tratamento de operações inválidas}
+% ============================================================================
+
+\subsection{Enunciado informal e formal}
+Para atender ao requisito do Trabalho Prático~2 relativo ao tratamento das operações inválidas definidas no Trabalho Prático~1, demonstramos que nenhuma das seis operações modificadoras altera o estado \code{Biblioteca} quando invocada em violação à sua pré-condição (guarda). Essa propriedade garante formalmente que:
+\begin{itemize}
+  \item livros duplicados ou com dados inválidos não entram no acervo (\textbf{R6});
+  \item livros fora do acervo ou atualmente emprestados não podem ser removidos (\textbf{R5}) nem novamente emprestados (\textbf{R1} e \textbf{R2});
+  \item usuários duplicados ou inválidos não são cadastrados (\textbf{R6}), e usuários com empréstimos ativos não podem ser removidos;
+  \item usuários não registrados não podem realizar empréstimos e apenas o detentor atual pode devolver um livro (\textbf{R4}).
+\end{itemize}
+
+No módulo \code{PROVA-INVALIDAS} (\code{proofs/operacoes-invalidas.cafe}), cada regra de rejeição é formalizada por um predicado de implicação sobre um estado arbitrário $B = \code{biblioteca}(a, us, es)$:
+\begin{align*}
+  \code{invRegistrarLivroInvalido}(L, B) &\;=\; \bigl(\code{pertenceAcervo?}(\code{id}(L), B) \lor \neg \code{valido?}(L)\bigr) \\
+    &\qquad \implies \bigl(\code{registrarLivro}(L, B) == B\bigr) \\
+  \code{invRemoverLivroInvalido}(LID, B) &\;=\; \bigl(\neg \code{disponivel?}(LID, B)\bigr) \implies \bigl(\code{removerLivro}(LID, B) == B\bigr) \\
+  \code{invRegistrarUsuarioInvalido}(U, B) &\;=\; \bigl(\code{usuarioRegistrado?}(\code{id}(U), B) \lor \neg \code{valido?}(U)\bigr) \\
+    &\qquad \implies \bigl(\code{registrarUsuario}(U, B) == B\bigr) \\
+  \code{invRemoverUsuarioInvalido}(UID, B) &\;=\; \code{temLivro?}(UID, B) \implies \bigl(\code{removerUsuario}(UID, B) == B\bigr) \\
+  \code{invEmprestarLivroInvalido}(LID, UID, B) &\;=\; \bigl(\neg \code{disponivel?}(LID, B) \lor \neg \code{usuarioRegistrado?}(UID, B)\bigr) \\
+    &\qquad \implies \bigl(\code{emprestarLivro}(LID, UID, B) == B\bigr) \\
+  \code{invDevolverLivroInvalido}(LID, UID, B) &\;=\; \bigl(\neg \code{temLivro?}(UID, LID, B)\bigr) \\
+    &\qquad \implies \bigl(\code{devolverLivro}(LID, UID, B) == B\bigr)
+\end{align*}
+
+\subsection{Estratégia de prova, casos exaustivos e saída da ferramenta}
+Por se tratar de uma propriedade relacional de um passo entre o estado anterior $B$ e o estado resultante $\code{op}(\dots, B)$, a demonstração é conduzida por \textbf{análise exaustiva de casos direta} sobre as condições booleanas das guardas de cada operação, sem necessidade de hipótese de indução ou de lemas auxiliares.
+
+Para assegurar cobertura exaustiva, o arquivo \code{proofs/operacoes-invalidas.cafe} verifica \textbf{17 blocos} \code{open ... close} independentes: os \textbf{11 motivos de operação inválida} (com \code{set trace on}) e os \textbf{6 casos complementares} nos quais a guarda é satisfeita (onde o antecedente reduz a \code{false} e a implicação torna-se vacuamente verdadeira). Todas as 17 reduções resultaram em \code{(true):Bool} sem erros ou avisos. A Tabela~\ref{tab:casos-invalidas} sintetiza os casos e os números exatos obtidos na execução.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.95}
+\caption{Lista exaustiva de casos e saída do CafeOBJ para \code{proofs/operacoes-invalidas.cafe}.}
+\label{tab:casos-invalidas}
+\begin{tabular}{@{}l L{7.4cm} l l@{}}
+\toprule
+\textbf{Operação} & \textbf{Caso e condição assumida no bloco} & \textbf{Saída} & \textbf{Reescritas (Casam.)} \\
+\midrule
+\code{registrarLivro} & (1a) \code{pertenceAcervo?(id(l), a) = true} (inválido) & \code{(true):Bool} & 18 (35) \\
+\code{registrarLivro} & (1b) \code{valido?(l) = false} (inválido) & \code{(true):Bool} & 18 (47) \\
+\code{registrarLivro} & (1c) \code{pertenceAcervo? = false} $\land$ \code{valido? = true} (válido) & \code{(true):Bool} & 21 (33) \\
+\midrule
+\code{removerLivro} & (2a) \code{pertenceAcervo?(lid, a) = false} (inválido) & \code{(true):Bool} & 26 (49) \\
+\code{removerLivro} & (2b) \code{emprestado?(lid, es) = true} (inválido) & \code{(true):Bool} & 28 (47) \\
+\code{removerLivro} & (2c) \code{pertenceAcervo? = true} $\land$ \code{emprestado? = false} (válido) & \code{(true):Bool} & 30 (48) \\
+\midrule
+\code{registrarUsuario} & (3a) \code{pertence?(id(u), us) = true} (inválido) & \code{(true):Bool} & 18 (35) \\
+\code{registrarUsuario} & (3b) \code{valido?(u) = false} (inválido) & \code{(true):Bool} & 18 (47) \\
+\code{registrarUsuario} & (3c) \code{pertence? = false} $\land$ \code{valido? = true} (válido) & \code{(true):Bool} & 21 (33) \\
+\midrule
+\code{removerUsuario} & (4a) \code{temLivro?(uid, es) = true} (inválido) & \code{(true):Bool} & 14 (19) \\
+\code{removerUsuario} & (4b) \code{temLivro?(uid, es) = false} (válido) & \code{(true):Bool} & 14 (23) \\
+\midrule
+\code{emprestarLivro} & (5a) \code{pertenceAcervo?(lid, a) = false} (inválido) & \code{(true):Bool} & 33 (76) \\
+\code{emprestarLivro} & (5b) \code{emprestado?(lid, es) = true} (inválido) & \code{(true):Bool} & 35 (74) \\
+\code{emprestarLivro} & (5c) \code{pertence?(uid, us) = false} (inválido) & \code{(true):Bool} & 35 (150) \\
+\code{emprestarLivro} & (5d) \code{pertenceAcervo?} $\land$ $\neg$\code{emprestado?} $\land$ \code{pertence?} (válido) & \code{(true):Bool} & 41 (61) \\
+\midrule
+\code{devolverLivro} & (6a) \code{temLivro?(uid, lid, es) = false} (inválido) & \code{(true):Bool} & 16 (23) \\
+\code{devolverLivro} & (6b) \code{temLivro?(uid, lid, es) = true} (válido) & \code{(true):Bool} & 16 (24) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Caminho completo de reescrita, uso das equações de caso e dificuldades}
+
+A Tabela~\ref{tab:trace-inv1a} detalha o caminho completo de reescrita executado pelo CafeOBJ no \textbf{Caso (1a)} de \code{registrarLivro} (18 reescritas registradas com \code{set trace on}), no qual o livro \code{l} já pertence ao acervo \code{a} (\code{eq pertenceAcervo?(id(l), a) = true}). Para legibilidade, as expansões internas de \code{implies} e \code{not} em \code{xor} executadas pelo módulo \code{BOOL} do CafeOBJ são indicadas diretamente por \code{[Bool]}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.95}
+\caption{Caminho completo de reescrita para o Caso (1a) de \code{invRegistrarLivroInvalido}.}
+\label{tab:trace-inv1a}
+\begin{tabular}{@{}L{9.4cm} L{6.2cm}@{}}
+\toprule
+\textbf{Termo} & \textbf{Equação aplicada (passo no trace)} \\
+\midrule
+\code{invRegistrarLivroInvalido(l, biblioteca(a, us, es))} & \code{[IINV1]} definição do predicado (passo 1) \\
+\code{(pertenceAcervo?(id(l), biblioteca(a, us, es)) or not valido?(l)) implies (registrarLivro(l, biblioteca(a, us, es)) == biblioteca(a, us, es))} & \code{[PAB]}, \code{[P1]} delegação ao acervo no antecedente (passos 3--4) \\
+\code{(pertenceAcervo?(id(l), a) or not valido?(l)) implies (registrarLivro(l, biblioteca(a, us, es)) == biblioteca(a, us, es))} & \code{[Caso]} \code{eq pertenceAcervo?(id(l), a) = true} (passo 5) \\
+\code{(true or not valido?(l)) implies (registrarLivro(l, biblioteca(a, us, es)) == biblioteca(a, us, es))} & \code{[Bool]} curto-circuito \code{true or X = true} (passos 6--7) \\
+\code{true implies (registrarLivro(l, biblioteca(a, us, es)) == biblioteca(a, us, es))} & \code{[RL]} expansão de \code{registrarLivro} (passo 8) \\
+\code{true implies (biblioteca(adicionarLivro(l, a), us, es) == biblioteca(a, us, es))} & \code{[AD]} definição de \code{adicionarLivro} (passo 9) \\
+\code{true implies (biblioteca(if not pertenceAcervo?(id(l), a) and valido?(l) then l a else a fi, us, es) == biblioteca(a, us, es))} & \code{[Caso]}, \code{[Bool]} substitui \code{pertenceAcervo?} por \code{true} e nega (passos 10--12) \\
+\code{true implies (biblioteca(if false and valido?(l) then l a else a fi, us, es) == biblioteca(a, us, es))} & \code{[Bool]} \code{false and X = false} (passo 13) \\
+\code{true implies (biblioteca(if false then l a else a fi, us, es) == biblioteca(a, us, es))} & \code{[IF2]} seleciona ramo \code{else} (\code{a}) (passo 14) \\
+\code{true implies (biblioteca(a, us, es) == biblioteca(a, us, es))} & \code{[Ctor]} igualdade de termos idênticos (passo 15) \\
+\code{true implies true} & \code{[Bool]} eliminação de \code{implies}/\code{xor} (passos 2, 16--18) \\
+\code{true} & — \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph*{Uso das equações de caso (e ausência de HI/lemas):} Como não há indução sobre estados alcançáveis neste invariante, não é utilizada hipótese de indução nem lema auxiliar. No Caso (1a), a única equação declarada no bloco --- \code{eq pertenceAcervo?(id(l), a) = true .} --- atua duas vezes durante a reescrita: primeiro, no passo~5, torna o antecedente da implicação verdadeiro; segundo, no passo~11, anula a conjunção da guarda de \code{adicionarLivro}, forçando o desvio \code{[IF2]} que preserva o acervo \code{a} inalterado. O mesmo padrão repete-se simetricamente nos demais 10 casos de rejeição.
+
+\paragraph*{Dificuldades encontradas:} Inicialmente, considerou-se testar apenas os 11 casos inválidos em que a operação é rejeitada; contudo, para assegurar que os predicados de implicação fossem verificados de maneira \emph{exaustiva} sobre todas as combinações das guardas, foram adicionados os 6 casos complementares válidos (\code{(1c)}, \code{(2c)}, \code{(3c)}, \code{(4b)}, \code{(5d)} e \code{(6b)}). Além disso, observou-se que as leis de curto-circuito de \code{BOOL} evitam a explosão combinatória de casos: em \code{(1a)}, por exemplo, não é necessário desdobrar \code{valido?(l)} em \code{true} e \code{false}.
+
+% ============================================================================
+\section{Resumo das propriedades provadas}
+% ============================================================================
+
+\begin{center}
+\small
+\begin{tabular}{@{}l L{3.6cm} L{2.6cm} L{3.2cm} L{3.8cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Propriedade} & \textbf{Tipo} & \textbf{Hipótese / Dep.} & \textbf{Arquivo} \\
+\midrule
+1 & Validade do acervo (\code{invValido(A)}) & Invariante (componente) & Indução em \code{Acervo} & \code{acervo-invariante.cafe} \\
+2 & Validade de usuários (\code{invValido(US)}) & Invariante (componente) & Indução em \code{ConjuntoUsuarios} & \code{colecao-usuarios-invariante.cafe} \\
+3 & Validade da biblioteca (\code{valido?(B)}) & Invariante de estado & Lemas 1--2 + \code{emprestimosValidos?} & \code{biblioteca-invariante.cafe} \\
+4 & Conservação do acervo (\code{invConservacao}) & Invariante (cardinalidade) & Fortalecido com \code{valido?(B)} & \code{conservacao-invariante.cafe} \\
+5 & (Invariante adicional de \code{Biblioteca}) & Invariante de estado & (a definir) & (a definir) \\
+6 & Operações inválidas não alteram \code{B} & Relacional (antes/depois) & Análise exaustiva de guardas & \code{operacoes-invalidas.cafe} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================================
+\section{Análise dos resultados}
+% ============================================================================
+
+\subsection{Regras do Trabalho Prático 1 garantidas pelas provas}
+\pendencia{Cruzar cada regra de negócio definida no Trabalho Prático 1 (livro fora do acervo, livro já emprestado, devolução imediata, devolução apenas pelo detentor, remoção apenas de disponível, unicidade de IDs, conservação de cardinalidade e bloqueio de remoção de usuário com empréstimos) com os invariantes provados.}
+
+\subsection{Regras não expressas ou não provadas como invariantes}
+\pendencia{Discutir propriedades fora do escopo do modelo (ex.: prazos de entrega, multas ou limites numéricos máximos por usuário) e propriedades apenas testadas por redução concreta em \code{demo.cafe}/\code{testes.cafe}.}
+
+\subsection{Invariantes fortalecidos e lemas auxiliares necessários}
+\pendencia{Explicar por que \code{invConservacao} precisou ser conjugado com \code{valido?} e listar os lemas auxiliares indispensáveis para fechar os passos indutivos.}
+
+\subsection{Alterações na especificação original e erros revelados}
+\pendencia{Registrar se a especificação original do TP1 em \code{spec/*.mod} permaneceu congelada ou se alguma prova revelou erro/omissão; caso tenha ocorrido alteração, cumprir os 3 itens de \code{P2.pdf} §4.3: (i) apresentar o contraexemplo (termo ou estado) que viola o invariante, (ii) explicar se o problema estava na especificação ou no enunciado do invariante e (iii) descrever e justificar as alterações realizadas.}
+
+\subsection{Limitações da ferramenta adotada (CafeOBJ)}
+\pendencia{Discutir: (i) necessidade de divisão manual de casos para expressões \code{if ... then ... else ... fi}; (ii) equações de igualdade entre constantes abstratas de IDs; (iii) papel dos lemas instanciados manualmente como equações nos blocos \code{open ... close}; (iv) semântica inicial de \code{mod!} (propriedades valem para modelos gerados por termos).}
+
+% ============================================================================
+\appendix
+\section{Reprodução das especificações e provas}
+% ============================================================================
+
+Todos os arquivos de especificação (\code{spec/*.mod}), testes (\code{spec/testes.cafe}), provas (\code{proofs/*.cafe}) e logs (\code{logs/*.log}) podem ser verificados diretamente em lote com o comando \code{cafeobj -batch} ou por meio dos scripts de apoio:
+\begin{itemize}[leftmargin=1.5em]
+  \item Suíte de testes da especificação: \code{python3 scripts/testar.py} (165 asserções).
+  \item Execução de todos os \emph{proof scores} com geração de logs: \code{python3 scripts/provar.py --log-dir logs}.
+\end{itemize}
+
+\section{Excertos dos logs de execução}
+% ============================================================================
+
+\pendencia{Incluir aqui (fora do limite de 4--16 páginas do texto principal) trechos selecionados ou resumo dos arquivos \code{logs/*.log} correspondentes à versão final entregue.}
+
+\end{document}

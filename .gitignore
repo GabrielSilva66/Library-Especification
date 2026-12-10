@@ -2,13 +2,13 @@
 .DS_Store
 
 # LaTeX build artifacts
-doc/build/
-doc/*.aux
-doc/*.log
-doc/*.out
-doc/*.toc
-doc/*.synctex.gz
-doc/*.fls
-doc/*.fdb_latexmk
+relatorio/build/
+relatorio/*.aux
+relatorio/*.log
+relatorio/*.out
+relatorio/*.toc
+relatorio/*.synctex.gz
+relatorio/*.fls
+relatorio/*.fdb_latexmk
 
 logs/
