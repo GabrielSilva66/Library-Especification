@@ -132,7 +132,14 @@ def parse_cafeobj_output(output: str) -> tuple[list[ReductionResult], list[str]]
     return results, pending_diagnostics
 
 
-def run_proof_file(executable: str, root: Path, proof_file: Path, verbose: bool) -> bool:
+def run_proof_file(
+    executable: str,
+    root: Path,
+    proof_file: Path,
+    verbose: bool,
+    log_dir: Path | None = None,
+    timeout: int = 120,
+) -> bool:
     expected_list = extract_expected_reductions(proof_file)
     expected = len(expected_list)
     rel_path = proof_file.relative_to(root)
@@ -145,13 +152,19 @@ def run_proof_file(executable: str, root: Path, proof_file: Path, verbose: bool)
             encoding="utf-8",
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            timeout=60,
+            timeout=timeout,
         )
     except (OSError, subprocess.TimeoutExpired) as error:
         print(f"FALHA [{rel_path}]: erro ao executar: {error}", file=sys.stderr)
         return False
 
     output = result.stdout
+    log_path: Path | None = None
+    if log_dir is not None:
+        log_dir.mkdir(parents=True, exist_ok=True)
+        log_path = log_dir / f"{proof_file.stem}.log"
+        log_path.write_text(output, encoding="utf-8")
+
     if verbose:
         print(output)
 
@@ -170,6 +183,12 @@ def run_proof_file(executable: str, root: Path, proof_file: Path, verbose: bool)
 
     status = "OK" if ok else "FALHA"
     print(f"=== {rel_path} [{status}: {passed}/{expected}] ===")
+    if log_path is not None:
+        try:
+            display_log = log_path.relative_to(root)
+        except ValueError:
+            display_log = log_path
+        print(f"  [LOG] {display_log}")
     for idx, res in enumerate(reductions, start=1):
         exp = expected_list[idx - 1] if idx <= len(expected_list) else None
         line_info = f" (linha {exp.line})" if exp else ""
@@ -219,6 +238,18 @@ def main() -> int:
         action="store_true",
         help="exibe a saída completa do CafeOBJ (incluindo trace)",
     )
+    parser.add_argument(
+        "--log-dir",
+        type=Path,
+        default=None,
+        help="diretório onde salvar a saída bruta de cada arquivo .cafe",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        default=120,
+        help="timeout em segundos por arquivo .cafe (padrão: 120)",
+    )
     args = parser.parse_args()
 
     executable = shutil.which("cafeobj") or shutil.which("CafeOBJ")
@@ -227,6 +258,13 @@ def main() -> int:
 
     root = Path(__file__).resolve().parents[1]
     proofs_dir = root / "proofs"
+    log_dir: Path | None = None
+    if args.log_dir is not None:
+        log_dir = (
+            args.log_dir
+            if args.log_dir.is_absolute()
+            else (Path.cwd() / args.log_dir).resolve()
+        )
 
     if args.files:
         targets = [Path(f).resolve() for f in args.files]
@@ -239,7 +277,14 @@ def main() -> int:
 
     all_ok = True
     for target in targets:
-        if not run_proof_file(executable, root, target, args.verbose):
+        if not run_proof_file(
+            executable,
+            root,
+            target,
+            args.verbose,
+            log_dir=log_dir,
+            timeout=args.timeout,
+        ):
             all_ok = False
 
     return 0 if all_ok else 1

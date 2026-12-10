@@ -10,3 +10,5 @@ doc/*.toc
 doc/*.synctex.gz
 doc/*.fls
 doc/*.fdb_latexmk
+
+logs/
