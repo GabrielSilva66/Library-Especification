@@ -1,0 +1,310 @@
+cd spec
+in biblioteca.mod
+cd ..
+
+-- ============================================================
+-- Módulo auxiliar da prova de preservação de estado em
+-- operações inválidas
+-- ============================================================
+mod! PROVA-INVALIDAS {
+  protecting(BIBLIOTECA)
+
+  pred invRegistrarLivroInvalido   : Livro Biblioteca
+  pred invRemoverLivroInvalido     : LivroId Biblioteca
+  pred invRegistrarUsuarioInvalido : Usuario Biblioteca
+  pred invRemoverUsuarioInvalido   : UsuarioId Biblioteca
+  pred invEmprestarLivroInvalido   : LivroId UsuarioId Biblioteca
+  pred invDevolverLivroInvalido    : LivroId UsuarioId Biblioteca
+
+  var B   : Biblioteca
+  var L   : Livro
+  var U   : Usuario
+  var LID : LivroId
+  var UID : UsuarioId
+
+  -- Operação inválida não altera o estado da biblioteca:
+  eq invRegistrarLivroInvalido(L, B) =
+    (pertenceAcervo?(id(L), B) or not valido?(L))
+    implies (registrarLivro(L, B) == B) .
+
+  eq invRemoverLivroInvalido(LID, B) =
+    (not disponivel?(LID, B))
+    implies (removerLivro(LID, B) == B) .
+
+  eq invRegistrarUsuarioInvalido(U, B) =
+    (usuarioRegistrado?(id(U), B) or not valido?(U))
+    implies (registrarUsuario(U, B) == B) .
+
+  eq invRemoverUsuarioInvalido(UID, B) =
+    temLivro?(UID, B)
+    implies (removerUsuario(UID, B) == B) .
+
+  eq invEmprestarLivroInvalido(LID, UID, B) =
+    (not disponivel?(LID, B) or not usuarioRegistrado?(UID, B))
+    implies (emprestarLivro(LID, UID, B) == B) .
+
+  eq invDevolverLivroInvalido(LID, UID, B) =
+    (not temLivro?(UID, LID, B))
+    implies (devolverLivro(LID, UID, B) == B) .
+}
+
+-- ============================================================
+-- Operação 1: registrarLivro(l, b)
+-- ============================================================
+
+-- Operação 1: registrarLivro — Caso (1a): livro já pertence ao acervo (inválido)
+open PROVA-INVALIDAS .
+  op l  : -> Livro .
+  op a  : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+
+  eq pertenceAcervo?(id(l), a) = true .
+
+  set trace on
+  red invRegistrarLivroInvalido(l, biblioteca(a, us, es)) .
+  set trace off
+close
+
+-- Operação 1: registrarLivro — Caso (1b): livro com dados inválidos (inválido)
+open PROVA-INVALIDAS .
+  op l  : -> Livro .
+  op a  : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+
+  eq valido?(l) = false .
+
+  set trace on
+  red invRegistrarLivroInvalido(l, biblioteca(a, us, es)) .
+  set trace off
+close
+
+-- Operação 1: registrarLivro — Caso (1c): livro novo e válido (antecedente falso)
+open PROVA-INVALIDAS .
+  op l  : -> Livro .
+  op a  : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+
+  eq pertenceAcervo?(id(l), a) = false .
+  eq valido?(l) = true .
+
+  red invRegistrarLivroInvalido(l, biblioteca(a, us, es)) .
+close
+
+-- ============================================================
+-- Operação 2: removerLivro(lid, b)
+-- ============================================================
+
+-- Operação 2: removerLivro — Caso (2a): livro fora do acervo (inválido)
+open PROVA-INVALIDAS .
+  op lid : -> LivroId .
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+
+  eq pertenceAcervo?(lid, a) = false .
+
+  set trace on
+  red invRemoverLivroInvalido(lid, biblioteca(a, us, es)) .
+  set trace off
+close
+
+-- Operação 2: removerLivro — Caso (2b): livro está emprestado (inválido)
+open PROVA-INVALIDAS .
+  op lid : -> LivroId . 
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+
+  eq emprestado?(lid, es) = true .
+
+  set trace on
+  red invRemoverLivroInvalido(lid, biblioteca(a, us, es)) .
+  set trace off
+close
+
+-- Operação 2: removerLivro — Caso (2c): livro disponível (antecedente falso)
+open PROVA-INVALIDAS .
+  op lid : -> LivroId .
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+
+  eq pertenceAcervo?(lid, a) = true .
+  eq emprestado?(lid, es) = false .
+
+  red invRemoverLivroInvalido(lid, biblioteca(a, us, es)) .
+close
+
+-- ============================================================
+-- Operação 3: registrarUsuario(u, b)
+-- ============================================================
+
+-- Operação 3: registrarUsuario — Caso (3a): usuário já cadastrado (inválido)
+open PROVA-INVALIDAS .
+  op u  : -> Usuario .
+  op a  : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+
+  eq pertence?(id(u), us) = true .
+
+  set trace on
+  red invRegistrarUsuarioInvalido(u, biblioteca(a, us, es)) .
+  set trace off
+close
+
+-- Operação 3: registrarUsuario — Caso (3b): usuário com dados inválidos (inválido)
+open PROVA-INVALIDAS .
+  op u  : -> Usuario .
+  op a  : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+
+  eq valido?(u) = false .
+
+  set trace on
+  red invRegistrarUsuarioInvalido(u, biblioteca(a, us, es)) .
+  set trace off
+close
+
+-- Operação 3: registrarUsuario — Caso (3c): usuário novo e válido (antecedente falso)
+open PROVA-INVALIDAS .
+  op u  : -> Usuario .
+  op a  : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+
+  eq pertence?(id(u), us) = false .
+  eq valido?(u) = true .
+
+  red invRegistrarUsuarioInvalido(u, biblioteca(a, us, es)) .
+close
+
+-- ============================================================
+-- Operação 4: removerUsuario(uid, b)
+-- ============================================================
+
+-- Operação 4: removerUsuario — Caso (4a): usuário possui empréstimo ativo (inválido)
+open PROVA-INVALIDAS .
+  op uid : -> UsuarioId .
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+
+  eq temLivro?(uid, es) = true .
+
+  set trace on
+  red invRemoverUsuarioInvalido(uid, biblioteca(a, us, es)) .
+  set trace off
+close
+
+-- Operação 4: removerUsuario — Caso (4b): usuário sem empréstimos (antecedente falso)
+open PROVA-INVALIDAS .
+  op uid : -> UsuarioId .
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+
+  eq temLivro?(uid, es) = false .
+
+  red invRemoverUsuarioInvalido(uid, biblioteca(a, us, es)) .
+close
+
+-- ============================================================
+-- Operação 5: emprestarLivro(lid, uid, b)
+-- ============================================================
+
+-- Operação 5: emprestarLivro — Caso (5a): livro fora do acervo (inválido)
+open PROVA-INVALIDAS .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+
+  eq pertenceAcervo?(lid, a) = false .
+
+  set trace on
+  red invEmprestarLivroInvalido(lid, uid, biblioteca(a, us, es)) .
+  set trace off
+close
+
+-- Operação 5: emprestarLivro — Caso (5b): livro já emprestado (inválido)
+open PROVA-INVALIDAS .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+
+  eq emprestado?(lid, es) = true .
+
+  set trace on
+  red invEmprestarLivroInvalido(lid, uid, biblioteca(a, us, es)) .
+  set trace off
+close
+
+-- Operação 5: emprestarLivro — Caso (5c): usuário não registrado (inválido)
+open PROVA-INVALIDAS .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+
+  eq pertence?(uid, us) = false .
+
+  set trace on
+  red invEmprestarLivroInvalido(lid, uid, biblioteca(a, us, es)) .
+  set trace off
+close
+
+-- Operação 5: emprestarLivro — Caso (5d): livro disponível e usuário registrado (antecedente falso)
+open PROVA-INVALIDAS .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+
+  eq pertenceAcervo?(lid, a) = true .
+  eq emprestado?(lid, es) = false .
+  eq pertence?(uid, us) = true .
+
+  red invEmprestarLivroInvalido(lid, uid, biblioteca(a, us, es)) .
+close
+
+-- ============================================================
+-- Operação 6: devolverLivro(lid, uid, b)
+-- ============================================================
+
+-- Operação 6: devolverLivro — Caso (6a): usuário não possui o livro (inválido)
+open PROVA-INVALIDAS .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+
+  eq temLivro?(uid, lid, es) = false .
+
+  set trace on
+  red invDevolverLivroInvalido(lid, uid, biblioteca(a, us, es)) .
+  set trace off
+close
+
+-- Operação 6: devolverLivro — Caso (6b): usuário possui o livro (antecedente falso)
+open PROVA-INVALIDAS .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+  op a   : -> Acervo .
+  op us  : -> ConjuntoUsuarios .
+  op es  : -> ConjuntoEmprestimos .
+
+  eq temLivro?(uid, lid, es) = true .
+
+  red invDevolverLivroInvalido(lid, uid, biblioteca(a, us, es)) .
+close
