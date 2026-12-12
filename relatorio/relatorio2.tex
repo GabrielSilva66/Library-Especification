@@ -289,60 +289,39 @@ As tabelas a seguir atribuem rótulos únicos às equações da especificação 
 \section{Lemas auxiliares sobre as coleções e empréstimos}
 % ============================================================================
 
-\subsection{Lemas sobre o acervo (\code{acervo-invariante.cafe})}
-\begin{lema}[Preservação de pertinência na remoção de outro livro]
-Se $\code{pertenceAcervo?}(ID_2, A)$ e $ID_1 \neq ID_2$, então:
-\[
-  \code{pertenceAcervo?}(ID_2, \code{removerDoAcervo}(ID_1, A)) = \code{true}.
-\]
-\end{lema}
-\begin{lema}[Não pertinência preservada após remoção]
-Se $\neg \code{pertenceAcervo?}(ID_1, A)$, então:
-\[
-  \neg \code{pertenceAcervo?}(ID_1, \code{removerDoAcervo}(ID_2, A)) = \code{true}.
-\]
-\end{lema}
-\pendencia{Detalhar a estratégia por indução estrutural sobre \code{Acervo} e listar os 7 + 4 casos de \code{proofs/acervo-invariante.cafe}.}
+{\sloppy
+Os invariantes globais sobre \code{Biblioteca} dependem de propriedades auxiliares das coleções internas de livros, usuários e empréstimos. Cada lema é provado por indução estrutural sobre os construtores do respectivo monóide (\code{vazioAcervo} e \code{l a'}, \code{vazioUsuarios} e \code{u us'}, \code{semEmprestimo} e \code{emprestar(lid, uid) es'}), com todos os blocos reduzindo a \code{(true):Bool}.
 
-\subsection{Lemas sobre a coleção de usuários (\code{colecao-usuarios-invariante.cafe})}
-\begin{lema}[Preservação de pertinência na remoção de outro usuário]
-Se $\code{pertence?}(ID_2, US)$ e $ID_1 \neq ID_2$, então:
-\[
-  \code{pertence?}(ID_2, \code{removerUsuario}(ID_1, US)) = \code{true}.
-\]
-\end{lema}
-\begin{lema}[Não pertinência de usuário preservada após remoção]
-Se $\neg \code{pertence?}(ID_1, US)$, então:
-\[
-  \neg \code{pertence?}(ID_1, \code{removerUsuario}(ID_2, US)) = \code{true}.
-\]
-\end{lema}
-\pendencia{Detalhar os 7 + 4 casos de \code{proofs/colecao-usuarios-invariante.cafe}.}
+No módulo de acervo (\code{acervo-invariante.cafe}), os lemas \code{lemaPertenceRemover} e \code{lemaNaoPertenceRemover} mostram que remover um livro \code{id1} preserva a pertinência de qualquer outro livro \code{id2 /= id1} e mantém ausentes os identificadores que já não estavam no acervo. Como \code{ConjuntoUsuarios} tem a mesma estrutura algébrica, \code{colecao-usuarios-invariante.cafe} estabelece exatamente as mesmas duas propriedades para \code{pertence?} e \code{removerUsuario}.
 
-\subsection{Lemas sobre empréstimos (\code{emprestimo-invariante.cafe})}
-\begin{lema}[Livro não emprestado não pertence a nenhum usuário]
-\[
-  \neg \code{emprestado?}(LID, ES) \implies \neg \code{temLivro?}(UID, LID, ES).
-\]
-\end{lema}
-\begin{lema}[Devolução não torna outro livro emprestado]
-\[
-  \neg \code{emprestado?}(LID_2, ES) \implies \neg \code{emprestado?}(LID_2, \code{devolver}(LID_1, ES)).
-\]
-\end{lema}
-\begin{lema}[Unicidade de livros preservada pela devolução]
-\[
-  \code{livrosUnicos?}(ES) \implies \code{livrosUnicos?}(\code{devolver}(LID, ES)).
-\]
-\end{lema}
-\pendencia{Detalhar os 4 + 7 + 3 casos de \code{proofs/emprestimo-invariante.cafe}.}
+Para os empréstimos (\code{emprestimo-invariante.cafe}), \code{lemaNaoEmprestadoNaoTemLivro} liga a busca global por livro à posse por usuário (\code{not emprestado?(LID, ES) implies not temLivro?(UID, LID, ES)}), \code{lemaNaoEmprestadoDevolver} garante que devolver um livro não torna outro emprestado (\code{not emprestado?(LID2, ES) implies not emprestado?(LID2, devolver(LID1, ES))}) e \code{lemaLivrosUnicosPreservaPelaDevolucao} utiliza o resultado anterior para preservar \code{livrosUnicos?} após \code{devolver}.
 
-\subsection{Lemas de preservação de \code{emprestimosValidos?} (\code{biblioteca-invariante.cafe})}
-Os cinco lemas provados por indução sobre \code{ConjuntoEmprestimos} em \code{proofs/biblioteca-invariante.cafe} garantem que \code{emprestimosValidos?} é preservado por: (1) inserção de livro no acervo, (2) remoção de livro não emprestado, (3) inserção de usuário, (4) remoção de usuário sem empréstimos ativos e (5) devolução de livro.
-\pendencia{Listar os casos base e passos indutivos dos 5 lemas (11 blocos \code{open ... close}).}
+Na prova da biblioteca (\code{biblioteca-invariante.cafe}), cinco lemas por indução sobre \code{ConjuntoEmprestimos} garantem que \code{emprestimosValidos?} sobrevive à inserção de livro, à remoção de livro não emprestado (com apoio de \code{lemaPertenceRemover} do acervo), à inserção de usuário, à remoção de usuário sem empréstimo (com apoio de \code{lemaPertenceRemover} dos usuários) e à devolução de livro. Em todos eles, o caso base \code{semEmprestimo} reduz imediatamente pela equação \code{[EV1]}, e o passo indutivo aplica \code{[EV2]} com a hipótese de indução.
 
-\subsection{Lemas de contagem e conservação (\code{conservacao-invariante.cafe})}
-\pendencia{Descrever os lemas de \code{PROVA-CONSERVACAO} após a revisão e validação final de \code{proofs/conservacao-invariante.cafe} (inclui \code{lemaNaoAcervoNaoEmprestado}, variações de \code{qtdAcervo}/\code{contarDisponiveis}/\code{qtdEmprestimos} e lemas auxiliares de suporte).}
+Por fim, o arquivo \code{conservacao-invariante.cafe} reúne seis lemas em \code{PROVA-CONSERVACAO}. O lema \code{lemaNaoAcervoNaoEmprestado} prova que, sob \code{emprestimosValidos?}, nenhum livro fora do acervo está emprestado. Os outros cinco quantificam a variação unitária de \code{qtdAcervo}, \code{contarDisponiveis} e \code{qtdEmprestimos} após remoção, empréstimo e devolução, dependendo das premissas \code{idsUnicos?} e \code{livrosUnicos?} (retomadas na Seção~7). A Tabela~\ref{tab:resumo-lemas} consolida os dados de execução de todos esses lemas.
+\par}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.95}
+\caption{Resumo dos lemas auxiliares provados por indução estrutural nos arquivos \code{proofs/*.cafe}.}
+\label{tab:resumo-lemas}
+\begin{tabular}{@{}L{3.9cm} L{4.6cm} L{3.0cm} l l@{}}
+\toprule
+\textbf{Arquivo} & \textbf{Lema ou propriedade auxiliar} & \textbf{Indução sobre} & \textbf{Blocos} & \textbf{Reescritas} \\
+\midrule
+\code{acervo-invariante} & \code{lemaPertenceRemover} e \code{lemaNaoPertenceRemover} & \code{Acervo} & 7 + 4 & 12 a 20 \\
+\code{colecao-usuarios-inv.} & \code{lemaPertenceRemover} e \code{lemaNaoPertenceRemover} & \code{ConjuntoUsuarios} & 7 + 4 & 12 a 20 \\
+\code{emprestimo-invariante} & \code{lemaNaoEmprestadoNaoTemLivro}, \code{lemaNaoEmprestadoDevolver}, \code{lemaLivrosUnicosPreservaPelaDevolucao} & \code{ConjuntoEmprestimos} & 4 + 7 + 3 & 8 a 20 \\
+\code{biblioteca-invariante} & 5 lemas de preservação de \code{emprestimosValidos?} & \code{ConjuntoEmprestimos} & 11 & 1 a 9 \\
+\code{conservacao-invariante} & \code{lemaNaoAcervoNaoEmprestado} & \code{ConjuntoEmprestimos} & 7 & 13 a 21 \\
+\code{conservacao-invariante} & \code{lemaQtdRemoverLivro} e \code{lemaDispRemoverLivro} & \code{Acervo} & 5 + 7 & 13 a 31 \\
+\code{conservacao-invariante} & \code{lemaDispEmprestar} e \code{lemaDispDevolver} & \code{Acervo} & 7 + 8 & 8 a 37 \\
+\code{conservacao-invariante} & \code{lemaQtdDevolver} & \code{ConjuntoEmprestimos} & 8 & 8 a 23 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 % ============================================================================
 \section{Invariante 1: Validade do acervo (\code{ACERVO})}
@@ -553,15 +532,10 @@ Passos indutivos (6 operações) & (listar todos os subcasos) & (a preencher) & 
 % ============================================================================
 
 \subsection{Enunciado informal e formal}
-Para atender ao requisito relativo ao tratamento das operações inválidas definidas, demonstramos que nenhuma das seis operações modificadoras altera o estado \code{Biblioteca} quando invocada em violação à sua pré-condição. Essa propriedade garante formalmente que:
-\begin{itemize}
-  \item livros duplicados ou com dados inválidos não entram no acervo;
-  \item livros fora do acervo ou atualmente emprestados não podem ser removidos nem novamente emprestados;
-  \item usuários duplicados ou inválidos não são cadastrados, e usuários com empréstimos ativos não podem ser removidos;
-  \item usuários não registrados não podem realizar empréstimos e apenas o detentor atual pode devolver um livro.
-\end{itemize}
+Para atender ao requisito do trabalho relativo ao tratamento de operações inválidas, provamos que nenhuma das seis operações modificadoras altera o estado \code{Biblioteca} quando invocada em violação à sua pré-condição. Isso assegura formalmente as regras de bloqueio do sistema, impedindo o cadastro de livros ou usuários duplicados e inválidos, a remoção de livro indisponível ou usuário com empréstimo, o empréstimo de livro indisponível ou a usuário não cadastrado e a devolução por quem não detém o exemplar.
 
-No módulo \code{PROVA-INVALIDAS} (\code{proofs/operacoes-invalidas.cafe}), cada regra de rejeição é formalizada por um predicado de implicação sobre um estado arbitrário $B = \code{biblioteca}(a, us, es)$:
+No módulo \code{PROVA-INVALIDAS} (\code{proofs/operacoes-invalidas.cafe}), cada regra é expressa como um predicado sobre um estado arbitrário $B = \code{biblioteca}(a, us, es)$:
+{\small
 \begin{align*}
   \code{invRegistrarLivroInvalido}(L, B) &\;=\; \bigl(\code{pertenceAcervo?}(\code{id}(L), B) \lor \neg \code{valido?}(L)\bigr) \\
     &\qquad \implies \bigl(\code{registrarLivro}(L, B) == B\bigr) \\
@@ -571,19 +545,17 @@ No módulo \code{PROVA-INVALIDAS} (\code{proofs/operacoes-invalidas.cafe}), cada
   \code{invRemoverUsuarioInvalido}(UID, B) &\;=\; \code{temLivro?}(UID, B) \implies \bigl(\code{removerUsuario}(UID, B) == B\bigr) \\
   \code{invEmprestarLivroInvalido}(LID, UID, B) &\;=\; \bigl(\neg \code{disponivel?}(LID, B) \lor \neg \code{usuarioRegistrado?}(UID, B)\bigr) \\
     &\qquad \implies \bigl(\code{emprestarLivro}(LID, UID, B) == B\bigr) \\
-  \code{invDevolverLivroInvalido}(LID, UID, B) &\;=\; \bigl(\neg \code{temLivro?}(UID, LID, B)\bigr) \\
-    &\qquad \implies \bigl(\code{devolverLivro}(LID, UID, B) == B\bigr)
+  \code{invDevolverLivroInvalido}(LID, UID, B) &\;=\; \bigl(\neg \code{temLivro?}(UID, LID, B)\bigr) \implies \bigl(\code{devolverLivro}(LID, UID, B) == B\bigr)
 \end{align*}
+}
 
 \subsection{Estratégia de prova, casos exaustivos e saída da ferramenta}
-Por se tratar de uma propriedade relacional de um passo entre o estado anterior $B$ e o estado resultante $\code{op}(\dots, B)$, a demonstração é conduzida por análise exaustiva de casos sobre as condições booleanas das pré-condições de cada operação.
-
-Para assegurar cobertura exaustiva, o arquivo \code{proofs/operacoes-invalidas.cafe} verifica 17 blocos \code{open ... close} independentes: os 11 motivos de operação inválida e os 6 casos complementares nos quais a pré-condição é satisfeita. Todas as 17 reduções resultaram em \code{(true):Bool} sem erros ou avisos. A Tabela~\ref{tab:casos-invalidas} sintetiza os casos e os números exatos obtidos na execução.
+Por comparar o estado anterior $B$ com o estado resultante $\code{op}(\dots, B)$ em uma única transição, a prova segue por análise exaustiva de casos sobre as condições das pré-condições, sem hipótese de indução nem lemas auxiliares. Os 17 blocos de \code{proofs/operacoes-invalidas.cafe} cobrem os 11 motivos de rejeição (com \code{set trace on}) e os 6 casos complementares de guarda satisfeita (onde o antecedente reduz a \code{false}), todos reduzidos a \code{(true):Bool} sem erros ou avisos, conforme a Tabela~\ref{tab:casos-invalidas}.
 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\renewcommand{\arraystretch}{0.95}
+\renewcommand{\arraystretch}{0.92}
 \caption{Lista exaustiva de casos e saída do CafeOBJ para \code{proofs/operacoes-invalidas.cafe}.}
 \label{tab:casos-invalidas}
 \begin{tabular}{@{}l L{7.4cm} l l@{}}
@@ -593,71 +565,71 @@ Para assegurar cobertura exaustiva, o arquivo \code{proofs/operacoes-invalidas.c
 \code{registrarLivro} & (1a) \code{pertenceAcervo?(id(l), a) = true} (inválido) & \code{(true):Bool} & 18 (35) \\
 \code{registrarLivro} & (1b) \code{valido?(l) = false} (inválido) & \code{(true):Bool} & 18 (47) \\
 \code{registrarLivro} & (1c) \code{pertenceAcervo? = false} $\land$ \code{valido? = true} (válido) & \code{(true):Bool} & 21 (33) \\
-\midrule
+\addlinespace[2pt]
 \code{removerLivro} & (2a) \code{pertenceAcervo?(lid, a) = false} (inválido) & \code{(true):Bool} & 26 (49) \\
 \code{removerLivro} & (2b) \code{emprestado?(lid, es) = true} (inválido) & \code{(true):Bool} & 28 (47) \\
 \code{removerLivro} & (2c) \code{pertenceAcervo? = true} $\land$ \code{emprestado? = false} (válido) & \code{(true):Bool} & 30 (48) \\
-\midrule
+\addlinespace[2pt]
 \code{registrarUsuario} & (3a) \code{pertence?(id(u), us) = true} (inválido) & \code{(true):Bool} & 18 (35) \\
 \code{registrarUsuario} & (3b) \code{valido?(u) = false} (inválido) & \code{(true):Bool} & 18 (47) \\
 \code{registrarUsuario} & (3c) \code{pertence? = false} $\land$ \code{valido? = true} (válido) & \code{(true):Bool} & 21 (33) \\
-\midrule
+\addlinespace[2pt]
 \code{removerUsuario} & (4a) \code{temLivro?(uid, es) = true} (inválido) & \code{(true):Bool} & 14 (19) \\
 \code{removerUsuario} & (4b) \code{temLivro?(uid, es) = false} (válido) & \code{(true):Bool} & 14 (23) \\
-\midrule
+\addlinespace[2pt]
 \code{emprestarLivro} & (5a) \code{pertenceAcervo?(lid, a) = false} (inválido) & \code{(true):Bool} & 33 (76) \\
 \code{emprestarLivro} & (5b) \code{emprestado?(lid, es) = true} (inválido) & \code{(true):Bool} & 35 (74) \\
 \code{emprestarLivro} & (5c) \code{pertence?(uid, us) = false} (inválido) & \code{(true):Bool} & 35 (150) \\
 \code{emprestarLivro} & (5d) \code{pertenceAcervo?} $\land$ $\neg$\code{emprestado?} $\land$ \code{pertence?} (válido) & \code{(true):Bool} & 41 (61) \\
-\midrule
+\addlinespace[2pt]
 \code{devolverLivro} & (6a) \code{temLivro?(uid, lid, es) = false} (inválido) & \code{(true):Bool} & 16 (23) \\
 \code{devolverLivro} & (6b) \code{temLivro?(uid, lid, es) = true} (válido) & \code{(true):Bool} & 16 (24) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Caminho completo de reescrita, uso das equações de caso e dificuldades}
+\subsection{Caminho completo de reescrita e uso das equações de caso}
 
-A Tabela~\ref{tab:trace-inv1a} detalha o caminho completo de reescrita executado pelo CafeOBJ no Caso (1a) de \code{registrarLivro}, no qual o livro \code{l} já pertence ao acervo \code{a} (\code{eq pertenceAcervo?(id(l), a) = true}). Para legibilidade, as expansões internas de \code{implies} e \code{not} em \code{xor} executadas pelo módulo \code{BOOL} do CafeOBJ são indicadas diretamente por \code{[Bool]}.
+A Tabela~\ref{tab:trace-inv1a} exibe o caminho completo de reescrita do Caso (1a) de \code{registrarLivro} (18 reescritas no trace, abreviando $B = \code{biblioteca}(a, us, es)$), onde \code{BOOL} converte internamente \code{implies} e \code{not} para \code{xor}, resumido como \code{[Bool]}.
 
 \begin{table}[htbp]
 \centering
 \footnotesize
 \renewcommand{\arraystretch}{1.15}
-\caption{Caminho completo de reescrita para o Caso (1a) de \code{invRegistrarLivroInvalido}.}
+\caption{Caminho completo de reescrita para o Caso (1a) de \code{invRegistrarLivroInvalido} ($B = \code{biblioteca}(a, us, es)$).}
 \label{tab:trace-inv1a}
-\begin{tabular}{@{}L{9.8cm} L{6.2cm}@{}}
+\begin{tabular}{@{}L{9.4cm} L{6.4cm}@{}}
 \toprule
 \textbf{Termo} & \textbf{Equação aplicada (passo no trace)} \\
 \midrule
-\code{invRegistrarLivroInvalido(l, biblioteca(a, us, es))} & \code{[IINV1]} definição do predicado (passo 1) \\
+\code{invRegistrarLivroInvalido(l, B)} & \code{[IINV1]} definição do predicado (passo 1) \\
 \midrule
-\code{(pertenceAcervo?(id(l), biblioteca(a, us, es)) or not valido?(l)) implies (registrarLivro(l, biblioteca(a, us, es)) == biblioteca(a, us, es))} & \code{[PAB]}, \code{[P1]} delegação ao acervo no antecedente (passos 3--4) \\
+\code{(pertenceAcervo?(id(l), B) or not valido?(l)) implies (registrarLivro(l, B) == B)} & \code{[PAB]}, \code{[P1]} delegação ao acervo no antecedente (passos 3--4) \\
 \midrule
-\code{(pertenceAcervo?(id(l), a) or not valido?(l)) implies (registrarLivro(l, biblioteca(a, us, es)) == biblioteca(a, us, es))} & \code{[Caso]} \code{eq pertenceAcervo?(id(l), a) = true} (passo 5) \\
+\code{(pertenceAcervo?(id(l), a) or not valido?(l)) implies (registrarLivro(l, B) == B)} & \code{[Caso]} \code{eq pertenceAcervo?(id(l), a) = true} (passo 5) \\
 \midrule
-\code{(true or not valido?(l)) implies (registrarLivro(l, biblioteca(a, us, es)) == biblioteca(a, us, es))} & \code{[Bool]} curto-circuito \code{true or X = true} (passos 6--7) \\
+\code{(true or not valido?(l)) implies (registrarLivro(l, B) == B)} & \code{[Bool]} curto-circuito \code{true or X = true} (passos 6--7) \\
 \midrule
-\code{true implies (registrarLivro(l, biblioteca(a, us, es)) == biblioteca(a, us, es))} & \code{[RL]} expansão de \code{registrarLivro} (passo 8) \\
+\code{true implies (registrarLivro(l, B) == B)} & \code{[RL]} expansão de \code{registrarLivro} (passo 8) \\
 \midrule
-\code{true implies (biblioteca(adicionarLivro(l, a), us, es) == biblioteca(a, us, es))} & \code{[AD]} definição de \code{adicionarLivro} (passo 9) \\
+\code{true implies (biblioteca(adicionarLivro(l, a), us, es) == B)} & \code{[AD]} definição de \code{adicionarLivro} (passo 9) \\
 \midrule
-\code{true implies (biblioteca(if not pertenceAcervo?(id(l), a) and valido?(l) then l a else a fi, us, es) == biblioteca(a, us, es))} & \code{[Caso]}, \code{[Bool]} substitui \code{pertenceAcervo?} por \code{true} e nega (passos 10--12) \\
+\code{true implies (biblioteca(if not pertenceAcervo?(id(l), a) and valido?(l) then l a else a fi, us, es) == B)} & \code{[Caso]}, \code{[Bool]} substitui \code{pertenceAcervo?} por \code{true} e nega (passos 10--12) \\
 \midrule
-\code{true implies (biblioteca(if false and valido?(l) then l a else a fi, us, es) == biblioteca(a, us, es))} & \code{[Bool]} \code{false and X = false} (passo 13) \\
+\code{true implies (biblioteca(if false and valido?(l) then l a else a fi, us, es) == B)} & \code{[Bool]} \code{false and X = false} (passo 13) \\
 \midrule
-\code{true implies (biblioteca(if false then l a else a fi, us, es) == biblioteca(a, us, es))} & \code{[IF2]} seleciona ramo \code{else} (\code{a}) (passo 14) \\
+\code{true implies (biblioteca(if false then l a else a fi, us, es) == B)} & \code{[IF2]} seleciona ramo \code{else} (\code{a}) (passo 14) \\
 \midrule
-\code{true implies (biblioteca(a, us, es) == biblioteca(a, us, es))} & \code{[Ctor]} igualdade de termos idênticos (passo 15) \\
+\code{true implies (B == B)} & \code{[Ctor]} igualdade de termos idênticos (passo 15) \\
 \midrule
 \code{true implies true} & \code{[Bool]} eliminação de \code{implies}/\code{xor} (passos 2, 16--18) \\
 \midrule
-\code{true} & — \\
+\code{true} & - \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph*{Uso das equações de caso:} Como não há indução sobre estados alcançáveis neste invariante, não é utilizada hipótese de indução nem lema auxiliar. No Caso (1a), a única equação declarada no bloco (\code{eq pertenceAcervo?(id(l), a) = true .}) atua duas vezes durante a reescrita: primeiro, no passo~5, torna o antecedente da implicação verdadeiro; segundo, no passo~11, anula a conjunção da pré-condição de \code{adicionarLivro}, forçando o desvio \code{[IF2]} que preserva o acervo \code{a} inalterado. O mesmo padrão repete-se simetricamente nos demais 10 casos de rejeição.
+Nesse caso, a equação \code{eq pertenceAcervo?(id(l), a) = true} atua duas vezes na reescrita, primeiro tornando o antecedente verdadeiro por curto-circuito e depois anulando a pré-condição de \code{adicionarLivro} para manter \code{a} intacto via \code{[IF2]}. Como o curto-circuito de \code{BOOL} descarta condições irrelevantes no ramo falso, não foi preciso desdobrar \code{valido?(l)} em \code{(1a)}, e a única adaptação durante a escrita da prova foi acrescentar os 6 casos complementares válidos para fechar a exaustividade da implicação.
 
 % ============================================================================
 \section{Resumo das propriedades provadas}
@@ -671,7 +643,7 @@ A Tabela~\ref{tab:trace-inv1a} detalha o caminho completo de reescrita executado
 \midrule
 1 & Validade do acervo (\code{invValido(A)}) & Invariante (componente) & Indução em \code{Acervo} & \code{acervo-invariante.cafe} \\
 2 & Validade de usuários (\code{invValido(US)}) & Invariante (componente) & Indução em \code{ConjuntoUsuarios} & \code{colecao-usuarios-invariante.cafe} \\
-3 & Validade da biblioteca (\code{valido?(B)}) & Invariante de estado & Lemas 1--2 + \code{emprestimosValidos?} & \code{biblioteca-invariante.cafe} \\
+3 & Validade da biblioteca (\code{valido?(B)}) & Invariante de estado & Lemas de remoção + \code{emprestimosValidos?} & \code{biblioteca-invariante.cafe} \\
 4 & Conservação do acervo (\code{invConservacao}) & Invariante (cardinalidade) & Fortalecido com \code{valido?(B)} & \code{conservacao-invariante.cafe} \\
 5 & (Invariante adicional de \code{Biblioteca}) & Invariante de estado & (a definir) & (a definir) \\
 6 & Operações inválidas não alteram \code{B} & Relacional (antes/depois) & Análise exaustiva de guardas & \code{operacoes-invalidas.cafe} \\
