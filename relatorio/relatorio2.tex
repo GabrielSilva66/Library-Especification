@@ -75,8 +75,8 @@
   \vspace*{1.5cm}
   {\large
     Amauri Lacerda de Brito Junior\\
-    Kael Amir Pina Paraguassu Silva\\
     Gabriel Victor da Silva\\
+    Kael Amir Pina Paraguassu Silva\\
     Pedro Lucas Medeiros do Nascimento\\
     Samuel Morais da Rocha e Silva
   }
@@ -88,6 +88,8 @@
 
 \tableofcontents
 \vspace{0.6em}
+
+\newpage
 
 % ============================================================================
 \section{Fundamentos das provas}
@@ -144,7 +146,7 @@ Quando um predicado desejado não é suficientemente forte para sustentar o pass
 \section{Rótulos das equações}\label{sec:rotulos}
 % ============================================================================
 
-As tabelas a seguir atribuem rótulos únicos às equações da especificação original em \code{spec/*.mod} (mantida inalterada) e às definições dos módulos auxiliares de prova em \code{proofs/*.cafe}, para citação precisa nas demonstrações e nas tabelas de reescrita.
+As tabelas a seguir atribuem rótulos únicos às equações da especificação original em \code{spec/*.mod} e às definições dos módulos auxiliares de prova em \code{proofs/*.cafe}, para citação precisa nas demonstrações e nas tabelas de reescrita.
 
 \paragraph*{Módulos de entidades: \code{LIVRO} e \code{USUARIO}}
 \begin{center}
@@ -283,9 +285,6 @@ As tabelas a seguir atribuem rótulos únicos às equações da especificação 
 \bottomrule
 \end{tabular}
 \end{center}
-
-\pendencia{Caso novos predicados sejam introduzidos na revisão da conservação ou no invariante adicional sobre \code{Biblioteca} (Seção~\ref{sec:inv5}), incluir seus rótulos na tabela acima.}
-
 % ============================================================================
 \section{Lemas auxiliares sobre as coleções e empréstimos}
 % ============================================================================
@@ -554,12 +553,12 @@ Passos indutivos (6 operações) & (listar todos os subcasos) & (a preencher) & 
 % ============================================================================
 
 \subsection{Enunciado informal e formal}
-Para atender ao requisito do Trabalho Prático~2 relativo ao tratamento das operações inválidas definidas no Trabalho Prático~1, demonstramos que nenhuma das seis operações modificadoras altera o estado \code{Biblioteca} quando invocada em violação à sua pré-condição (guarda). Essa propriedade garante formalmente que:
+Para atender ao requisito relativo ao tratamento das operações inválidas definidas, demonstramos que nenhuma das seis operações modificadoras altera o estado \code{Biblioteca} quando invocada em violação à sua pré-condição. Essa propriedade garante formalmente que:
 \begin{itemize}
-  \item livros duplicados ou com dados inválidos não entram no acervo (\textbf{R6});
-  \item livros fora do acervo ou atualmente emprestados não podem ser removidos (\textbf{R5}) nem novamente emprestados (\textbf{R1} e \textbf{R2});
-  \item usuários duplicados ou inválidos não são cadastrados (\textbf{R6}), e usuários com empréstimos ativos não podem ser removidos;
-  \item usuários não registrados não podem realizar empréstimos e apenas o detentor atual pode devolver um livro (\textbf{R4}).
+  \item livros duplicados ou com dados inválidos não entram no acervo;
+  \item livros fora do acervo ou atualmente emprestados não podem ser removidos nem novamente emprestados;
+  \item usuários duplicados ou inválidos não são cadastrados, e usuários com empréstimos ativos não podem ser removidos;
+  \item usuários não registrados não podem realizar empréstimos e apenas o detentor atual pode devolver um livro.
 \end{itemize}
 
 No módulo \code{PROVA-INVALIDAS} (\code{proofs/operacoes-invalidas.cafe}), cada regra de rejeição é formalizada por um predicado de implicação sobre um estado arbitrário $B = \code{biblioteca}(a, us, es)$:
@@ -577,9 +576,9 @@ No módulo \code{PROVA-INVALIDAS} (\code{proofs/operacoes-invalidas.cafe}), cada
 \end{align*}
 
 \subsection{Estratégia de prova, casos exaustivos e saída da ferramenta}
-Por se tratar de uma propriedade relacional de um passo entre o estado anterior $B$ e o estado resultante $\code{op}(\dots, B)$, a demonstração é conduzida por \textbf{análise exaustiva de casos direta} sobre as condições booleanas das guardas de cada operação, sem necessidade de hipótese de indução ou de lemas auxiliares.
+Por se tratar de uma propriedade relacional de um passo entre o estado anterior $B$ e o estado resultante $\code{op}(\dots, B)$, a demonstração é conduzida por análise exaustiva de casos sobre as condições booleanas das pré-condições de cada operação.
 
-Para assegurar cobertura exaustiva, o arquivo \code{proofs/operacoes-invalidas.cafe} verifica \textbf{17 blocos} \code{open ... close} independentes: os \textbf{11 motivos de operação inválida} (com \code{set trace on}) e os \textbf{6 casos complementares} nos quais a guarda é satisfeita (onde o antecedente reduz a \code{false} e a implicação torna-se vacuamente verdadeira). Todas as 17 reduções resultaram em \code{(true):Bool} sem erros ou avisos. A Tabela~\ref{tab:casos-invalidas} sintetiza os casos e os números exatos obtidos na execução.
+Para assegurar cobertura exaustiva, o arquivo \code{proofs/operacoes-invalidas.cafe} verifica 17 blocos \code{open ... close} independentes: os 11 motivos de operação inválida e os 6 casos complementares nos quais a pré-condição é satisfeita. Todas as 17 reduções resultaram em \code{(true):Bool} sem erros ou avisos. A Tabela~\ref{tab:casos-invalidas} sintetiza os casos e os números exatos obtidos na execução.
 
 \begin{table}[htbp]
 \centering
@@ -619,37 +618,46 @@ Para assegurar cobertura exaustiva, o arquivo \code{proofs/operacoes-invalidas.c
 
 \subsection{Caminho completo de reescrita, uso das equações de caso e dificuldades}
 
-A Tabela~\ref{tab:trace-inv1a} detalha o caminho completo de reescrita executado pelo CafeOBJ no \textbf{Caso (1a)} de \code{registrarLivro} (18 reescritas registradas com \code{set trace on}), no qual o livro \code{l} já pertence ao acervo \code{a} (\code{eq pertenceAcervo?(id(l), a) = true}). Para legibilidade, as expansões internas de \code{implies} e \code{not} em \code{xor} executadas pelo módulo \code{BOOL} do CafeOBJ são indicadas diretamente por \code{[Bool]}.
+A Tabela~\ref{tab:trace-inv1a} detalha o caminho completo de reescrita executado pelo CafeOBJ no Caso (1a) de \code{registrarLivro}, no qual o livro \code{l} já pertence ao acervo \code{a} (\code{eq pertenceAcervo?(id(l), a) = true}). Para legibilidade, as expansões internas de \code{implies} e \code{not} em \code{xor} executadas pelo módulo \code{BOOL} do CafeOBJ são indicadas diretamente por \code{[Bool]}.
 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\renewcommand{\arraystretch}{0.95}
+\renewcommand{\arraystretch}{1.15}
 \caption{Caminho completo de reescrita para o Caso (1a) de \code{invRegistrarLivroInvalido}.}
 \label{tab:trace-inv1a}
-\begin{tabular}{@{}L{9.4cm} L{6.2cm}@{}}
+\begin{tabular}{@{}L{9.8cm} L{6.2cm}@{}}
 \toprule
 \textbf{Termo} & \textbf{Equação aplicada (passo no trace)} \\
 \midrule
 \code{invRegistrarLivroInvalido(l, biblioteca(a, us, es))} & \code{[IINV1]} definição do predicado (passo 1) \\
+\midrule
 \code{(pertenceAcervo?(id(l), biblioteca(a, us, es)) or not valido?(l)) implies (registrarLivro(l, biblioteca(a, us, es)) == biblioteca(a, us, es))} & \code{[PAB]}, \code{[P1]} delegação ao acervo no antecedente (passos 3--4) \\
+\midrule
 \code{(pertenceAcervo?(id(l), a) or not valido?(l)) implies (registrarLivro(l, biblioteca(a, us, es)) == biblioteca(a, us, es))} & \code{[Caso]} \code{eq pertenceAcervo?(id(l), a) = true} (passo 5) \\
+\midrule
 \code{(true or not valido?(l)) implies (registrarLivro(l, biblioteca(a, us, es)) == biblioteca(a, us, es))} & \code{[Bool]} curto-circuito \code{true or X = true} (passos 6--7) \\
+\midrule
 \code{true implies (registrarLivro(l, biblioteca(a, us, es)) == biblioteca(a, us, es))} & \code{[RL]} expansão de \code{registrarLivro} (passo 8) \\
+\midrule
 \code{true implies (biblioteca(adicionarLivro(l, a), us, es) == biblioteca(a, us, es))} & \code{[AD]} definição de \code{adicionarLivro} (passo 9) \\
+\midrule
 \code{true implies (biblioteca(if not pertenceAcervo?(id(l), a) and valido?(l) then l a else a fi, us, es) == biblioteca(a, us, es))} & \code{[Caso]}, \code{[Bool]} substitui \code{pertenceAcervo?} por \code{true} e nega (passos 10--12) \\
+\midrule
 \code{true implies (biblioteca(if false and valido?(l) then l a else a fi, us, es) == biblioteca(a, us, es))} & \code{[Bool]} \code{false and X = false} (passo 13) \\
+\midrule
 \code{true implies (biblioteca(if false then l a else a fi, us, es) == biblioteca(a, us, es))} & \code{[IF2]} seleciona ramo \code{else} (\code{a}) (passo 14) \\
+\midrule
 \code{true implies (biblioteca(a, us, es) == biblioteca(a, us, es))} & \code{[Ctor]} igualdade de termos idênticos (passo 15) \\
+\midrule
 \code{true implies true} & \code{[Bool]} eliminação de \code{implies}/\code{xor} (passos 2, 16--18) \\
+\midrule
 \code{true} & — \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph*{Uso das equações de caso (e ausência de HI/lemas):} Como não há indução sobre estados alcançáveis neste invariante, não é utilizada hipótese de indução nem lema auxiliar. No Caso (1a), a única equação declarada no bloco --- \code{eq pertenceAcervo?(id(l), a) = true .} --- atua duas vezes durante a reescrita: primeiro, no passo~5, torna o antecedente da implicação verdadeiro; segundo, no passo~11, anula a conjunção da guarda de \code{adicionarLivro}, forçando o desvio \code{[IF2]} que preserva o acervo \code{a} inalterado. O mesmo padrão repete-se simetricamente nos demais 10 casos de rejeição.
-
-\paragraph*{Dificuldades encontradas:} Inicialmente, considerou-se testar apenas os 11 casos inválidos em que a operação é rejeitada; contudo, para assegurar que os predicados de implicação fossem verificados de maneira \emph{exaustiva} sobre todas as combinações das guardas, foram adicionados os 6 casos complementares válidos (\code{(1c)}, \code{(2c)}, \code{(3c)}, \code{(4b)}, \code{(5d)} e \code{(6b)}). Além disso, observou-se que as leis de curto-circuito de \code{BOOL} evitam a explosão combinatória de casos: em \code{(1a)}, por exemplo, não é necessário desdobrar \code{valido?(l)} em \code{true} e \code{false}.
+\paragraph*{Uso das equações de caso:} Como não há indução sobre estados alcançáveis neste invariante, não é utilizada hipótese de indução nem lema auxiliar. No Caso (1a), a única equação declarada no bloco (\code{eq pertenceAcervo?(id(l), a) = true .}) atua duas vezes durante a reescrita: primeiro, no passo~5, torna o antecedente da implicação verdadeiro; segundo, no passo~11, anula a conjunção da pré-condição de \code{adicionarLivro}, forçando o desvio \code{[IF2]} que preserva o acervo \code{a} inalterado. O mesmo padrão repete-se simetricamente nos demais 10 casos de rejeição.
 
 % ============================================================================
 \section{Resumo das propriedades provadas}
