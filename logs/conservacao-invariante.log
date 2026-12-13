@@ -1,0 +1,883 @@
+
+-- loading standard prelude
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/proofs/conservacao-invariante.cafe
+/var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/
+-- reading in file  : biblioteca.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/biblioteca.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/acervo.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/livro.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/identificadores.mod
+
+-- defining module! IDENTIFICADORES
+-- reading in file  : bool
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/bool.cafe
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/base_bool.cafe
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/truth.cafe
+
+-- defining module! TRUTH
+-- reading in file  : truth
+
+-- done reading in file: truth
+
+-- defining module* BASE-BOOL
+-- reading in file  : eql
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/eql.cafe
+
+-- defining module! EQL
+-- done reading in file: eql
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/sys_bool.cafe
+
+-- defining module! BOOL
+-- done reading in file: bool
+
+-- defining module! LIVRO
+-- reading in file  : string
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/string.cafe
+
+-- defining module! STRING
+-- reading in file  : nat
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/nat.cafe
+
+-- defining module! NAT
+-- reading in file  : nznat
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/nznat.cafe
+
+-- defining module! NZNAT
+-- done reading in file: nznat
+
+-- done reading in file: nat
+-- reading in file  : character
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/character.cafe
+
+-- defining module! CHARACTER
+-- done reading in file: character
+
+-- done reading in file: string
+
+-- defining module! ACERVO
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/colecao-usuarios.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/usuario.mod
+
+-- defining module! USUARIO
+-- defining module! COLECAO-USUARIOS
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/emprestimo.mod
+
+-- defining module! EMPRESTIMO
+-- defining module! BIBLIOTECA
+-- done reading in file: biblioteca.mod
+/var/home/pedrolcs/Dev/cafeobj/Library-Especification/
+-- defining module! PROVA-CONSERVACAO
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaNaoAcervoNaoEmprestado(lid,a,us,semEmprestimo)):Bool
+1>[1] rule: eq lemaNaoAcervoNaoEmprestado(LID,A,US,ES) = ((emprestimosValidos?(biblioteca(A,US,ES)) and (not pertenceAcervo?(LID,A))) implies (not emprestado?(LID,ES)))
+    { LID |-> lid, ES |-> semEmprestimo, US |-> us, A |-> a }
+1<[1] (lemaNaoAcervoNaoEmprestado(lid,a,us,semEmprestimo)):Bool --> ((emprestimosValidos?(biblioteca(a,us,semEmprestimo)) and (not pertenceAcervo?(lid,a))) implies (not emprestado?(lid,semEmprestimo))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (emprestimosValidos?(biblioteca(a,us,semEmprestimo)) and (not pertenceAcervo?(lid,a))), B:Bool |-> (not emprestado?(lid,semEmprestimo)) }
+1<[2] ((emprestimosValidos?(biblioteca(a,us,semEmprestimo)) and (not pertenceAcervo?(lid,a))) implies (not emprestado?(lid,semEmprestimo))):Bool --> (((emprestimosValidos?(biblioteca(a,us,semEmprestimo)) and (not pertenceAcervo?(lid,a))) and (not emprestado?(lid,semEmprestimo))) xor ((emprestimosValidos?(biblioteca(a,us,semEmprestimo)) and (not pertenceAcervo?(lid,a))) xor true)):Bool
+
+1>[3] rule: eq emprestimosValidos?(biblioteca(A,US,semEmprestimo)) = true
+    { A |-> a, US |-> us }
+1<[3] (emprestimosValidos?(biblioteca(a,us,semEmprestimo))):Bool --> (true):Bool
+
+1>[4] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertenceAcervo?(lid,a) }
+1<[4] (not pertenceAcervo?(lid,a)):Bool --> (pertenceAcervo?(lid,a) xor true):Bool
+
+1>[5] rule: eq (true and A:Bool) = A
+    { A:Bool |-> (true xor pertenceAcervo?(lid,a)) }
+1<[5] (true and (true xor pertenceAcervo?(lid,a))):Bool --> (true xor pertenceAcervo?(lid,a)):Bool
+
+1>[6] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid,semEmprestimo) }
+1<[6] (not emprestado?(lid,semEmprestimo)):Bool --> (emprestado?(lid,semEmprestimo) xor true):Bool
+
+1>[7] rule: eq emprestado?(LID,semEmprestimo) = false
+    { LID |-> lid }
+1<[7] (emprestado?(lid,semEmprestimo)):Bool --> (false):Bool
+
+1>[8] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[8] (false xor true):Bool --> (true):Bool
+
+1>[9] rule: eq (true and A:Bool) = A
+    { A:Bool |-> (pertenceAcervo?(lid,a) xor true) }
+1<[9] ((pertenceAcervo?(lid,a) xor true) and true):Bool --> (pertenceAcervo?(lid,a) xor true):Bool
+
+1>[10] rule: eq (AC:?*Condition* xor (A:Bool xor A)) = (AC xor false)
+    { A:Bool |-> true, AC:?*Condition* |-> pertenceAcervo?(lid,a) }
+1<[10] ((pertenceAcervo?(lid,a) xor true) xor true):Bool --> (pertenceAcervo?(lid,a) xor false):Bool
+
+1>[11] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> pertenceAcervo?(lid,a) }
+1<[11] (pertenceAcervo?(lid,a) xor false):Bool --> (pertenceAcervo?(lid,a)):Bool
+
+1>[12] rule: eq (AC:?*Condition* xor (A:Bool xor A)) = (AC xor false)
+    { A:Bool |-> pertenceAcervo?(lid,a), AC:?*Condition* |-> true }
+1<[12] ((true xor pertenceAcervo?(lid,a)) xor pertenceAcervo?(lid,a)):Bool --> (true xor false):Bool
+
+1>[13] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[13] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0003 sec for 13 rewrites + 67 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaNaoAcervoNaoEmprestado(lid,a,us,(emprestar(lid,uid) es'))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 17 rewrites + 45 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaNaoAcervoNaoEmprestado(lid,a,us,(emprestar(lid2,uid) es'))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 21 rewrites + 45 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaNaoAcervoNaoEmprestado(lid,a,us,(emprestar(lid2,uid) es'))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 15 rewrites + 57 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaNaoAcervoNaoEmprestado(lid,a,us,(emprestar(lid2,uid) es'))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 14 rewrites + 57 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaNaoAcervoNaoEmprestado(lid,a,us,(emprestar(lid2,uid) es'))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 15 rewrites + 52 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaNaoAcervoNaoEmprestado(lid,a,us,(emprestar(lid2,uid) es'))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 14 rewrites + 61 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaQtdRemoverLivro(lid,vazioAcervo)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0000 sec for 13 rewrites + 17 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaQtdRemoverLivro(id(l),(l a'))):Bool
+1>[1] rule: eq lemaQtdRemoverLivro(LID,A) = ((idsUnicos?(A) and pertenceAcervo?(LID,A)) implies (qtdAcervo(A) == (1 + qtdAcervo(removerDoAcervo(LID,A)))))
+    { LID |-> id(l), A |-> (l a') }
+1<[1] (lemaQtdRemoverLivro(id(l),(l a'))):Bool --> ((idsUnicos?((l a')) and pertenceAcervo?(id(l),(l a'))) implies (qtdAcervo((l a')) == (1 + qtdAcervo(removerDoAcervo(id(l),(l a')))))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (idsUnicos?((l a')) and pertenceAcervo?(id(l),(l a'))), B:Bool |-> (qtdAcervo((l a')) == (1 + qtdAcervo(removerDoAcervo(id(l),(l a'))))) }
+1<[2] ((idsUnicos?((l a')) and pertenceAcervo?(id(l),(l a'))) implies (qtdAcervo((l a')) == (1 + qtdAcervo(removerDoAcervo(id(l),(l a')))))):Bool --> (((idsUnicos?((l a')) and pertenceAcervo?(id(l),(l a'))) and (qtdAcervo((l a')) == (1 + qtdAcervo(removerDoAcervo(id(l),(l a')))))) xor ((idsUnicos?((l a')) and pertenceAcervo?(id(l),(l a'))) xor true)):Bool
+
+1>[3] rule: eq idsUnicos?((L:Livro A)) = (if pertenceAcervo?(id(L),A) then false else idsUnicos?(A) fi)
+    { A |-> a', L:Livro |-> l }
+1<[3] (idsUnicos?((l a'))):Bool --> (if pertenceAcervo?(id(l),a') then false else idsUnicos?(a') fi):*Cosmos*
+
+1>[4] rule: eq pertenceAcervo?(id(l),a') = false
+    {}
+1<[4] (pertenceAcervo?(id(l),a')):Bool --> (false):Bool
+
+1>[5] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> false, CYU:*Cosmos* |-> idsUnicos?(a') }
+1<[5] (if false then false else idsUnicos?(a') fi):*Cosmos* --> (idsUnicos?(a')):Bool
+
+1>[6] rule: eq idsUnicos?(a') = true
+    {}
+1<[6] (idsUnicos?(a')):Bool --> (true):Bool
+
+1>[7] rule: eq pertenceAcervo?(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then true else pertenceAcervo?(ID,A) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id(l) }
+1<[7] (pertenceAcervo?(id(l),(l a'))):Bool --> (if (id(l) == id(l)) then true else pertenceAcervo?(id(l),a') fi):*Cosmos*
+
+1>[8] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                     (term-equational-equal cxu
+                                                                            cyu))
+    { CXU:*Cosmos* |-> id(l), CYU:*Cosmos* |-> id(l) }
+1<[8] (id(l) == id(l)):Bool --> (true):Bool
+
+1>[9] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertenceAcervo?(id(l),a') }
+1<[9] (if true then true else pertenceAcervo?(id(l),a') fi):*Cosmos* --> (true):Bool
+
+1>[10] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[10] (true and true):Bool --> (true):Bool
+
+1>[11] rule: eq qtdAcervo((L:Livro A)) = (1 + qtdAcervo(A))
+    { A |-> a', L:Livro |-> l }
+1<[11] (qtdAcervo((l a'))):Nat --> (1 + qtdAcervo(a')):Nat
+
+1>[12] rule: eq  (M:Nat + N:Nat) = #! (+ m n)
+    { N:Nat |-> 1, M:Nat |-> qtdAcervo(a') }
+-- !! built in rule failed !!
+1>[12] rule: eq removerDoAcervo(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then removerDoAcervo(ID,A) else (L removerDoAcervo(ID,A)) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id(l) }
+1<[12] (removerDoAcervo(id(l),(l a'))):Acervo --> (if (id(l) == id(l)) then removerDoAcervo(id(l),a') else (l removerDoAcervo(id(l),a')) fi):*Cosmos*
+
+1>[13] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> id(l), CYU:*Cosmos* |-> id(l) }
+1<[13] (id(l) == id(l)):Bool --> (true):Bool
+
+1>[14] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> removerDoAcervo(id(l),a'), CYU:*Cosmos* |-> (l removerDoAcervo(id(l),a')) }
+1<[14] (if true then removerDoAcervo(id(l),a') else (l removerDoAcervo(id(l),a')) fi):*Cosmos* --> (removerDoAcervo(id(l),a')):Acervo
+
+1>[15] rule: eq removerDoAcervo(id(l),a') = a'
+    {}
+1<[15] (removerDoAcervo(id(l),a')):Acervo --> (a'):Acervo
+
+1>[16] rule: eq  (M:Nat + N:Nat) = #! (+ m n)
+    { N:Nat |-> 1, M:Nat |-> qtdAcervo(a') }
+-- !! built in rule failed !!
+1>[16] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> (1 + qtdAcervo(a')), CYU:*Cosmos* |-> (1 + qtdAcervo(a')) }
+1<[16] ((1 + qtdAcervo(a')) == (1 + qtdAcervo(a'))):Bool --> (true):Bool
+
+1>[17] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[17] (true and true):Bool --> (true):Bool
+
+1>[18] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[18] (true xor true):Bool --> (false):Bool
+
+1>[19] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[19] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0005 sec for 19 rewrites + 65 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaQtdRemoverLivro(lid,(l a'))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 23 rewrites + 127 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaQtdRemoverLivro(lid,(l a'))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 18 rewrites + 94 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaQtdRemoverLivro(lid,(l a'))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 19 rewrites + 92 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispRemoverLivro(lid,vazioAcervo,es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 15 rewrites + 27 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispRemoverLivro(id(l),(l a'),es)):Bool
+1>[1] rule: eq lemaDispRemoverLivro(LID,A,ES) = ((idsUnicos?(A) and (pertenceAcervo?(LID,A) and (not emprestado?(LID,ES)))) implies (contarDisponiveis(A,ES) == (1 + contarDisponiveis(removerDoAcervo(LID,A),ES))))
+    { LID |-> id(l), ES |-> es, A |-> (l a') }
+1<[1] (lemaDispRemoverLivro(id(l),(l a'),es)):Bool --> ((idsUnicos?((l a')) and (pertenceAcervo?(id(l),(l a')) and (not emprestado?(id(l),es)))) implies (contarDisponiveis((l a'),es) == (1 + contarDisponiveis(removerDoAcervo(id(l),(l a')),es)))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (idsUnicos?((l a')) and (pertenceAcervo?(id(l),(l a')) and (not emprestado?(id(l),es)))), B:Bool |-> (contarDisponiveis((l a'),es) == (1 + contarDisponiveis(removerDoAcervo(id(l),(l a')),es))) }
+1<[2] ((idsUnicos?((l a')) and (pertenceAcervo?(id(l),(l a')) and (not emprestado?(id(l),es)))) implies (contarDisponiveis((l a'),es) == (1 + contarDisponiveis(removerDoAcervo(id(l),(l a')),es)))):Bool --> (((idsUnicos?((l a')) and (pertenceAcervo?(id(l),(l a')) and (not emprestado?(id(l),es)))) and (contarDisponiveis((l a'),es) == (1 + contarDisponiveis(removerDoAcervo(id(l),(l a')),es)))) xor ((idsUnicos?((l a')) and (pertenceAcervo?(id(l),(l a')) and (not emprestado?(id(l),es)))) xor true)):Bool
+
+1>[3] rule: eq idsUnicos?((L:Livro A)) = (if pertenceAcervo?(id(L),A) then false else idsUnicos?(A) fi)
+    { A |-> a', L:Livro |-> l }
+1<[3] (idsUnicos?((l a'))):Bool --> (if pertenceAcervo?(id(l),a') then false else idsUnicos?(a') fi):*Cosmos*
+
+1>[4] rule: eq pertenceAcervo?(id(l),a') = false
+    {}
+1<[4] (pertenceAcervo?(id(l),a')):Bool --> (false):Bool
+
+1>[5] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> false, CYU:*Cosmos* |-> idsUnicos?(a') }
+1<[5] (if false then false else idsUnicos?(a') fi):*Cosmos* --> (idsUnicos?(a')):Bool
+
+1>[6] rule: eq idsUnicos?(a') = true
+    {}
+1<[6] (idsUnicos?(a')):Bool --> (true):Bool
+
+1>[7] rule: eq pertenceAcervo?(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then true else pertenceAcervo?(ID,A) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id(l) }
+1<[7] (pertenceAcervo?(id(l),(l a'))):Bool --> (if (id(l) == id(l)) then true else pertenceAcervo?(id(l),a') fi):*Cosmos*
+
+1>[8] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                     (term-equational-equal cxu
+                                                                            cyu))
+    { CXU:*Cosmos* |-> id(l), CYU:*Cosmos* |-> id(l) }
+1<[8] (id(l) == id(l)):Bool --> (true):Bool
+
+1>[9] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertenceAcervo?(id(l),a') }
+1<[9] (if true then true else pertenceAcervo?(id(l),a') fi):*Cosmos* --> (true):Bool
+
+1>[10] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(id(l),es) }
+1<[10] (not emprestado?(id(l),es)):Bool --> (emprestado?(id(l),es) xor true):Bool
+
+1>[11] rule: eq emprestado?(id(l),es) = false
+    {}
+1<[11] (emprestado?(id(l),es)):Bool --> (false):Bool
+
+1>[12] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[12] (false xor true):Bool --> (true):Bool
+
+1>[13] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[13] (true and true):Bool --> (true):Bool
+
+1>[14] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[14] (true and true):Bool --> (true):Bool
+
+1>[15] rule: eq contarDisponiveis((L:Livro A),ES) = (if emprestado?(id(L),ES) then contarDisponiveis(A,ES) else (1 + contarDisponiveis(A,ES)) fi)
+    { A |-> a', L:Livro |-> l, ES |-> es }
+1<[15] (contarDisponiveis((l a'),es)):Nat --> (if emprestado?(id(l),es) then contarDisponiveis(a',es) else (1 + contarDisponiveis(a',es)) fi):*Cosmos*
+
+1>[16] rule: eq emprestado?(id(l),es) = false
+    {}
+1<[16] (emprestado?(id(l),es)):Bool --> (false):Bool
+
+1>[17] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> contarDisponiveis(a',es), CYU:*Cosmos* |-> (1 + contarDisponiveis(a',es)) }
+1<[17] (if false then contarDisponiveis(a',es) else (1 + contarDisponiveis(a',es)) fi):*Cosmos* --> (1 + contarDisponiveis(a',es)):Nat
+
+1>[18] rule: eq  (M:Nat + N:Nat) = #! (+ m n)
+    { N:Nat |-> 1, M:Nat |-> contarDisponiveis(a',es) }
+-- !! built in rule failed !!
+1>[18] rule: eq removerDoAcervo(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then removerDoAcervo(ID,A) else (L removerDoAcervo(ID,A)) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id(l) }
+1<[18] (removerDoAcervo(id(l),(l a'))):Acervo --> (if (id(l) == id(l)) then removerDoAcervo(id(l),a') else (l removerDoAcervo(id(l),a')) fi):*Cosmos*
+
+1>[19] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> id(l), CYU:*Cosmos* |-> id(l) }
+1<[19] (id(l) == id(l)):Bool --> (true):Bool
+
+1>[20] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> removerDoAcervo(id(l),a'), CYU:*Cosmos* |-> (l removerDoAcervo(id(l),a')) }
+1<[20] (if true then removerDoAcervo(id(l),a') else (l removerDoAcervo(id(l),a')) fi):*Cosmos* --> (removerDoAcervo(id(l),a')):Acervo
+
+1>[21] rule: eq removerDoAcervo(id(l),a') = a'
+    {}
+1<[21] (removerDoAcervo(id(l),a')):Acervo --> (a'):Acervo
+
+1>[22] rule: eq  (M:Nat + N:Nat) = #! (+ m n)
+    { N:Nat |-> 1, M:Nat |-> contarDisponiveis(a',es) }
+-- !! built in rule failed !!
+1>[22] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> (1 + contarDisponiveis(a',es)), CYU:*Cosmos* |-> (1 + contarDisponiveis(a',es)) }
+1<[22] ((1 + contarDisponiveis(a',es)) == (1 + contarDisponiveis(a',es))):Bool --> (true):Bool
+
+1>[23] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[23] (true and true):Bool --> (true):Bool
+
+1>[24] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[24] (true xor true):Bool --> (false):Bool
+
+1>[25] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[25] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0006 sec for 25 rewrites + 84 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispRemoverLivro(id(l),(l a'),es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 21 rewrites + 76 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispRemoverLivro(lid,(l a'),es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 31 rewrites + 145 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispRemoverLivro(lid,(l a'),es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 29 rewrites + 107 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispRemoverLivro(lid,(l a'),es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 19 rewrites + 84 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispRemoverLivro(lid,(l a'),es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 21 rewrites + 115 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispEmprestar(lid,vazioAcervo,uid,es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 14 rewrites + 26 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispEmprestar(lid,a,uid,es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 11 rewrites + 49 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispEmprestar(lid,a,uid,es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 12 rewrites + 89 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispEmprestar(lid,a,uid,es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 12 rewrites + 48 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispEmprestar(id(l),(l a),uid,es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 30 rewrites + 98 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispEmprestar(lid,(l a),uid,es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 37 rewrites + 137 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispEmprestar(lid,(l a),uid,es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 35 rewrites + 107 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaQtdDevolver(lid,semEmprestimo)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 13 rewrites + 17 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaQtdDevolver(lid,es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 8 rewrites + 29 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaQtdDevolver(lid,es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 8 rewrites + 27 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaQtdDevolver(lid,(emprestar(lid,uid) es'))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 19 rewrites + 55 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaQtdDevolver(lid,(emprestar(lid,uid) es'))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 17 rewrites + 52 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaQtdDevolver(lid,(emprestar(lid2,uid) es'))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0003 sec for 23 rewrites + 110 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaQtdDevolver(lid,(emprestar(lid2,uid) es'))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 18 rewrites + 81 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaQtdDevolver(lid,(emprestar(lid2,uid) es'))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 19 rewrites + 80 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispDevolver(lid,a,semEmprestimo)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 12 rewrites + 42 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispDevolver(lid,a,es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 8 rewrites + 61 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispDevolver(lid,a,es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 9 rewrites + 51 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispDevolver(lid,a,es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 10 rewrites + 48 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispDevolver(lid,a,es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 10 rewrites + 46 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispDevolver(id(l),(l a),es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 25 rewrites + 94 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispDevolver(lid,(l a),es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 28 rewrites + 120 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (lemaDispDevolver(lid,(l a),es)):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 26 rewrites + 94 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (invConservacao(bibliotecaVazia)):Bool
+1>[1] rule: eq invConservacao(B) = ((qtdDisponiveis(B) + qtdEmprestimos(B)) == qtdAcervo(B))
+    { B |-> bibliotecaVazia }
+1<[1] (invConservacao(bibliotecaVazia)):Bool --> ((qtdDisponiveis(bibliotecaVazia) + qtdEmprestimos(bibliotecaVazia)) == qtdAcervo(bibliotecaVazia)):Bool
+
+1>[2] rule: eq qtdDisponiveis(B) = contarDisponiveis(acervo(B),emprestimos(B))
+    { B |-> bibliotecaVazia }
+1<[2] (qtdDisponiveis(bibliotecaVazia)):Nat --> (contarDisponiveis(acervo(bibliotecaVazia),emprestimos(bibliotecaVazia))):Nat
+
+1>[3] rule: eq bibliotecaVazia = biblioteca(vazioAcervo,vazioUsuarios,semEmprestimo)
+    {}
+1<[3] (bibliotecaVazia):Biblioteca --> (biblioteca(vazioAcervo,vazioUsuarios,semEmprestimo)):Biblioteca
+
+1>[4] rule: eq acervo(biblioteca(A,US,ES)) = A
+    { A |-> vazioAcervo, ES |-> semEmprestimo, US |-> vazioUsuarios }
+1<[4] (acervo(biblioteca(vazioAcervo,vazioUsuarios,semEmprestimo))):Acervo --> (vazioAcervo):Acervo
+
+1>[5] rule: eq contarDisponiveis(vazioAcervo,ES) = 0
+    { ES |-> emprestimos(biblioteca(vazioAcervo,vazioUsuarios,semEmprestimo)) }
+1<[5] (contarDisponiveis(vazioAcervo,emprestimos(biblioteca(vazioAcervo,vazioUsuarios,semEmprestimo)))):Nat --> (0):Zero
+
+1>[6] rule: eq qtdEmprestimos(B) = qtdEmprestimos(emprestimos(B))
+    { B |-> bibliotecaVazia }
+1<[6] (qtdEmprestimos(bibliotecaVazia)):Nat --> (qtdEmprestimos(emprestimos(bibliotecaVazia))):Nat
+
+1>[7] rule: eq bibliotecaVazia = biblioteca(vazioAcervo,vazioUsuarios,semEmprestimo)
+    {}
+1<[7] (bibliotecaVazia):Biblioteca --> (biblioteca(vazioAcervo,vazioUsuarios,semEmprestimo)):Biblioteca
+
+1>[8] rule: eq emprestimos(biblioteca(A,US,ES)) = ES
+    { A |-> vazioAcervo, ES |-> semEmprestimo, US |-> vazioUsuarios }
+1<[8] (emprestimos(biblioteca(vazioAcervo,vazioUsuarios,semEmprestimo))):ConjuntoEmprestimos --> (semEmprestimo):ConjuntoEmprestimos
+
+1>[9] rule: eq qtdEmprestimos(semEmprestimo) = 0
+    {}
+1<[9] (qtdEmprestimos(semEmprestimo)):Nat --> (0):Zero
+
+1>[10] rule: eq  (M:Nat + N:Nat) = #! (+ m n)
+    { N:Nat |-> 0, M:Nat |-> 0 }
+1<[10] (0 + 0):Nat --> (0):Nat
+
+1>[11] rule: eq qtdAcervo(B) = qtdAcervo(acervo(B))
+    { B |-> bibliotecaVazia }
+1<[11] (qtdAcervo(bibliotecaVazia)):Nat --> (qtdAcervo(acervo(bibliotecaVazia))):Nat
+
+1>[12] rule: eq bibliotecaVazia = biblioteca(vazioAcervo,vazioUsuarios,semEmprestimo)
+    {}
+1<[12] (bibliotecaVazia):Biblioteca --> (biblioteca(vazioAcervo,vazioUsuarios,semEmprestimo)):Biblioteca
+
+1>[13] rule: eq acervo(biblioteca(A,US,ES)) = A
+    { A |-> vazioAcervo, ES |-> semEmprestimo, US |-> vazioUsuarios }
+1<[13] (acervo(biblioteca(vazioAcervo,vazioUsuarios,semEmprestimo))):Acervo --> (vazioAcervo):Acervo
+
+1>[14] rule: eq qtdAcervo(vazioAcervo) = 0
+    {}
+1<[14] (qtdAcervo(vazioAcervo)):Nat --> (0):Zero
+
+1>[15] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> 0, CYU:*Cosmos* |-> 0 }
+1<[15] (0 == 0):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 15 rewrites + 15 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (invConservacao(registrarUsuario(u,biblioteca(a,us,es)))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0003 sec for 25 rewrites + 180 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (invConservacao(removerUsuario(uid,biblioteca(a,us,es)))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 25 rewrites + 66 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (invConservacao(removerUsuario(uid,biblioteca(a,us,es)))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 25 rewrites + 54 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (invConservacao(registrarLivro(l,biblioteca(a,us,es)))):Bool
+1>[1] rule: eq invConservacao(B) = ((qtdDisponiveis(B) + qtdEmprestimos(B)) == qtdAcervo(B))
+    { B |-> registrarLivro(l,biblioteca(a,us,es)) }
+1<[1] (invConservacao(registrarLivro(l,biblioteca(a,us,es)))):Bool --> ((qtdDisponiveis(registrarLivro(l,biblioteca(a,us,es))) + qtdEmprestimos(registrarLivro(l,biblioteca(a,us,es)))) == qtdAcervo(registrarLivro(l,biblioteca(a,us,es)))):Bool
+
+1>[2] rule: eq qtdDisponiveis(B) = contarDisponiveis(acervo(B),emprestimos(B))
+    { B |-> registrarLivro(l,biblioteca(a,us,es)) }
+1<[2] (qtdDisponiveis(registrarLivro(l,biblioteca(a,us,es)))):Nat --> (contarDisponiveis(acervo(registrarLivro(l,biblioteca(a,us,es))),emprestimos(registrarLivro(l,biblioteca(a,us,es))))):Nat
+
+1>[3] rule: eq registrarLivro(L:Livro,biblioteca(A,US,ES)) = biblioteca(adicionarLivro(L,A),US,ES)
+    { L:Livro |-> l, ES |-> es, US |-> us, A |-> a }
+1<[3] (registrarLivro(l,biblioteca(a,us,es))):Biblioteca --> (biblioteca(adicionarLivro(l,a),us,es)):Biblioteca
+
+1>[4] rule: eq adicionarLivro(L:Livro,A) = (if ((not pertenceAcervo?(id(L),A)) and valido?(L)) then (L A) else A fi)
+    { L:Livro |-> l, A |-> a }
+1<[4] (adicionarLivro(l,a)):Acervo --> (if ((not pertenceAcervo?(id(l),a)) and valido?(l)) then (l a) else a fi):*Cosmos*
+
+1>[5] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertenceAcervo?(id(l),a) }
+1<[5] (not pertenceAcervo?(id(l),a)):Bool --> (pertenceAcervo?(id(l),a) xor true):Bool
+
+1>[6] rule: eq pertenceAcervo?(id(l),a) = false
+    {}
+1<[6] (pertenceAcervo?(id(l),a)):Bool --> (false):Bool
+
+1>[7] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[7] (false xor true):Bool --> (true):Bool
+
+1>[8] rule: eq valido?(l) = true
+    {}
+1<[8] (valido?(l)):Bool --> (true):Bool
+
+1>[9] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[9] (true and true):Bool --> (true):Bool
+
+1>[10] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> (l a), CYU:*Cosmos* |-> a }
+1<[10] (if true then (l a) else a fi):*Cosmos* --> (l a):Acervo
+
+1>[11] rule: eq acervo(biblioteca(A,US,ES)) = A
+    { A |-> (l a), ES |-> es, US |-> us }
+1<[11] (acervo(biblioteca((l a),us,es))):Acervo --> (l a):Acervo
+
+1>[12] rule: eq contarDisponiveis((L:Livro A),ES) = (if emprestado?(id(L),ES) then contarDisponiveis(A,ES) else (1 + contarDisponiveis(A,ES)) fi)
+    { A |-> a, L:Livro |-> l, ES |-> emprestimos(biblioteca((l a),us,es)) }
+1<[12] (contarDisponiveis((l a),emprestimos(biblioteca((l a),us,es)))):Nat --> (if emprestado?(id(l),emprestimos(biblioteca((l a),us,es))) then contarDisponiveis(a,emprestimos(biblioteca((l a),us,es))) else (1 + contarDisponiveis(a,emprestimos(biblioteca((l a),us,es)))) fi):*Cosmos*
+
+1>[13] rule: eq emprestimos(biblioteca(A,US,ES)) = ES
+    { A |-> (l a), ES |-> es, US |-> us }
+1<[13] (emprestimos(biblioteca((l a),us,es))):ConjuntoEmprestimos --> (es):ConjuntoEmprestimos
+
+1>[14] rule: eq emprestado?(id(l),es) = false
+    {}
+1<[14] (emprestado?(id(l),es)):Bool --> (false):Bool
+
+1>[15] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> contarDisponiveis(a,es), CYU:*Cosmos* |-> (1 + contarDisponiveis(a,es)) }
+1<[15] (if false then contarDisponiveis(a,es) else (1 + contarDisponiveis(a,es)) fi):*Cosmos* --> (1 + contarDisponiveis(a,es)):Nat
+
+1>[16] rule: eq  (M:Nat + N:Nat) = #! (+ m n)
+    { N:Nat |-> 1, M:Nat |-> contarDisponiveis(a,es) }
+-- !! built in rule failed !!
+1>[16] rule: eq qtdEmprestimos(B) = qtdEmprestimos(emprestimos(B))
+    { B |-> registrarLivro(l,biblioteca(a,us,es)) }
+1<[16] (qtdEmprestimos(registrarLivro(l,biblioteca(a,us,es)))):Nat --> (qtdEmprestimos(emprestimos(registrarLivro(l,biblioteca(a,us,es))))):Nat
+
+1>[17] rule: eq registrarLivro(L:Livro,biblioteca(A,US,ES)) = biblioteca(adicionarLivro(L,A),US,ES)
+    { L:Livro |-> l, ES |-> es, US |-> us, A |-> a }
+1<[17] (registrarLivro(l,biblioteca(a,us,es))):Biblioteca --> (biblioteca(adicionarLivro(l,a),us,es)):Biblioteca
+
+1>[18] rule: eq adicionarLivro(L:Livro,A) = (if ((not pertenceAcervo?(id(L),A)) and valido?(L)) then (L A) else A fi)
+    { L:Livro |-> l, A |-> a }
+1<[18] (adicionarLivro(l,a)):Acervo --> (if ((not pertenceAcervo?(id(l),a)) and valido?(l)) then (l a) else a fi):*Cosmos*
+
+1>[19] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertenceAcervo?(id(l),a) }
+1<[19] (not pertenceAcervo?(id(l),a)):Bool --> (pertenceAcervo?(id(l),a) xor true):Bool
+
+1>[20] rule: eq pertenceAcervo?(id(l),a) = false
+    {}
+1<[20] (pertenceAcervo?(id(l),a)):Bool --> (false):Bool
+
+1>[21] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[21] (false xor true):Bool --> (true):Bool
+
+1>[22] rule: eq valido?(l) = true
+    {}
+1<[22] (valido?(l)):Bool --> (true):Bool
+
+1>[23] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[23] (true and true):Bool --> (true):Bool
+
+1>[24] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> (l a), CYU:*Cosmos* |-> a }
+1<[24] (if true then (l a) else a fi):*Cosmos* --> (l a):Acervo
+
+1>[25] rule: eq emprestimos(biblioteca(A,US,ES)) = ES
+    { A |-> (l a), ES |-> es, US |-> us }
+1<[25] (emprestimos(biblioteca((l a),us,es))):ConjuntoEmprestimos --> (es):ConjuntoEmprestimos
+
+1>[26] rule: eq  (M:Nat + N:Nat) = #! (+ m n)
+    { N:Nat |-> (contarDisponiveis(a,es) + 1), M:Nat |-> qtdEmprestimos(es) }
+-- !! built in rule failed !!
+1>[26] rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                 m
+                                                                                 n))
+    { N:Nat |-> 1, M:Nat |-> contarDisponiveis(a,es), AC:?FindResult |-> qtdEmprestimos(es) }
+-- !! built in rule failed !!
+1>[26] -- rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                    m
+                                                                                    n))
+    { N:Nat |-> 1, M:Nat |-> qtdEmprestimos(es), AC:?FindResult |-> contarDisponiveis(a,es) }
+-- !! built in rule failed !!
+1>[26] -- rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                    m
+                                                                                    n))
+    { N:Nat |-> contarDisponiveis(a,es), M:Nat |-> 1, AC:?FindResult |-> qtdEmprestimos(es) }
+-- !! built in rule failed !!
+1>[26] -- rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                    m
+                                                                                    n))
+    { N:Nat |-> qtdEmprestimos(es), M:Nat |-> 1, AC:?FindResult |-> contarDisponiveis(a,es) }
+-- !! built in rule failed !!
+1>[26] -- rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                    m
+                                                                                    n))
+    { N:Nat |-> contarDisponiveis(a,es), M:Nat |-> qtdEmprestimos(es), AC:?FindResult |-> 1 }
+-- !! built in rule failed !!
+1>[26] -- rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                    m
+                                                                                    n))
+    { N:Nat |-> qtdEmprestimos(es), M:Nat |-> contarDisponiveis(a,es), AC:?FindResult |-> 1 }
+-- !! built in rule failed !!
+1>[26] rule: eq qtdAcervo(B) = qtdAcervo(acervo(B))
+    { B |-> registrarLivro(l,biblioteca(a,us,es)) }
+1<[26] (qtdAcervo(registrarLivro(l,biblioteca(a,us,es)))):Nat --> (qtdAcervo(acervo(registrarLivro(l,biblioteca(a,us,es))))):Nat
+
+1>[27] rule: eq registrarLivro(L:Livro,biblioteca(A,US,ES)) = biblioteca(adicionarLivro(L,A),US,ES)
+    { L:Livro |-> l, ES |-> es, US |-> us, A |-> a }
+1<[27] (registrarLivro(l,biblioteca(a,us,es))):Biblioteca --> (biblioteca(adicionarLivro(l,a),us,es)):Biblioteca
+
+1>[28] rule: eq adicionarLivro(L:Livro,A) = (if ((not pertenceAcervo?(id(L),A)) and valido?(L)) then (L A) else A fi)
+    { L:Livro |-> l, A |-> a }
+1<[28] (adicionarLivro(l,a)):Acervo --> (if ((not pertenceAcervo?(id(l),a)) and valido?(l)) then (l a) else a fi):*Cosmos*
+
+1>[29] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertenceAcervo?(id(l),a) }
+1<[29] (not pertenceAcervo?(id(l),a)):Bool --> (pertenceAcervo?(id(l),a) xor true):Bool
+
+1>[30] rule: eq pertenceAcervo?(id(l),a) = false
+    {}
+1<[30] (pertenceAcervo?(id(l),a)):Bool --> (false):Bool
+
+1>[31] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[31] (false xor true):Bool --> (true):Bool
+
+1>[32] rule: eq valido?(l) = true
+    {}
+1<[32] (valido?(l)):Bool --> (true):Bool
+
+1>[33] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[33] (true and true):Bool --> (true):Bool
+
+1>[34] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> (l a), CYU:*Cosmos* |-> a }
+1<[34] (if true then (l a) else a fi):*Cosmos* --> (l a):Acervo
+
+1>[35] rule: eq acervo(biblioteca(A,US,ES)) = A
+    { A |-> (l a), ES |-> es, US |-> us }
+1<[35] (acervo(biblioteca((l a),us,es))):Acervo --> (l a):Acervo
+
+1>[36] rule: eq qtdAcervo((L:Livro A)) = (1 + qtdAcervo(A))
+    { A |-> a, L:Livro |-> l }
+1<[36] (qtdAcervo((l a))):Nat --> (1 + qtdAcervo(a)):Nat
+
+1>[37] rule: eq qtdAcervo(a) = (contarDisponiveis(a,es) + qtdEmprestimos(es))
+    {}
+1<[37] (qtdAcervo(a)):Nat --> (contarDisponiveis(a,es) + qtdEmprestimos(es)):Nat
+
+1>[38] rule: eq  (M:Nat + N:Nat) = #! (+ m n)
+    { N:Nat |-> contarDisponiveis(a,es), M:Nat |-> qtdEmprestimos(es) }
+-- !! built in rule failed !!
+1>[38] rule: eq  (M:Nat + N:Nat) = #! (+ m n)
+    { N:Nat |-> (qtdEmprestimos(es) + 1), M:Nat |-> contarDisponiveis(a,es) }
+-- !! built in rule failed !!
+1>[38] rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                 m
+                                                                                 n))
+    { N:Nat |-> 1, M:Nat |-> qtdEmprestimos(es), AC:?FindResult |-> contarDisponiveis(a,es) }
+-- !! built in rule failed !!
+1>[38] -- rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                    m
+                                                                                    n))
+    { N:Nat |-> 1, M:Nat |-> contarDisponiveis(a,es), AC:?FindResult |-> qtdEmprestimos(es) }
+-- !! built in rule failed !!
+1>[38] -- rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                    m
+                                                                                    n))
+    { N:Nat |-> qtdEmprestimos(es), M:Nat |-> 1, AC:?FindResult |-> contarDisponiveis(a,es) }
+-- !! built in rule failed !!
+1>[38] -- rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                    m
+                                                                                    n))
+    { N:Nat |-> contarDisponiveis(a,es), M:Nat |-> 1, AC:?FindResult |-> qtdEmprestimos(es) }
+-- !! built in rule failed !!
+1>[38] -- rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                    m
+                                                                                    n))
+    { N:Nat |-> qtdEmprestimos(es), M:Nat |-> contarDisponiveis(a,es), AC:?FindResult |-> 1 }
+-- !! built in rule failed !!
+1>[38] -- rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                    m
+                                                                                    n))
+    { N:Nat |-> contarDisponiveis(a,es), M:Nat |-> qtdEmprestimos(es), AC:?FindResult |-> 1 }
+-- !! built in rule failed !!
+1>[38] rule: eq  (M:Nat + N:Nat) = #! (+ m n)
+    { N:Nat |-> 1, M:Nat |-> qtdEmprestimos(es) }
+-- !! built in rule failed !!
+1>[38] rule: eq  (M:Nat + N:Nat) = #! (+ m n)
+    { N:Nat |-> (qtdEmprestimos(es) + 1), M:Nat |-> contarDisponiveis(a,es) }
+-- !! built in rule failed !!
+1>[38] rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                 m
+                                                                                 n))
+    { N:Nat |-> 1, M:Nat |-> qtdEmprestimos(es), AC:?FindResult |-> contarDisponiveis(a,es) }
+-- !! built in rule failed !!
+1>[38] -- rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                    m
+                                                                                    n))
+    { N:Nat |-> 1, M:Nat |-> contarDisponiveis(a,es), AC:?FindResult |-> qtdEmprestimos(es) }
+-- !! built in rule failed !!
+1>[38] -- rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                    m
+                                                                                    n))
+    { N:Nat |-> qtdEmprestimos(es), M:Nat |-> 1, AC:?FindResult |-> contarDisponiveis(a,es) }
+-- !! built in rule failed !!
+1>[38] -- rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                    m
+                                                                                    n))
+    { N:Nat |-> contarDisponiveis(a,es), M:Nat |-> 1, AC:?FindResult |-> qtdEmprestimos(es) }
+-- !! built in rule failed !!
+1>[38] -- rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                    m
+                                                                                    n))
+    { N:Nat |-> qtdEmprestimos(es), M:Nat |-> contarDisponiveis(a,es), AC:?FindResult |-> 1 }
+-- !! built in rule failed !!
+1>[38] -- rule: eq [:bdemod_ext_AC]: (AC:?FindResult + (M:Nat + N:Nat)) = (AC + #! (+
+                                                                                    m
+                                                                                    n))
+    { N:Nat |-> contarDisponiveis(a,es), M:Nat |-> qtdEmprestimos(es), AC:?FindResult |-> 1 }
+-- !! built in rule failed !!
+1>[38] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> (1 + (qtdEmprestimos(es) + contarDisponiveis(a,es))), CYU:*Cosmos* |-> (1 + (contarDisponiveis(a,es) + qtdEmprestimos(es))) }
+1<[38] ((1 + (qtdEmprestimos(es) + contarDisponiveis(a,es))) == (1 + (contarDisponiveis(a,es) + qtdEmprestimos(es)))):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0013 sec for 38 rewrites + 142 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (invConservacao(registrarLivro(l,biblioteca(a,us,es)))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 31 rewrites + 66 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (invConservacao(registrarLivro(l,biblioteca(a,us,es)))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 28 rewrites + 90 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (invConservacao(removerLivro(lid,biblioteca(a,us,es)))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 48 rewrites + 104 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (invConservacao(removerLivro(lid,biblioteca(a,us,es)))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 19 rewrites + 48 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (invConservacao(emprestarLivro(lid,uid,biblioteca(a,us,es)))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0003 sec for 70 rewrites + 139 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (invConservacao(emprestarLivro(lid,uid,biblioteca(a,us,es)))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 28 rewrites + 75 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (invConservacao(emprestarLivro(lid,uid,biblioteca(a,us,es)))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 52 rewrites + 231 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (invConservacao(devolverLivro(lid,uid,biblioteca(a,us,es)))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 28 rewrites + 89 matches)
+-- opening module PROVA-CONSERVACAO
+-- reduce in %PROVA-CONSERVACAO : (invConservacao(devolverLivro(lid,uid,biblioteca(a,us,es)))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 25 rewrites + 54 matches)[Leaving CafeOBJ]

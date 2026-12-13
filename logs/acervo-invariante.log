@@ -1,0 +1,1181 @@
+
+-- loading standard prelude
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/proofs/acervo-invariante.cafe
+/var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/
+-- reading in file  : acervo.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/acervo.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/livro.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/identificadores.mod
+
+-- defining module! IDENTIFICADORES
+-- reading in file  : bool
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/bool.cafe
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/base_bool.cafe
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/truth.cafe
+
+-- defining module! TRUTH
+-- reading in file  : truth
+
+-- done reading in file: truth
+
+-- defining module* BASE-BOOL
+-- reading in file  : eql
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/eql.cafe
+
+-- defining module! EQL
+-- done reading in file: eql
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/sys_bool.cafe
+
+-- defining module! BOOL
+-- done reading in file: bool
+
+-- defining module! LIVRO
+-- reading in file  : string
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/string.cafe
+
+-- defining module! STRING
+-- reading in file  : nat
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/nat.cafe
+
+-- defining module! NAT
+-- reading in file  : nznat
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/nznat.cafe
+
+-- defining module! NZNAT
+-- done reading in file: nznat
+
+-- done reading in file: nat
+-- reading in file  : character
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/character.cafe
+
+-- defining module! CHARACTER
+-- done reading in file: character
+
+-- done reading in file: string
+
+-- defining module! ACERVO
+-- done reading in file: acervo.mod
+/var/home/pedrolcs/Dev/cafeobj/Library-Especification/
+-- defining module! PROVA-ACERVO
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (lemaPertenceRemover(id1,id2,vazioAcervo)):Bool
+1>[1] rule: eq lemaPertenceRemover(ID1,ID2,A) = ((pertenceAcervo?(ID2,A) and (not (ID1 == ID2))) implies pertenceAcervo?(ID2,removerDoAcervo(ID1,A)))
+    { ID1 |-> id1, A |-> vazioAcervo, ID2 |-> id2 }
+1<[1] (lemaPertenceRemover(id1,id2,vazioAcervo)):Bool --> ((pertenceAcervo?(id2,vazioAcervo) and (not (id1 == id2))) implies pertenceAcervo?(id2,removerDoAcervo(id1,vazioAcervo))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (pertenceAcervo?(id2,vazioAcervo) and (not (id1 == id2))), B:Bool |-> pertenceAcervo?(id2,removerDoAcervo(id1,vazioAcervo)) }
+1<[2] ((pertenceAcervo?(id2,vazioAcervo) and (not (id1 == id2))) implies pertenceAcervo?(id2,removerDoAcervo(id1,vazioAcervo))):Bool --> (((pertenceAcervo?(id2,vazioAcervo) and (not (id1 == id2))) and pertenceAcervo?(id2,removerDoAcervo(id1,vazioAcervo))) xor ((pertenceAcervo?(id2,vazioAcervo) and (not (id1 == id2))) xor true)):Bool
+
+1>[3] rule: eq pertenceAcervo?(ID:LivroId,vazioAcervo) = false
+    { ID:LivroId |-> id2 }
+1<[3] (pertenceAcervo?(id2,vazioAcervo)):Bool --> (false):Bool
+
+1>[4] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> (id1 == id2) }
+1<[4] (not (id1 == id2)):Bool --> ((id1 == id2) xor true):Bool
+
+1>[5] rule: eq (id1 == id2) = false
+    {}
+1<[5] (id1 == id2):Bool --> (false):Bool
+
+1>[6] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[6] (false xor true):Bool --> (true):Bool
+
+1>[7] rule: eq (false and A:Bool) = false
+    { A:Bool |-> true }
+1<[7] (false and true):Bool --> (false):Bool
+
+1>[8] rule: eq removerDoAcervo(ID:LivroId,vazioAcervo) = vazioAcervo
+    { ID:LivroId |-> id1 }
+1<[8] (removerDoAcervo(id1,vazioAcervo)):Acervo --> (vazioAcervo):Acervo
+
+1>[9] rule: eq pertenceAcervo?(ID:LivroId,vazioAcervo) = false
+    { ID:LivroId |-> id2 }
+1<[9] (pertenceAcervo?(id2,vazioAcervo)):Bool --> (false):Bool
+
+1>[10] rule: eq (false and A:Bool) = false
+    { A:Bool |-> false }
+1<[10] (false and false):Bool --> (false):Bool
+
+1>[11] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[11] (false xor true):Bool --> (true):Bool
+
+1>[12] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[12] (false xor true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 12 rewrites + 18 matches)
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (lemaPertenceRemover(id1,id2,(l a'))):Bool
+1>[1] rule: eq lemaPertenceRemover(ID1,ID2,A) = ((pertenceAcervo?(ID2,A) and (not (ID1 == ID2))) implies pertenceAcervo?(ID2,removerDoAcervo(ID1,A)))
+    { ID1 |-> id1, A |-> (l a'), ID2 |-> id2 }
+1<[1] (lemaPertenceRemover(id1,id2,(l a'))):Bool --> ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) implies pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (pertenceAcervo?(id2,(l a')) and (not (id1 == id2))), B:Bool |-> pertenceAcervo?(id2,removerDoAcervo(id1,(l a'))) }
+1<[2] ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) implies pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))):Bool --> (((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) and pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))) xor ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) xor true)):Bool
+
+1>[3] rule: eq pertenceAcervo?(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then true else pertenceAcervo?(ID,A) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id2 }
+1<[3] (pertenceAcervo?(id2,(l a'))):Bool --> (if (id2 == id(l)) then true else pertenceAcervo?(id2,a') fi):*Cosmos*
+
+1>[4] rule: eq (id2 == id(l)) = false
+    {}
+1<[4] (id2 == id(l)):Bool --> (false):Bool
+
+1>[5] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertenceAcervo?(id2,a') }
+1<[5] (if false then true else pertenceAcervo?(id2,a') fi):*Cosmos* --> (pertenceAcervo?(id2,a')):Bool
+
+1>[6] rule: eq pertenceAcervo?(id2,a') = true
+    {}
+1<[6] (pertenceAcervo?(id2,a')):Bool --> (true):Bool
+
+1>[7] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> (id1 == id2) }
+1<[7] (not (id1 == id2)):Bool --> ((id1 == id2) xor true):Bool
+
+1>[8] rule: eq (id1 == id2) = false
+    {}
+1<[8] (id1 == id2):Bool --> (false):Bool
+
+1>[9] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[9] (false xor true):Bool --> (true):Bool
+
+1>[10] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[10] (true and true):Bool --> (true):Bool
+
+1>[11] rule: eq removerDoAcervo(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then removerDoAcervo(ID,A) else (L removerDoAcervo(ID,A)) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id1 }
+1<[11] (removerDoAcervo(id1,(l a'))):Acervo --> (if (id1 == id(l)) then removerDoAcervo(id1,a') else (l removerDoAcervo(id1,a')) fi):*Cosmos*
+
+1>[12] rule: eq (id1 == id(l)) = true
+    {}
+1<[12] (id1 == id(l)):Bool --> (true):Bool
+
+1>[13] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> removerDoAcervo(id1,a'), CYU:*Cosmos* |-> (l removerDoAcervo(id1,a')) }
+1<[13] (if true then removerDoAcervo(id1,a') else (l removerDoAcervo(id1,a')) fi):*Cosmos* --> (removerDoAcervo(id1,a')):Acervo
+
+1>[14] rule: eq pertenceAcervo?(id2,removerDoAcervo(id1,a')) = true
+    {}
+1<[14] (pertenceAcervo?(id2,removerDoAcervo(id1,a'))):Bool --> (true):Bool
+
+1>[15] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[15] (true and true):Bool --> (true):Bool
+
+1>[16] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[16] (true xor true):Bool --> (false):Bool
+
+1>[17] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[17] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0003 sec for 17 rewrites + 46 matches)
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (lemaPertenceRemover(id1,id2,(l a'))):Bool
+1>[1] rule: eq lemaPertenceRemover(ID1,ID2,A) = ((pertenceAcervo?(ID2,A) and (not (ID1 == ID2))) implies pertenceAcervo?(ID2,removerDoAcervo(ID1,A)))
+    { ID1 |-> id1, A |-> (l a'), ID2 |-> id2 }
+1<[1] (lemaPertenceRemover(id1,id2,(l a'))):Bool --> ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) implies pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (pertenceAcervo?(id2,(l a')) and (not (id1 == id2))), B:Bool |-> pertenceAcervo?(id2,removerDoAcervo(id1,(l a'))) }
+1<[2] ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) implies pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))):Bool --> (((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) and pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))) xor ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) xor true)):Bool
+
+1>[3] rule: eq pertenceAcervo?(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then true else pertenceAcervo?(ID,A) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id2 }
+1<[3] (pertenceAcervo?(id2,(l a'))):Bool --> (if (id2 == id(l)) then true else pertenceAcervo?(id2,a') fi):*Cosmos*
+
+1>[4] rule: eq (id2 == id(l)) = false
+    {}
+1<[4] (id2 == id(l)):Bool --> (false):Bool
+
+1>[5] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertenceAcervo?(id2,a') }
+1<[5] (if false then true else pertenceAcervo?(id2,a') fi):*Cosmos* --> (pertenceAcervo?(id2,a')):Bool
+
+1>[6] rule: eq pertenceAcervo?(id2,a') = false
+    {}
+1<[6] (pertenceAcervo?(id2,a')):Bool --> (false):Bool
+
+1>[7] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> (id1 == id2) }
+1<[7] (not (id1 == id2)):Bool --> ((id1 == id2) xor true):Bool
+
+1>[8] rule: eq (id1 == id2) = false
+    {}
+1<[8] (id1 == id2):Bool --> (false):Bool
+
+1>[9] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[9] (false xor true):Bool --> (true):Bool
+
+1>[10] rule: eq (false and A:Bool) = false
+    { A:Bool |-> true }
+1<[10] (false and true):Bool --> (false):Bool
+
+1>[11] rule: eq removerDoAcervo(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then removerDoAcervo(ID,A) else (L removerDoAcervo(ID,A)) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id1 }
+1<[11] (removerDoAcervo(id1,(l a'))):Acervo --> (if (id1 == id(l)) then removerDoAcervo(id1,a') else (l removerDoAcervo(id1,a')) fi):*Cosmos*
+
+1>[12] rule: eq (id1 == id(l)) = true
+    {}
+1<[12] (id1 == id(l)):Bool --> (true):Bool
+
+1>[13] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> removerDoAcervo(id1,a'), CYU:*Cosmos* |-> (l removerDoAcervo(id1,a')) }
+1<[13] (if true then removerDoAcervo(id1,a') else (l removerDoAcervo(id1,a')) fi):*Cosmos* --> (removerDoAcervo(id1,a')):Acervo
+
+1>[14] rule: eq (false and A:Bool) = false
+    { A:Bool |-> pertenceAcervo?(id2,removerDoAcervo(id1,a')) }
+1<[14] (false and pertenceAcervo?(id2,removerDoAcervo(id1,a'))):Bool --> (false):Bool
+
+1>[15] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[15] (false xor true):Bool --> (true):Bool
+
+1>[16] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[16] (false xor true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0003 sec for 16 rewrites + 45 matches)
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (lemaPertenceRemover(id1,id2,(l a'))):Bool
+1>[1] rule: eq lemaPertenceRemover(ID1,ID2,A) = ((pertenceAcervo?(ID2,A) and (not (ID1 == ID2))) implies pertenceAcervo?(ID2,removerDoAcervo(ID1,A)))
+    { ID1 |-> id1, A |-> (l a'), ID2 |-> id2 }
+1<[1] (lemaPertenceRemover(id1,id2,(l a'))):Bool --> ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) implies pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (pertenceAcervo?(id2,(l a')) and (not (id1 == id2))), B:Bool |-> pertenceAcervo?(id2,removerDoAcervo(id1,(l a'))) }
+1<[2] ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) implies pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))):Bool --> (((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) and pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))) xor ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) xor true)):Bool
+
+1>[3] rule: eq pertenceAcervo?(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then true else pertenceAcervo?(ID,A) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id2 }
+1<[3] (pertenceAcervo?(id2,(l a'))):Bool --> (if (id2 == id(l)) then true else pertenceAcervo?(id2,a') fi):*Cosmos*
+
+1>[4] rule: eq (id2 == id(l)) = true
+    {}
+1<[4] (id2 == id(l)):Bool --> (true):Bool
+
+1>[5] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertenceAcervo?(id2,a') }
+1<[5] (if true then true else pertenceAcervo?(id2,a') fi):*Cosmos* --> (true):Bool
+
+1>[6] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> (id1 == id2) }
+1<[6] (not (id1 == id2)):Bool --> ((id1 == id2) xor true):Bool
+
+1>[7] rule: eq (id1 == id2) = false
+    {}
+1<[7] (id1 == id2):Bool --> (false):Bool
+
+1>[8] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[8] (false xor true):Bool --> (true):Bool
+
+1>[9] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[9] (true and true):Bool --> (true):Bool
+
+1>[10] rule: eq removerDoAcervo(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then removerDoAcervo(ID,A) else (L removerDoAcervo(ID,A)) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id1 }
+1<[10] (removerDoAcervo(id1,(l a'))):Acervo --> (if (id1 == id(l)) then removerDoAcervo(id1,a') else (l removerDoAcervo(id1,a')) fi):*Cosmos*
+
+1>[11] rule: eq (id1 == id(l)) = false
+    {}
+1<[11] (id1 == id(l)):Bool --> (false):Bool
+
+1>[12] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> removerDoAcervo(id1,a'), CYU:*Cosmos* |-> (l removerDoAcervo(id1,a')) }
+1<[12] (if false then removerDoAcervo(id1,a') else (l removerDoAcervo(id1,a')) fi):*Cosmos* --> (l removerDoAcervo(id1,a')):Acervo
+
+1>[13] rule: eq pertenceAcervo?(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then true else pertenceAcervo?(ID,A) fi)
+    { A |-> removerDoAcervo(id1,a'), L:Livro |-> l, ID:LivroId |-> id2 }
+1<[13] (pertenceAcervo?(id2,(l removerDoAcervo(id1,a')))):Bool --> (if (id2 == id(l)) then true else pertenceAcervo?(id2,removerDoAcervo(id1,a')) fi):*Cosmos*
+
+1>[14] rule: eq (id2 == id(l)) = true
+    {}
+1<[14] (id2 == id(l)):Bool --> (true):Bool
+
+1>[15] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertenceAcervo?(id2,removerDoAcervo(id1,a')) }
+1<[15] (if true then true else pertenceAcervo?(id2,removerDoAcervo(id1,a')) fi):*Cosmos* --> (true):Bool
+
+1>[16] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[16] (true and true):Bool --> (true):Bool
+
+1>[17] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[17] (true xor true):Bool --> (false):Bool
+
+1>[18] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[18] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 18 rewrites + 52 matches)
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (lemaPertenceRemover(id1,id2,(l a'))):Bool
+1>[1] rule: eq lemaPertenceRemover(ID1,ID2,A) = ((pertenceAcervo?(ID2,A) and (not (ID1 == ID2))) implies pertenceAcervo?(ID2,removerDoAcervo(ID1,A)))
+    { ID1 |-> id1, A |-> (l a'), ID2 |-> id2 }
+1<[1] (lemaPertenceRemover(id1,id2,(l a'))):Bool --> ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) implies pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (pertenceAcervo?(id2,(l a')) and (not (id1 == id2))), B:Bool |-> pertenceAcervo?(id2,removerDoAcervo(id1,(l a'))) }
+1<[2] ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) implies pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))):Bool --> (((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) and pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))) xor ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) xor true)):Bool
+
+1>[3] rule: eq pertenceAcervo?(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then true else pertenceAcervo?(ID,A) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id2 }
+1<[3] (pertenceAcervo?(id2,(l a'))):Bool --> (if (id2 == id(l)) then true else pertenceAcervo?(id2,a') fi):*Cosmos*
+
+1>[4] rule: eq (id2 == id(l)) = false
+    {}
+1<[4] (id2 == id(l)):Bool --> (false):Bool
+
+1>[5] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertenceAcervo?(id2,a') }
+1<[5] (if false then true else pertenceAcervo?(id2,a') fi):*Cosmos* --> (pertenceAcervo?(id2,a')):Bool
+
+1>[6] rule: eq pertenceAcervo?(id2,a') = true
+    {}
+1<[6] (pertenceAcervo?(id2,a')):Bool --> (true):Bool
+
+1>[7] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> (id1 == id2) }
+1<[7] (not (id1 == id2)):Bool --> ((id1 == id2) xor true):Bool
+
+1>[8] rule: eq (id1 == id2) = false
+    {}
+1<[8] (id1 == id2):Bool --> (false):Bool
+
+1>[9] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[9] (false xor true):Bool --> (true):Bool
+
+1>[10] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[10] (true and true):Bool --> (true):Bool
+
+1>[11] rule: eq removerDoAcervo(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then removerDoAcervo(ID,A) else (L removerDoAcervo(ID,A)) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id1 }
+1<[11] (removerDoAcervo(id1,(l a'))):Acervo --> (if (id1 == id(l)) then removerDoAcervo(id1,a') else (l removerDoAcervo(id1,a')) fi):*Cosmos*
+
+1>[12] rule: eq (id1 == id(l)) = false
+    {}
+1<[12] (id1 == id(l)):Bool --> (false):Bool
+
+1>[13] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> removerDoAcervo(id1,a'), CYU:*Cosmos* |-> (l removerDoAcervo(id1,a')) }
+1<[13] (if false then removerDoAcervo(id1,a') else (l removerDoAcervo(id1,a')) fi):*Cosmos* --> (l removerDoAcervo(id1,a')):Acervo
+
+1>[14] rule: eq pertenceAcervo?(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then true else pertenceAcervo?(ID,A) fi)
+    { A |-> removerDoAcervo(id1,a'), L:Livro |-> l, ID:LivroId |-> id2 }
+1<[14] (pertenceAcervo?(id2,(l removerDoAcervo(id1,a')))):Bool --> (if (id2 == id(l)) then true else pertenceAcervo?(id2,removerDoAcervo(id1,a')) fi):*Cosmos*
+
+1>[15] rule: eq (id2 == id(l)) = false
+    {}
+1<[15] (id2 == id(l)):Bool --> (false):Bool
+
+1>[16] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertenceAcervo?(id2,removerDoAcervo(id1,a')) }
+1<[16] (if false then true else pertenceAcervo?(id2,removerDoAcervo(id1,a')) fi):*Cosmos* --> (pertenceAcervo?(id2,removerDoAcervo(id1,a'))):Bool
+
+1>[17] rule: eq pertenceAcervo?(id2,removerDoAcervo(id1,a')) = true
+    {}
+1<[17] (pertenceAcervo?(id2,removerDoAcervo(id1,a'))):Bool --> (true):Bool
+
+1>[18] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[18] (true and true):Bool --> (true):Bool
+
+1>[19] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[19] (true xor true):Bool --> (false):Bool
+
+1>[20] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[20] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 20 rewrites + 65 matches)
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (lemaPertenceRemover(id1,id2,(l a'))):Bool
+1>[1] rule: eq lemaPertenceRemover(ID1,ID2,A) = ((pertenceAcervo?(ID2,A) and (not (ID1 == ID2))) implies pertenceAcervo?(ID2,removerDoAcervo(ID1,A)))
+    { ID1 |-> id1, A |-> (l a'), ID2 |-> id2 }
+1<[1] (lemaPertenceRemover(id1,id2,(l a'))):Bool --> ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) implies pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (pertenceAcervo?(id2,(l a')) and (not (id1 == id2))), B:Bool |-> pertenceAcervo?(id2,removerDoAcervo(id1,(l a'))) }
+1<[2] ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) implies pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))):Bool --> (((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) and pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))) xor ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) xor true)):Bool
+
+1>[3] rule: eq pertenceAcervo?(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then true else pertenceAcervo?(ID,A) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id2 }
+1<[3] (pertenceAcervo?(id2,(l a'))):Bool --> (if (id2 == id(l)) then true else pertenceAcervo?(id2,a') fi):*Cosmos*
+
+1>[4] rule: eq (id2 == id(l)) = false
+    {}
+1<[4] (id2 == id(l)):Bool --> (false):Bool
+
+1>[5] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertenceAcervo?(id2,a') }
+1<[5] (if false then true else pertenceAcervo?(id2,a') fi):*Cosmos* --> (pertenceAcervo?(id2,a')):Bool
+
+1>[6] rule: eq pertenceAcervo?(id2,a') = false
+    {}
+1<[6] (pertenceAcervo?(id2,a')):Bool --> (false):Bool
+
+1>[7] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> (id1 == id2) }
+1<[7] (not (id1 == id2)):Bool --> ((id1 == id2) xor true):Bool
+
+1>[8] rule: eq (id1 == id2) = false
+    {}
+1<[8] (id1 == id2):Bool --> (false):Bool
+
+1>[9] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[9] (false xor true):Bool --> (true):Bool
+
+1>[10] rule: eq (false and A:Bool) = false
+    { A:Bool |-> true }
+1<[10] (false and true):Bool --> (false):Bool
+
+1>[11] rule: eq removerDoAcervo(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then removerDoAcervo(ID,A) else (L removerDoAcervo(ID,A)) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id1 }
+1<[11] (removerDoAcervo(id1,(l a'))):Acervo --> (if (id1 == id(l)) then removerDoAcervo(id1,a') else (l removerDoAcervo(id1,a')) fi):*Cosmos*
+
+1>[12] rule: eq (id1 == id(l)) = false
+    {}
+1<[12] (id1 == id(l)):Bool --> (false):Bool
+
+1>[13] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> removerDoAcervo(id1,a'), CYU:*Cosmos* |-> (l removerDoAcervo(id1,a')) }
+1<[13] (if false then removerDoAcervo(id1,a') else (l removerDoAcervo(id1,a')) fi):*Cosmos* --> (l removerDoAcervo(id1,a')):Acervo
+
+1>[14] rule: eq pertenceAcervo?(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then true else pertenceAcervo?(ID,A) fi)
+    { A |-> removerDoAcervo(id1,a'), L:Livro |-> l, ID:LivroId |-> id2 }
+1<[14] (pertenceAcervo?(id2,(l removerDoAcervo(id1,a')))):Bool --> (if (id2 == id(l)) then true else pertenceAcervo?(id2,removerDoAcervo(id1,a')) fi):*Cosmos*
+
+1>[15] rule: eq (id2 == id(l)) = false
+    {}
+1<[15] (id2 == id(l)):Bool --> (false):Bool
+
+1>[16] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertenceAcervo?(id2,removerDoAcervo(id1,a')) }
+1<[16] (if false then true else pertenceAcervo?(id2,removerDoAcervo(id1,a')) fi):*Cosmos* --> (pertenceAcervo?(id2,removerDoAcervo(id1,a'))):Bool
+
+1>[17] rule: eq (false and A:Bool) = false
+    { A:Bool |-> pertenceAcervo?(id2,removerDoAcervo(id1,a')) }
+1<[17] (false and pertenceAcervo?(id2,removerDoAcervo(id1,a'))):Bool --> (false):Bool
+
+1>[18] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[18] (false xor true):Bool --> (true):Bool
+
+1>[19] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[19] (false xor true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 19 rewrites + 63 matches)
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (lemaPertenceRemover(id1,id2,(l a'))):Bool
+1>[1] rule: eq lemaPertenceRemover(ID1,ID2,A) = ((pertenceAcervo?(ID2,A) and (not (ID1 == ID2))) implies pertenceAcervo?(ID2,removerDoAcervo(ID1,A)))
+    { ID1 |-> id1, A |-> (l a'), ID2 |-> id2 }
+1<[1] (lemaPertenceRemover(id1,id2,(l a'))):Bool --> ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) implies pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (pertenceAcervo?(id2,(l a')) and (not (id1 == id2))), B:Bool |-> pertenceAcervo?(id2,removerDoAcervo(id1,(l a'))) }
+1<[2] ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) implies pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))):Bool --> (((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) and pertenceAcervo?(id2,removerDoAcervo(id1,(l a')))) xor ((pertenceAcervo?(id2,(l a')) and (not (id1 == id2))) xor true)):Bool
+
+1>[3] rule: eq pertenceAcervo?(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then true else pertenceAcervo?(ID,A) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id2 }
+1<[3] (pertenceAcervo?(id2,(l a'))):Bool --> (if (id2 == id(l)) then true else pertenceAcervo?(id2,a') fi):*Cosmos*
+
+1>[4] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                     (term-equational-equal cxu
+                                                                            cyu))
+    { CXU:*Cosmos* |-> id2, CYU:*Cosmos* |-> id(l) }
+1<[4] (id2 == id(l)):Bool --> (false):Bool
+
+1>[5] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertenceAcervo?(id2,a') }
+1<[5] (if false then true else pertenceAcervo?(id2,a') fi):*Cosmos* --> (pertenceAcervo?(id2,a')):Bool
+
+1>[6] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> (id1 == id2) }
+1<[6] (not (id1 == id2)):Bool --> ((id1 == id2) xor true):Bool
+
+1>[7] rule: eq (id1 == id2) = true
+    {}
+1<[7] (id1 == id2):Bool --> (true):Bool
+
+1>[8] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[8] (true xor true):Bool --> (false):Bool
+
+1>[9] rule: eq (false and A:Bool) = false
+    { A:Bool |-> pertenceAcervo?(id2,a') }
+1<[9] (pertenceAcervo?(id2,a') and false):Bool --> (false):Bool
+
+1>[10] rule: eq removerDoAcervo(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then removerDoAcervo(ID,A) else (L removerDoAcervo(ID,A)) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id1 }
+1<[10] (removerDoAcervo(id1,(l a'))):Acervo --> (if (id1 == id(l)) then removerDoAcervo(id1,a') else (l removerDoAcervo(id1,a')) fi):*Cosmos*
+
+1>[11] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> id1, CYU:*Cosmos* |-> id(l) }
+1<[11] (id1 == id(l)):Bool --> (false):Bool
+
+1>[12] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> removerDoAcervo(id1,a'), CYU:*Cosmos* |-> (l removerDoAcervo(id1,a')) }
+1<[12] (if false then removerDoAcervo(id1,a') else (l removerDoAcervo(id1,a')) fi):*Cosmos* --> (l removerDoAcervo(id1,a')):Acervo
+
+1>[13] rule: eq pertenceAcervo?(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then true else pertenceAcervo?(ID,A) fi)
+    { A |-> removerDoAcervo(id1,a'), L:Livro |-> l, ID:LivroId |-> id2 }
+1<[13] (pertenceAcervo?(id2,(l removerDoAcervo(id1,a')))):Bool --> (if (id2 == id(l)) then true else pertenceAcervo?(id2,removerDoAcervo(id1,a')) fi):*Cosmos*
+
+1>[14] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> id2, CYU:*Cosmos* |-> id(l) }
+1<[14] (id2 == id(l)):Bool --> (false):Bool
+
+1>[15] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertenceAcervo?(id2,removerDoAcervo(id1,a')) }
+1<[15] (if false then true else pertenceAcervo?(id2,removerDoAcervo(id1,a')) fi):*Cosmos* --> (pertenceAcervo?(id2,removerDoAcervo(id1,a'))):Bool
+
+1>[16] rule: eq (false and A:Bool) = false
+    { A:Bool |-> pertenceAcervo?(id2,removerDoAcervo(id1,a')) }
+1<[16] (false and pertenceAcervo?(id2,removerDoAcervo(id1,a'))):Bool --> (false):Bool
+
+1>[17] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[17] (false xor true):Bool --> (true):Bool
+
+1>[18] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[18] (false xor true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0005 sec for 18 rewrites + 64 matches)
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (lemaNaoPertenceRemover(id1,id2,vazioAcervo)):Bool
+1>[1] rule: eq lemaNaoPertenceRemover(ID1,ID2,A) = ((not pertenceAcervo?(ID1,A)) implies (not pertenceAcervo?(ID1,removerDoAcervo(ID2,A))))
+    { ID1 |-> id1, A |-> vazioAcervo, ID2 |-> id2 }
+1<[1] (lemaNaoPertenceRemover(id1,id2,vazioAcervo)):Bool --> ((not pertenceAcervo?(id1,vazioAcervo)) implies (not pertenceAcervo?(id1,removerDoAcervo(id2,vazioAcervo)))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not pertenceAcervo?(id1,vazioAcervo)), B:Bool |-> (not pertenceAcervo?(id1,removerDoAcervo(id2,vazioAcervo))) }
+1<[2] ((not pertenceAcervo?(id1,vazioAcervo)) implies (not pertenceAcervo?(id1,removerDoAcervo(id2,vazioAcervo)))):Bool --> (((not pertenceAcervo?(id1,vazioAcervo)) and (not pertenceAcervo?(id1,removerDoAcervo(id2,vazioAcervo)))) xor ((not pertenceAcervo?(id1,vazioAcervo)) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertenceAcervo?(id1,vazioAcervo) }
+1<[3] (not pertenceAcervo?(id1,vazioAcervo)):Bool --> (pertenceAcervo?(id1,vazioAcervo) xor true):Bool
+
+1>[4] rule: eq pertenceAcervo?(ID:LivroId,vazioAcervo) = false
+    { ID:LivroId |-> id1 }
+1<[4] (pertenceAcervo?(id1,vazioAcervo)):Bool --> (false):Bool
+
+1>[5] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[5] (false xor true):Bool --> (true):Bool
+
+1>[6] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertenceAcervo?(id1,removerDoAcervo(id2,vazioAcervo)) }
+1<[6] (not pertenceAcervo?(id1,removerDoAcervo(id2,vazioAcervo))):Bool --> (pertenceAcervo?(id1,removerDoAcervo(id2,vazioAcervo)) xor true):Bool
+
+1>[7] rule: eq removerDoAcervo(ID:LivroId,vazioAcervo) = vazioAcervo
+    { ID:LivroId |-> id2 }
+1<[7] (removerDoAcervo(id2,vazioAcervo)):Acervo --> (vazioAcervo):Acervo
+
+1>[8] rule: eq pertenceAcervo?(ID:LivroId,vazioAcervo) = false
+    { ID:LivroId |-> id1 }
+1<[8] (pertenceAcervo?(id1,vazioAcervo)):Bool --> (false):Bool
+
+1>[9] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[9] (false xor true):Bool --> (true):Bool
+
+1>[10] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[10] (true and true):Bool --> (true):Bool
+
+1>[11] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[11] (true xor true):Bool --> (false):Bool
+
+1>[12] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[12] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 12 rewrites + 20 matches)
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (lemaNaoPertenceRemover(id1,id2,(l a'))):Bool
+1>[1] rule: eq lemaNaoPertenceRemover(ID1,ID2,A) = ((not pertenceAcervo?(ID1,A)) implies (not pertenceAcervo?(ID1,removerDoAcervo(ID2,A))))
+    { ID1 |-> id1, A |-> (l a'), ID2 |-> id2 }
+1<[1] (lemaNaoPertenceRemover(id1,id2,(l a'))):Bool --> ((not pertenceAcervo?(id1,(l a'))) implies (not pertenceAcervo?(id1,removerDoAcervo(id2,(l a'))))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not pertenceAcervo?(id1,(l a'))), B:Bool |-> (not pertenceAcervo?(id1,removerDoAcervo(id2,(l a')))) }
+1<[2] ((not pertenceAcervo?(id1,(l a'))) implies (not pertenceAcervo?(id1,removerDoAcervo(id2,(l a'))))):Bool --> (((not pertenceAcervo?(id1,(l a'))) and (not pertenceAcervo?(id1,removerDoAcervo(id2,(l a'))))) xor ((not pertenceAcervo?(id1,(l a'))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertenceAcervo?(id1,(l a')) }
+1<[3] (not pertenceAcervo?(id1,(l a'))):Bool --> (pertenceAcervo?(id1,(l a')) xor true):Bool
+
+1>[4] rule: eq pertenceAcervo?(id1,(l a')) = true
+    {}
+1<[4] (pertenceAcervo?(id1,(l a'))):Bool --> (true):Bool
+
+1>[5] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[5] (true xor true):Bool --> (false):Bool
+
+1>[6] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertenceAcervo?(id1,removerDoAcervo(id2,(l a'))) }
+1<[6] (not pertenceAcervo?(id1,removerDoAcervo(id2,(l a')))):Bool --> (pertenceAcervo?(id1,removerDoAcervo(id2,(l a'))) xor true):Bool
+
+1>[7] rule: eq removerDoAcervo(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then removerDoAcervo(ID,A) else (L removerDoAcervo(ID,A)) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id2 }
+1<[7] (removerDoAcervo(id2,(l a'))):Acervo --> (if (id2 == id(l)) then removerDoAcervo(id2,a') else (l removerDoAcervo(id2,a')) fi):*Cosmos*
+
+1>[8] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                     (term-equational-equal cxu
+                                                                            cyu))
+    { CXU:*Cosmos* |-> id2, CYU:*Cosmos* |-> id(l) }
+1<[8] (id2 == id(l)):Bool --> (false):Bool
+
+1>[9] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> removerDoAcervo(id2,a'), CYU:*Cosmos* |-> (l removerDoAcervo(id2,a')) }
+1<[9] (if false then removerDoAcervo(id2,a') else (l removerDoAcervo(id2,a')) fi):*Cosmos* --> (l removerDoAcervo(id2,a')):Acervo
+
+1>[10] rule: eq pertenceAcervo?(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then true else pertenceAcervo?(ID,A) fi)
+    { A |-> removerDoAcervo(id2,a'), L:Livro |-> l, ID:LivroId |-> id1 }
+1<[10] (pertenceAcervo?(id1,(l removerDoAcervo(id2,a')))):Bool --> (if (id1 == id(l)) then true else pertenceAcervo?(id1,removerDoAcervo(id2,a')) fi):*Cosmos*
+
+1>[11] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> id1, CYU:*Cosmos* |-> id(l) }
+1<[11] (id1 == id(l)):Bool --> (false):Bool
+
+1>[12] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertenceAcervo?(id1,removerDoAcervo(id2,a')) }
+1<[12] (if false then true else pertenceAcervo?(id1,removerDoAcervo(id2,a')) fi):*Cosmos* --> (pertenceAcervo?(id1,removerDoAcervo(id2,a'))):Bool
+
+1>[13] rule: eq (false and A:Bool) = false
+    { A:Bool |-> (true xor pertenceAcervo?(id1,removerDoAcervo(id2,a'))) }
+1<[13] (false and (true xor pertenceAcervo?(id1,removerDoAcervo(id2,a')))):Bool --> (false):Bool
+
+1>[14] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[14] (false xor true):Bool --> (true):Bool
+
+1>[15] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[15] (false xor true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 15 rewrites + 52 matches)
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (lemaNaoPertenceRemover(id1,id2,(l a'))):Bool
+1>[1] rule: eq lemaNaoPertenceRemover(ID1,ID2,A) = ((not pertenceAcervo?(ID1,A)) implies (not pertenceAcervo?(ID1,removerDoAcervo(ID2,A))))
+    { ID1 |-> id1, A |-> (l a'), ID2 |-> id2 }
+1<[1] (lemaNaoPertenceRemover(id1,id2,(l a'))):Bool --> ((not pertenceAcervo?(id1,(l a'))) implies (not pertenceAcervo?(id1,removerDoAcervo(id2,(l a'))))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not pertenceAcervo?(id1,(l a'))), B:Bool |-> (not pertenceAcervo?(id1,removerDoAcervo(id2,(l a')))) }
+1<[2] ((not pertenceAcervo?(id1,(l a'))) implies (not pertenceAcervo?(id1,removerDoAcervo(id2,(l a'))))):Bool --> (((not pertenceAcervo?(id1,(l a'))) and (not pertenceAcervo?(id1,removerDoAcervo(id2,(l a'))))) xor ((not pertenceAcervo?(id1,(l a'))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertenceAcervo?(id1,(l a')) }
+1<[3] (not pertenceAcervo?(id1,(l a'))):Bool --> (pertenceAcervo?(id1,(l a')) xor true):Bool
+
+1>[4] rule: eq pertenceAcervo?(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then true else pertenceAcervo?(ID,A) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id1 }
+1<[4] (pertenceAcervo?(id1,(l a'))):Bool --> (if (id1 == id(l)) then true else pertenceAcervo?(id1,a') fi):*Cosmos*
+
+1>[5] rule: eq (id1 == id(l)) = false
+    {}
+1<[5] (id1 == id(l)):Bool --> (false):Bool
+
+1>[6] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertenceAcervo?(id1,a') }
+1<[6] (if false then true else pertenceAcervo?(id1,a') fi):*Cosmos* --> (pertenceAcervo?(id1,a')):Bool
+
+1>[7] rule: eq pertenceAcervo?(id1,a') = false
+    {}
+1<[7] (pertenceAcervo?(id1,a')):Bool --> (false):Bool
+
+1>[8] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[8] (false xor true):Bool --> (true):Bool
+
+1>[9] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertenceAcervo?(id1,removerDoAcervo(id2,(l a'))) }
+1<[9] (not pertenceAcervo?(id1,removerDoAcervo(id2,(l a')))):Bool --> (pertenceAcervo?(id1,removerDoAcervo(id2,(l a'))) xor true):Bool
+
+1>[10] rule: eq removerDoAcervo(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then removerDoAcervo(ID,A) else (L removerDoAcervo(ID,A)) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id2 }
+1<[10] (removerDoAcervo(id2,(l a'))):Acervo --> (if (id2 == id(l)) then removerDoAcervo(id2,a') else (l removerDoAcervo(id2,a')) fi):*Cosmos*
+
+1>[11] rule: eq (id2 == id(l)) = true
+    {}
+1<[11] (id2 == id(l)):Bool --> (true):Bool
+
+1>[12] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> removerDoAcervo(id2,a'), CYU:*Cosmos* |-> (l removerDoAcervo(id2,a')) }
+1<[12] (if true then removerDoAcervo(id2,a') else (l removerDoAcervo(id2,a')) fi):*Cosmos* --> (removerDoAcervo(id2,a')):Acervo
+
+1>[13] rule: eq pertenceAcervo?(id1,removerDoAcervo(id2,a')) = false
+    {}
+1<[13] (pertenceAcervo?(id1,removerDoAcervo(id2,a'))):Bool --> (false):Bool
+
+1>[14] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[14] (false xor true):Bool --> (true):Bool
+
+1>[15] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[15] (true and true):Bool --> (true):Bool
+
+1>[16] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[16] (true xor true):Bool --> (false):Bool
+
+1>[17] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[17] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0003 sec for 17 rewrites + 44 matches)
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (lemaNaoPertenceRemover(id1,id2,(l a'))):Bool
+1>[1] rule: eq lemaNaoPertenceRemover(ID1,ID2,A) = ((not pertenceAcervo?(ID1,A)) implies (not pertenceAcervo?(ID1,removerDoAcervo(ID2,A))))
+    { ID1 |-> id1, A |-> (l a'), ID2 |-> id2 }
+1<[1] (lemaNaoPertenceRemover(id1,id2,(l a'))):Bool --> ((not pertenceAcervo?(id1,(l a'))) implies (not pertenceAcervo?(id1,removerDoAcervo(id2,(l a'))))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not pertenceAcervo?(id1,(l a'))), B:Bool |-> (not pertenceAcervo?(id1,removerDoAcervo(id2,(l a')))) }
+1<[2] ((not pertenceAcervo?(id1,(l a'))) implies (not pertenceAcervo?(id1,removerDoAcervo(id2,(l a'))))):Bool --> (((not pertenceAcervo?(id1,(l a'))) and (not pertenceAcervo?(id1,removerDoAcervo(id2,(l a'))))) xor ((not pertenceAcervo?(id1,(l a'))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertenceAcervo?(id1,(l a')) }
+1<[3] (not pertenceAcervo?(id1,(l a'))):Bool --> (pertenceAcervo?(id1,(l a')) xor true):Bool
+
+1>[4] rule: eq pertenceAcervo?(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then true else pertenceAcervo?(ID,A) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id1 }
+1<[4] (pertenceAcervo?(id1,(l a'))):Bool --> (if (id1 == id(l)) then true else pertenceAcervo?(id1,a') fi):*Cosmos*
+
+1>[5] rule: eq (id1 == id(l)) = false
+    {}
+1<[5] (id1 == id(l)):Bool --> (false):Bool
+
+1>[6] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertenceAcervo?(id1,a') }
+1<[6] (if false then true else pertenceAcervo?(id1,a') fi):*Cosmos* --> (pertenceAcervo?(id1,a')):Bool
+
+1>[7] rule: eq pertenceAcervo?(id1,a') = false
+    {}
+1<[7] (pertenceAcervo?(id1,a')):Bool --> (false):Bool
+
+1>[8] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[8] (false xor true):Bool --> (true):Bool
+
+1>[9] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertenceAcervo?(id1,removerDoAcervo(id2,(l a'))) }
+1<[9] (not pertenceAcervo?(id1,removerDoAcervo(id2,(l a')))):Bool --> (pertenceAcervo?(id1,removerDoAcervo(id2,(l a'))) xor true):Bool
+
+1>[10] rule: eq removerDoAcervo(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then removerDoAcervo(ID,A) else (L removerDoAcervo(ID,A)) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id2 }
+1<[10] (removerDoAcervo(id2,(l a'))):Acervo --> (if (id2 == id(l)) then removerDoAcervo(id2,a') else (l removerDoAcervo(id2,a')) fi):*Cosmos*
+
+1>[11] rule: eq (id2 == id(l)) = false
+    {}
+1<[11] (id2 == id(l)):Bool --> (false):Bool
+
+1>[12] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> removerDoAcervo(id2,a'), CYU:*Cosmos* |-> (l removerDoAcervo(id2,a')) }
+1<[12] (if false then removerDoAcervo(id2,a') else (l removerDoAcervo(id2,a')) fi):*Cosmos* --> (l removerDoAcervo(id2,a')):Acervo
+
+1>[13] rule: eq pertenceAcervo?(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then true else pertenceAcervo?(ID,A) fi)
+    { A |-> removerDoAcervo(id2,a'), L:Livro |-> l, ID:LivroId |-> id1 }
+1<[13] (pertenceAcervo?(id1,(l removerDoAcervo(id2,a')))):Bool --> (if (id1 == id(l)) then true else pertenceAcervo?(id1,removerDoAcervo(id2,a')) fi):*Cosmos*
+
+1>[14] rule: eq (id1 == id(l)) = false
+    {}
+1<[14] (id1 == id(l)):Bool --> (false):Bool
+
+1>[15] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertenceAcervo?(id1,removerDoAcervo(id2,a')) }
+1<[15] (if false then true else pertenceAcervo?(id1,removerDoAcervo(id2,a')) fi):*Cosmos* --> (pertenceAcervo?(id1,removerDoAcervo(id2,a'))):Bool
+
+1>[16] rule: eq pertenceAcervo?(id1,removerDoAcervo(id2,a')) = false
+    {}
+1<[16] (pertenceAcervo?(id1,removerDoAcervo(id2,a'))):Bool --> (false):Bool
+
+1>[17] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[17] (false xor true):Bool --> (true):Bool
+
+1>[18] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[18] (true and true):Bool --> (true):Bool
+
+1>[19] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[19] (true xor true):Bool --> (false):Bool
+
+1>[20] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[20] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 20 rewrites + 61 matches)
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (invValido(iniciarAcervo)):Bool
+1>[1] rule: eq invValido(A) = (idsUnicos?(A) and todosValidos?(A))
+    { A |-> iniciarAcervo }
+1<[1] (invValido(iniciarAcervo)):Bool --> (idsUnicos?(iniciarAcervo) and todosValidos?(iniciarAcervo)):Bool
+
+1>[2] rule: eq iniciarAcervo = vazioAcervo
+    {}
+1<[2] (iniciarAcervo):Acervo --> (vazioAcervo):Acervo
+
+1>[3] rule: eq idsUnicos?(vazioAcervo) = true
+    {}
+1<[3] (idsUnicos?(vazioAcervo)):Bool --> (true):Bool
+
+1>[4] rule: eq todosValidos?(vazioAcervo) = true
+    {}
+1<[4] (todosValidos?(vazioAcervo)):Bool --> (true):Bool
+
+1>[5] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[5] (true and true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 5 rewrites + 7 matches)
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (invValido(adicionarLivro(l,a))):Bool
+1>[1] rule: eq invValido(A) = (idsUnicos?(A) and todosValidos?(A))
+    { A |-> adicionarLivro(l,a) }
+1<[1] (invValido(adicionarLivro(l,a))):Bool --> (idsUnicos?(adicionarLivro(l,a)) and todosValidos?(adicionarLivro(l,a))):Bool
+
+1>[2] rule: eq adicionarLivro(L:Livro,A) = (if ((not pertenceAcervo?(id(L),A)) and valido?(L)) then (L A) else A fi)
+    { L:Livro |-> l, A |-> a }
+1<[2] (adicionarLivro(l,a)):Acervo --> (if ((not pertenceAcervo?(id(l),a)) and valido?(l)) then (l a) else a fi):*Cosmos*
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertenceAcervo?(id(l),a) }
+1<[3] (not pertenceAcervo?(id(l),a)):Bool --> (pertenceAcervo?(id(l),a) xor true):Bool
+
+1>[4] rule: eq pertenceAcervo?(id(l),a) = false
+    {}
+1<[4] (pertenceAcervo?(id(l),a)):Bool --> (false):Bool
+
+1>[5] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[5] (false xor true):Bool --> (true):Bool
+
+1>[6] rule: eq valido?(l) = true
+    {}
+1<[6] (valido?(l)):Bool --> (true):Bool
+
+1>[7] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[7] (true and true):Bool --> (true):Bool
+
+1>[8] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> (l a), CYU:*Cosmos* |-> a }
+1<[8] (if true then (l a) else a fi):*Cosmos* --> (l a):Acervo
+
+1>[9] rule: eq idsUnicos?((L:Livro A)) = (if pertenceAcervo?(id(L),A) then false else idsUnicos?(A) fi)
+    { A |-> a, L:Livro |-> l }
+1<[9] (idsUnicos?((l a))):Bool --> (if pertenceAcervo?(id(l),a) then false else idsUnicos?(a) fi):*Cosmos*
+
+1>[10] rule: eq pertenceAcervo?(id(l),a) = false
+    {}
+1<[10] (pertenceAcervo?(id(l),a)):Bool --> (false):Bool
+
+1>[11] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> false, CYU:*Cosmos* |-> idsUnicos?(a) }
+1<[11] (if false then false else idsUnicos?(a) fi):*Cosmos* --> (idsUnicos?(a)):Bool
+
+1>[12] rule: eq idsUnicos?(a) = true
+    {}
+1<[12] (idsUnicos?(a)):Bool --> (true):Bool
+
+1>[13] rule: eq todosValidos?((L:Livro A)) = (if (not valido?(L)) then false else todosValidos?(A) fi)
+    { A |-> a, L:Livro |-> l }
+1<[13] (todosValidos?((l a))):Bool --> (if (not valido?(l)) then false else todosValidos?(a) fi):*Cosmos*
+
+1>[14] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> valido?(l) }
+1<[14] (not valido?(l)):Bool --> (valido?(l) xor true):Bool
+
+1>[15] rule: eq valido?(l) = true
+    {}
+1<[15] (valido?(l)):Bool --> (true):Bool
+
+1>[16] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[16] (true xor true):Bool --> (false):Bool
+
+1>[17] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> false, CYU:*Cosmos* |-> todosValidos?(a) }
+1<[17] (if false then false else todosValidos?(a) fi):*Cosmos* --> (todosValidos?(a)):Bool
+
+1>[18] rule: eq todosValidos?(a) = true
+    {}
+1<[18] (todosValidos?(a)):Bool --> (true):Bool
+
+1>[19] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[19] (true and true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0003 sec for 19 rewrites + 35 matches)
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (invValido(adicionarLivro(l,a))):Bool
+1>[1] rule: eq invValido(A) = (idsUnicos?(A) and todosValidos?(A))
+    { A |-> adicionarLivro(l,a) }
+1<[1] (invValido(adicionarLivro(l,a))):Bool --> (idsUnicos?(adicionarLivro(l,a)) and todosValidos?(adicionarLivro(l,a))):Bool
+
+1>[2] rule: eq adicionarLivro(L:Livro,A) = (if ((not pertenceAcervo?(id(L),A)) and valido?(L)) then (L A) else A fi)
+    { L:Livro |-> l, A |-> a }
+1<[2] (adicionarLivro(l,a)):Acervo --> (if ((not pertenceAcervo?(id(l),a)) and valido?(l)) then (l a) else a fi):*Cosmos*
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertenceAcervo?(id(l),a) }
+1<[3] (not pertenceAcervo?(id(l),a)):Bool --> (pertenceAcervo?(id(l),a) xor true):Bool
+
+1>[4] rule: eq pertenceAcervo?(id(l),a) = false
+    {}
+1<[4] (pertenceAcervo?(id(l),a)):Bool --> (false):Bool
+
+1>[5] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[5] (false xor true):Bool --> (true):Bool
+
+1>[6] rule: eq valido?(l) = false
+    {}
+1<[6] (valido?(l)):Bool --> (false):Bool
+
+1>[7] rule: eq (false and A:Bool) = false
+    { A:Bool |-> true }
+1<[7] (true and false):Bool --> (false):Bool
+
+1>[8] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> (l a), CYU:*Cosmos* |-> a }
+1<[8] (if false then (l a) else a fi):*Cosmos* --> (a):Acervo
+
+1>[9] rule: eq idsUnicos?(a) = true
+    {}
+1<[9] (idsUnicos?(a)):Bool --> (true):Bool
+
+1>[10] rule: eq todosValidos?(a) = true
+    {}
+1<[10] (todosValidos?(a)):Bool --> (true):Bool
+
+1>[11] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[11] (true and true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 11 rewrites + 17 matches)
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (invValido(adicionarLivro(l,a))):Bool
+1>[1] rule: eq invValido(A) = (idsUnicos?(A) and todosValidos?(A))
+    { A |-> adicionarLivro(l,a) }
+1<[1] (invValido(adicionarLivro(l,a))):Bool --> (idsUnicos?(adicionarLivro(l,a)) and todosValidos?(adicionarLivro(l,a))):Bool
+
+1>[2] rule: eq adicionarLivro(L:Livro,A) = (if ((not pertenceAcervo?(id(L),A)) and valido?(L)) then (L A) else A fi)
+    { L:Livro |-> l, A |-> a }
+1<[2] (adicionarLivro(l,a)):Acervo --> (if ((not pertenceAcervo?(id(l),a)) and valido?(l)) then (l a) else a fi):*Cosmos*
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertenceAcervo?(id(l),a) }
+1<[3] (not pertenceAcervo?(id(l),a)):Bool --> (pertenceAcervo?(id(l),a) xor true):Bool
+
+1>[4] rule: eq pertenceAcervo?(id(l),a) = true
+    {}
+1<[4] (pertenceAcervo?(id(l),a)):Bool --> (true):Bool
+
+1>[5] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[5] (true xor true):Bool --> (false):Bool
+
+1>[6] rule: eq (false and A:Bool) = false
+    { A:Bool |-> valido?(l) }
+1<[6] (false and valido?(l)):Bool --> (false):Bool
+
+1>[7] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> (l a), CYU:*Cosmos* |-> a }
+1<[7] (if false then (l a) else a fi):*Cosmos* --> (a):Acervo
+
+1>[8] rule: eq idsUnicos?(a) = true
+    {}
+1<[8] (idsUnicos?(a)):Bool --> (true):Bool
+
+1>[9] rule: eq todosValidos?(a) = true
+    {}
+1<[9] (todosValidos?(a)):Bool --> (true):Bool
+
+1>[10] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[10] (true and true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 10 rewrites + 15 matches)
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (invValido(removerDoAcervo(id0,iniciarAcervo))):Bool
+1>[1] rule: eq invValido(A) = (idsUnicos?(A) and todosValidos?(A))
+    { A |-> removerDoAcervo(id0,iniciarAcervo) }
+1<[1] (invValido(removerDoAcervo(id0,iniciarAcervo))):Bool --> (idsUnicos?(removerDoAcervo(id0,iniciarAcervo)) and todosValidos?(removerDoAcervo(id0,iniciarAcervo))):Bool
+
+1>[2] rule: eq iniciarAcervo = vazioAcervo
+    {}
+1<[2] (iniciarAcervo):Acervo --> (vazioAcervo):Acervo
+
+1>[3] rule: eq removerDoAcervo(ID:LivroId,vazioAcervo) = vazioAcervo
+    { ID:LivroId |-> id0 }
+1<[3] (removerDoAcervo(id0,vazioAcervo)):Acervo --> (vazioAcervo):Acervo
+
+1>[4] rule: eq idsUnicos?(vazioAcervo) = true
+    {}
+1<[4] (idsUnicos?(vazioAcervo)):Bool --> (true):Bool
+
+1>[5] rule: eq todosValidos?(vazioAcervo) = true
+    {}
+1<[5] (todosValidos?(vazioAcervo)):Bool --> (true):Bool
+
+1>[6] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[6] (true and true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 6 rewrites + 8 matches)
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (invValido(removerDoAcervo(id0,(l a')))):Bool
+1>[1] rule: eq invValido(A) = (idsUnicos?(A) and todosValidos?(A))
+    { A |-> removerDoAcervo(id0,(l a')) }
+1<[1] (invValido(removerDoAcervo(id0,(l a')))):Bool --> (idsUnicos?(removerDoAcervo(id0,(l a'))) and todosValidos?(removerDoAcervo(id0,(l a')))):Bool
+
+1>[2] rule: eq removerDoAcervo(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then removerDoAcervo(ID,A) else (L removerDoAcervo(ID,A)) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id0 }
+1<[2] (removerDoAcervo(id0,(l a'))):Acervo --> (if (id0 == id(l)) then removerDoAcervo(id0,a') else (l removerDoAcervo(id0,a')) fi):*Cosmos*
+
+1>[3] rule: eq (id0 == id(l)) = true
+    {}
+1<[3] (id0 == id(l)):Bool --> (true):Bool
+
+1>[4] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> removerDoAcervo(id0,a'), CYU:*Cosmos* |-> (l removerDoAcervo(id0,a')) }
+1<[4] (if true then removerDoAcervo(id0,a') else (l removerDoAcervo(id0,a')) fi):*Cosmos* --> (removerDoAcervo(id0,a')):Acervo
+
+1>[5] rule: eq idsUnicos?(removerDoAcervo(id0,a')) = true
+    {}
+1<[5] (idsUnicos?(removerDoAcervo(id0,a'))):Bool --> (true):Bool
+
+1>[6] rule: eq todosValidos?(removerDoAcervo(id0,a')) = true
+    {}
+1<[6] (todosValidos?(removerDoAcervo(id0,a'))):Bool --> (true):Bool
+
+1>[7] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[7] (true and true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 7 rewrites + 19 matches)
+-- opening module PROVA-ACERVO
+-- reduce in %PROVA-ACERVO : (invValido(removerDoAcervo(id0,(l a')))):Bool
+1>[1] rule: eq invValido(A) = (idsUnicos?(A) and todosValidos?(A))
+    { A |-> removerDoAcervo(id0,(l a')) }
+1<[1] (invValido(removerDoAcervo(id0,(l a')))):Bool --> (idsUnicos?(removerDoAcervo(id0,(l a'))) and todosValidos?(removerDoAcervo(id0,(l a')))):Bool
+
+1>[2] rule: eq removerDoAcervo(ID:LivroId,(L:Livro A)) = (if (ID == id(L)) then removerDoAcervo(ID,A) else (L removerDoAcervo(ID,A)) fi)
+    { A |-> a', L:Livro |-> l, ID:LivroId |-> id0 }
+1<[2] (removerDoAcervo(id0,(l a'))):Acervo --> (if (id0 == id(l)) then removerDoAcervo(id0,a') else (l removerDoAcervo(id0,a')) fi):*Cosmos*
+
+1>[3] rule: eq (id0 == id(l)) = false
+    {}
+1<[3] (id0 == id(l)):Bool --> (false):Bool
+
+1>[4] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> removerDoAcervo(id0,a'), CYU:*Cosmos* |-> (l removerDoAcervo(id0,a')) }
+1<[4] (if false then removerDoAcervo(id0,a') else (l removerDoAcervo(id0,a')) fi):*Cosmos* --> (l removerDoAcervo(id0,a')):Acervo
+
+1>[5] rule: eq idsUnicos?((L:Livro A)) = (if pertenceAcervo?(id(L),A) then false else idsUnicos?(A) fi)
+    { A |-> removerDoAcervo(id0,a'), L:Livro |-> l }
+1<[5] (idsUnicos?((l removerDoAcervo(id0,a')))):Bool --> (if pertenceAcervo?(id(l),removerDoAcervo(id0,a')) then false else idsUnicos?(removerDoAcervo(id0,a')) fi):*Cosmos*
+
+1>[6] rule: eq pertenceAcervo?(id(l),removerDoAcervo(id0,a')) = false
+    {}
+1<[6] (pertenceAcervo?(id(l),removerDoAcervo(id0,a'))):Bool --> (false):Bool
+
+1>[7] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> false, CYU:*Cosmos* |-> idsUnicos?(removerDoAcervo(id0,a')) }
+1<[7] (if false then false else idsUnicos?(removerDoAcervo(id0,a')) fi):*Cosmos* --> (idsUnicos?(removerDoAcervo(id0,a'))):Bool
+
+1>[8] rule: eq idsUnicos?(removerDoAcervo(id0,a')) = true
+    {}
+1<[8] (idsUnicos?(removerDoAcervo(id0,a'))):Bool --> (true):Bool
+
+1>[9] rule: eq todosValidos?((L:Livro A)) = (if (not valido?(L)) then false else todosValidos?(A) fi)
+    { A |-> removerDoAcervo(id0,a'), L:Livro |-> l }
+1<[9] (todosValidos?((l removerDoAcervo(id0,a')))):Bool --> (if (not valido?(l)) then false else todosValidos?(removerDoAcervo(id0,a')) fi):*Cosmos*
+
+1>[10] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> valido?(l) }
+1<[10] (not valido?(l)):Bool --> (valido?(l) xor true):Bool
+
+1>[11] rule: eq valido?(l) = true
+    {}
+1<[11] (valido?(l)):Bool --> (true):Bool
+
+1>[12] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[12] (true xor true):Bool --> (false):Bool
+
+1>[13] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> false, CYU:*Cosmos* |-> todosValidos?(removerDoAcervo(id0,a')) }
+1<[13] (if false then false else todosValidos?(removerDoAcervo(id0,a')) fi):*Cosmos* --> (todosValidos?(removerDoAcervo(id0,a'))):Bool
+
+1>[14] rule: eq todosValidos?(removerDoAcervo(id0,a')) = true
+    {}
+1<[14] (todosValidos?(removerDoAcervo(id0,a'))):Bool --> (true):Bool
+
+1>[15] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[15] (true and true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0003 sec for 15 rewrites + 55 matches)[Leaving CafeOBJ]

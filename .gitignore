@@ -10,5 +10,3 @@ relatorio/*.toc
 relatorio/*.synctex.gz
 relatorio/*.fls
 relatorio/*.fdb_latexmk
-
-logs/

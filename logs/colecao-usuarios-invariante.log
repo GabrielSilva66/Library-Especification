@@ -1,0 +1,1165 @@
+
+-- loading standard prelude
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/proofs/colecao-usuarios-invariante.cafe
+/var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/
+-- reading in file  : colecao-usuarios.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/colecao-usuarios.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/usuario.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/identificadores.mod
+
+-- defining module! IDENTIFICADORES
+-- reading in file  : bool
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/bool.cafe
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/base_bool.cafe
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/truth.cafe
+
+-- defining module! TRUTH
+-- reading in file  : truth
+
+-- done reading in file: truth
+
+-- defining module* BASE-BOOL
+-- reading in file  : eql
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/eql.cafe
+
+-- defining module! EQL
+-- done reading in file: eql
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/sys_bool.cafe
+
+-- defining module! BOOL
+-- done reading in file: bool
+
+-- defining module! USUARIO
+-- reading in file  : string
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/string.cafe
+
+-- defining module! STRING
+-- reading in file  : nat
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/nat.cafe
+
+-- defining module! NAT
+-- reading in file  : nznat
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/nznat.cafe
+
+-- defining module! NZNAT
+-- done reading in file: nznat
+
+-- done reading in file: nat
+-- reading in file  : character
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/character.cafe
+
+-- defining module! CHARACTER
+-- done reading in file: character
+
+-- done reading in file: string
+
+-- defining module! COLECAO-USUARIOS
+-- done reading in file: colecao-usuarios.mod
+/var/home/pedrolcs/Dev/cafeobj/Library-Especification/
+-- defining module! PROVA-COLECAO-USUARIOS
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (lemaPertenceRemover(id1,id2,vazioUsuarios)):Bool
+1>[1] rule: eq lemaPertenceRemover(ID1,ID2,US) = ((pertence?(ID2,US) and (not (ID1 == ID2))) implies pertence?(ID2,removerUsuario(ID1,US)))
+    { ID1 |-> id1, US |-> vazioUsuarios, ID2 |-> id2 }
+1<[1] (lemaPertenceRemover(id1,id2,vazioUsuarios)):Bool --> ((pertence?(id2,vazioUsuarios) and (not (id1 == id2))) implies pertence?(id2,removerUsuario(id1,vazioUsuarios))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (pertence?(id2,vazioUsuarios) and (not (id1 == id2))), B:Bool |-> pertence?(id2,removerUsuario(id1,vazioUsuarios)) }
+1<[2] ((pertence?(id2,vazioUsuarios) and (not (id1 == id2))) implies pertence?(id2,removerUsuario(id1,vazioUsuarios))):Bool --> (((pertence?(id2,vazioUsuarios) and (not (id1 == id2))) and pertence?(id2,removerUsuario(id1,vazioUsuarios))) xor ((pertence?(id2,vazioUsuarios) and (not (id1 == id2))) xor true)):Bool
+
+1>[3] rule: eq pertence?(ID:UsuarioId,vazioUsuarios) = false
+    { ID:UsuarioId |-> id2 }
+1<[3] (pertence?(id2,vazioUsuarios)):Bool --> (false):Bool
+
+1>[4] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> (id1 == id2) }
+1<[4] (not (id1 == id2)):Bool --> ((id1 == id2) xor true):Bool
+
+1>[5] rule: eq (id1 == id2) = false
+    {}
+1<[5] (id1 == id2):Bool --> (false):Bool
+
+1>[6] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[6] (false xor true):Bool --> (true):Bool
+
+1>[7] rule: eq (false and A:Bool) = false
+    { A:Bool |-> true }
+1<[7] (false and true):Bool --> (false):Bool
+
+1>[8] rule: eq removerUsuario(ID:UsuarioId,vazioUsuarios) = vazioUsuarios
+    { ID:UsuarioId |-> id1 }
+1<[8] (removerUsuario(id1,vazioUsuarios)):ConjuntoUsuarios --> (vazioUsuarios):ConjuntoUsuarios
+
+1>[9] rule: eq pertence?(ID:UsuarioId,vazioUsuarios) = false
+    { ID:UsuarioId |-> id2 }
+1<[9] (pertence?(id2,vazioUsuarios)):Bool --> (false):Bool
+
+1>[10] rule: eq (false and A:Bool) = false
+    { A:Bool |-> false }
+1<[10] (false and false):Bool --> (false):Bool
+
+1>[11] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[11] (false xor true):Bool --> (true):Bool
+
+1>[12] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[12] (false xor true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 12 rewrites + 18 matches)
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (lemaPertenceRemover(id1,id2,(u us'))):Bool
+1>[1] rule: eq lemaPertenceRemover(ID1,ID2,US) = ((pertence?(ID2,US) and (not (ID1 == ID2))) implies pertence?(ID2,removerUsuario(ID1,US)))
+    { ID1 |-> id1, US |-> (u us'), ID2 |-> id2 }
+1<[1] (lemaPertenceRemover(id1,id2,(u us'))):Bool --> ((pertence?(id2,(u us')) and (not (id1 == id2))) implies pertence?(id2,removerUsuario(id1,(u us')))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (pertence?(id2,(u us')) and (not (id1 == id2))), B:Bool |-> pertence?(id2,removerUsuario(id1,(u us'))) }
+1<[2] ((pertence?(id2,(u us')) and (not (id1 == id2))) implies pertence?(id2,removerUsuario(id1,(u us')))):Bool --> (((pertence?(id2,(u us')) and (not (id1 == id2))) and pertence?(id2,removerUsuario(id1,(u us')))) xor ((pertence?(id2,(u us')) and (not (id1 == id2))) xor true)):Bool
+
+1>[3] rule: eq pertence?(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then true else pertence?(ID,US) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id2 }
+1<[3] (pertence?(id2,(u us'))):Bool --> (if (id2 == id(u)) then true else pertence?(id2,us') fi):*Cosmos*
+
+1>[4] rule: eq (id2 == id(u)) = false
+    {}
+1<[4] (id2 == id(u)):Bool --> (false):Bool
+
+1>[5] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertence?(id2,us') }
+1<[5] (if false then true else pertence?(id2,us') fi):*Cosmos* --> (pertence?(id2,us')):Bool
+
+1>[6] rule: eq pertence?(id2,us') = true
+    {}
+1<[6] (pertence?(id2,us')):Bool --> (true):Bool
+
+1>[7] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> (id1 == id2) }
+1<[7] (not (id1 == id2)):Bool --> ((id1 == id2) xor true):Bool
+
+1>[8] rule: eq (id1 == id2) = false
+    {}
+1<[8] (id1 == id2):Bool --> (false):Bool
+
+1>[9] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[9] (false xor true):Bool --> (true):Bool
+
+1>[10] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[10] (true and true):Bool --> (true):Bool
+
+1>[11] rule: eq removerUsuario(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then removerUsuario(ID,US) else (U removerUsuario(ID,US)) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id1 }
+1<[11] (removerUsuario(id1,(u us'))):ConjuntoUsuarios --> (if (id1 == id(u)) then removerUsuario(id1,us') else (u removerUsuario(id1,us')) fi):*Cosmos*
+
+1>[12] rule: eq (id1 == id(u)) = true
+    {}
+1<[12] (id1 == id(u)):Bool --> (true):Bool
+
+1>[13] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> removerUsuario(id1,us'), CYU:*Cosmos* |-> (u removerUsuario(id1,us')) }
+1<[13] (if true then removerUsuario(id1,us') else (u removerUsuario(id1,us')) fi):*Cosmos* --> (removerUsuario(id1,us')):ConjuntoUsuarios
+
+1>[14] rule: eq pertence?(id2,removerUsuario(id1,us')) = true
+    {}
+1<[14] (pertence?(id2,removerUsuario(id1,us'))):Bool --> (true):Bool
+
+1>[15] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[15] (true and true):Bool --> (true):Bool
+
+1>[16] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[16] (true xor true):Bool --> (false):Bool
+
+1>[17] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[17] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0003 sec for 17 rewrites + 46 matches)
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (lemaPertenceRemover(id1,id2,(u us'))):Bool
+1>[1] rule: eq lemaPertenceRemover(ID1,ID2,US) = ((pertence?(ID2,US) and (not (ID1 == ID2))) implies pertence?(ID2,removerUsuario(ID1,US)))
+    { ID1 |-> id1, US |-> (u us'), ID2 |-> id2 }
+1<[1] (lemaPertenceRemover(id1,id2,(u us'))):Bool --> ((pertence?(id2,(u us')) and (not (id1 == id2))) implies pertence?(id2,removerUsuario(id1,(u us')))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (pertence?(id2,(u us')) and (not (id1 == id2))), B:Bool |-> pertence?(id2,removerUsuario(id1,(u us'))) }
+1<[2] ((pertence?(id2,(u us')) and (not (id1 == id2))) implies pertence?(id2,removerUsuario(id1,(u us')))):Bool --> (((pertence?(id2,(u us')) and (not (id1 == id2))) and pertence?(id2,removerUsuario(id1,(u us')))) xor ((pertence?(id2,(u us')) and (not (id1 == id2))) xor true)):Bool
+
+1>[3] rule: eq pertence?(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then true else pertence?(ID,US) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id2 }
+1<[3] (pertence?(id2,(u us'))):Bool --> (if (id2 == id(u)) then true else pertence?(id2,us') fi):*Cosmos*
+
+1>[4] rule: eq (id2 == id(u)) = false
+    {}
+1<[4] (id2 == id(u)):Bool --> (false):Bool
+
+1>[5] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertence?(id2,us') }
+1<[5] (if false then true else pertence?(id2,us') fi):*Cosmos* --> (pertence?(id2,us')):Bool
+
+1>[6] rule: eq pertence?(id2,us') = false
+    {}
+1<[6] (pertence?(id2,us')):Bool --> (false):Bool
+
+1>[7] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> (id1 == id2) }
+1<[7] (not (id1 == id2)):Bool --> ((id1 == id2) xor true):Bool
+
+1>[8] rule: eq (id1 == id2) = false
+    {}
+1<[8] (id1 == id2):Bool --> (false):Bool
+
+1>[9] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[9] (false xor true):Bool --> (true):Bool
+
+1>[10] rule: eq (false and A:Bool) = false
+    { A:Bool |-> true }
+1<[10] (false and true):Bool --> (false):Bool
+
+1>[11] rule: eq removerUsuario(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then removerUsuario(ID,US) else (U removerUsuario(ID,US)) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id1 }
+1<[11] (removerUsuario(id1,(u us'))):ConjuntoUsuarios --> (if (id1 == id(u)) then removerUsuario(id1,us') else (u removerUsuario(id1,us')) fi):*Cosmos*
+
+1>[12] rule: eq (id1 == id(u)) = true
+    {}
+1<[12] (id1 == id(u)):Bool --> (true):Bool
+
+1>[13] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> removerUsuario(id1,us'), CYU:*Cosmos* |-> (u removerUsuario(id1,us')) }
+1<[13] (if true then removerUsuario(id1,us') else (u removerUsuario(id1,us')) fi):*Cosmos* --> (removerUsuario(id1,us')):ConjuntoUsuarios
+
+1>[14] rule: eq (false and A:Bool) = false
+    { A:Bool |-> pertence?(id2,removerUsuario(id1,us')) }
+1<[14] (false and pertence?(id2,removerUsuario(id1,us'))):Bool --> (false):Bool
+
+1>[15] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[15] (false xor true):Bool --> (true):Bool
+
+1>[16] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[16] (false xor true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0003 sec for 16 rewrites + 45 matches)
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (lemaPertenceRemover(id1,id2,(u us'))):Bool
+1>[1] rule: eq lemaPertenceRemover(ID1,ID2,US) = ((pertence?(ID2,US) and (not (ID1 == ID2))) implies pertence?(ID2,removerUsuario(ID1,US)))
+    { ID1 |-> id1, US |-> (u us'), ID2 |-> id2 }
+1<[1] (lemaPertenceRemover(id1,id2,(u us'))):Bool --> ((pertence?(id2,(u us')) and (not (id1 == id2))) implies pertence?(id2,removerUsuario(id1,(u us')))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (pertence?(id2,(u us')) and (not (id1 == id2))), B:Bool |-> pertence?(id2,removerUsuario(id1,(u us'))) }
+1<[2] ((pertence?(id2,(u us')) and (not (id1 == id2))) implies pertence?(id2,removerUsuario(id1,(u us')))):Bool --> (((pertence?(id2,(u us')) and (not (id1 == id2))) and pertence?(id2,removerUsuario(id1,(u us')))) xor ((pertence?(id2,(u us')) and (not (id1 == id2))) xor true)):Bool
+
+1>[3] rule: eq pertence?(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then true else pertence?(ID,US) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id2 }
+1<[3] (pertence?(id2,(u us'))):Bool --> (if (id2 == id(u)) then true else pertence?(id2,us') fi):*Cosmos*
+
+1>[4] rule: eq (id2 == id(u)) = true
+    {}
+1<[4] (id2 == id(u)):Bool --> (true):Bool
+
+1>[5] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertence?(id2,us') }
+1<[5] (if true then true else pertence?(id2,us') fi):*Cosmos* --> (true):Bool
+
+1>[6] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> (id1 == id2) }
+1<[6] (not (id1 == id2)):Bool --> ((id1 == id2) xor true):Bool
+
+1>[7] rule: eq (id1 == id2) = false
+    {}
+1<[7] (id1 == id2):Bool --> (false):Bool
+
+1>[8] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[8] (false xor true):Bool --> (true):Bool
+
+1>[9] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[9] (true and true):Bool --> (true):Bool
+
+1>[10] rule: eq removerUsuario(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then removerUsuario(ID,US) else (U removerUsuario(ID,US)) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id1 }
+1<[10] (removerUsuario(id1,(u us'))):ConjuntoUsuarios --> (if (id1 == id(u)) then removerUsuario(id1,us') else (u removerUsuario(id1,us')) fi):*Cosmos*
+
+1>[11] rule: eq (id1 == id(u)) = false
+    {}
+1<[11] (id1 == id(u)):Bool --> (false):Bool
+
+1>[12] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> removerUsuario(id1,us'), CYU:*Cosmos* |-> (u removerUsuario(id1,us')) }
+1<[12] (if false then removerUsuario(id1,us') else (u removerUsuario(id1,us')) fi):*Cosmos* --> (u removerUsuario(id1,us')):ConjuntoUsuarios
+
+1>[13] rule: eq pertence?(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then true else pertence?(ID,US) fi)
+    { US |-> removerUsuario(id1,us'), U:Usuario |-> u, ID:UsuarioId |-> id2 }
+1<[13] (pertence?(id2,(u removerUsuario(id1,us')))):Bool --> (if (id2 == id(u)) then true else pertence?(id2,removerUsuario(id1,us')) fi):*Cosmos*
+
+1>[14] rule: eq (id2 == id(u)) = true
+    {}
+1<[14] (id2 == id(u)):Bool --> (true):Bool
+
+1>[15] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertence?(id2,removerUsuario(id1,us')) }
+1<[15] (if true then true else pertence?(id2,removerUsuario(id1,us')) fi):*Cosmos* --> (true):Bool
+
+1>[16] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[16] (true and true):Bool --> (true):Bool
+
+1>[17] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[17] (true xor true):Bool --> (false):Bool
+
+1>[18] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[18] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 18 rewrites + 52 matches)
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (lemaPertenceRemover(id1,id2,(u us'))):Bool
+1>[1] rule: eq lemaPertenceRemover(ID1,ID2,US) = ((pertence?(ID2,US) and (not (ID1 == ID2))) implies pertence?(ID2,removerUsuario(ID1,US)))
+    { ID1 |-> id1, US |-> (u us'), ID2 |-> id2 }
+1<[1] (lemaPertenceRemover(id1,id2,(u us'))):Bool --> ((pertence?(id2,(u us')) and (not (id1 == id2))) implies pertence?(id2,removerUsuario(id1,(u us')))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (pertence?(id2,(u us')) and (not (id1 == id2))), B:Bool |-> pertence?(id2,removerUsuario(id1,(u us'))) }
+1<[2] ((pertence?(id2,(u us')) and (not (id1 == id2))) implies pertence?(id2,removerUsuario(id1,(u us')))):Bool --> (((pertence?(id2,(u us')) and (not (id1 == id2))) and pertence?(id2,removerUsuario(id1,(u us')))) xor ((pertence?(id2,(u us')) and (not (id1 == id2))) xor true)):Bool
+
+1>[3] rule: eq pertence?(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then true else pertence?(ID,US) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id2 }
+1<[3] (pertence?(id2,(u us'))):Bool --> (if (id2 == id(u)) then true else pertence?(id2,us') fi):*Cosmos*
+
+1>[4] rule: eq (id2 == id(u)) = false
+    {}
+1<[4] (id2 == id(u)):Bool --> (false):Bool
+
+1>[5] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertence?(id2,us') }
+1<[5] (if false then true else pertence?(id2,us') fi):*Cosmos* --> (pertence?(id2,us')):Bool
+
+1>[6] rule: eq pertence?(id2,us') = true
+    {}
+1<[6] (pertence?(id2,us')):Bool --> (true):Bool
+
+1>[7] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> (id1 == id2) }
+1<[7] (not (id1 == id2)):Bool --> ((id1 == id2) xor true):Bool
+
+1>[8] rule: eq (id1 == id2) = false
+    {}
+1<[8] (id1 == id2):Bool --> (false):Bool
+
+1>[9] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[9] (false xor true):Bool --> (true):Bool
+
+1>[10] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[10] (true and true):Bool --> (true):Bool
+
+1>[11] rule: eq removerUsuario(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then removerUsuario(ID,US) else (U removerUsuario(ID,US)) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id1 }
+1<[11] (removerUsuario(id1,(u us'))):ConjuntoUsuarios --> (if (id1 == id(u)) then removerUsuario(id1,us') else (u removerUsuario(id1,us')) fi):*Cosmos*
+
+1>[12] rule: eq (id1 == id(u)) = false
+    {}
+1<[12] (id1 == id(u)):Bool --> (false):Bool
+
+1>[13] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> removerUsuario(id1,us'), CYU:*Cosmos* |-> (u removerUsuario(id1,us')) }
+1<[13] (if false then removerUsuario(id1,us') else (u removerUsuario(id1,us')) fi):*Cosmos* --> (u removerUsuario(id1,us')):ConjuntoUsuarios
+
+1>[14] rule: eq pertence?(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then true else pertence?(ID,US) fi)
+    { US |-> removerUsuario(id1,us'), U:Usuario |-> u, ID:UsuarioId |-> id2 }
+1<[14] (pertence?(id2,(u removerUsuario(id1,us')))):Bool --> (if (id2 == id(u)) then true else pertence?(id2,removerUsuario(id1,us')) fi):*Cosmos*
+
+1>[15] rule: eq (id2 == id(u)) = false
+    {}
+1<[15] (id2 == id(u)):Bool --> (false):Bool
+
+1>[16] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertence?(id2,removerUsuario(id1,us')) }
+1<[16] (if false then true else pertence?(id2,removerUsuario(id1,us')) fi):*Cosmos* --> (pertence?(id2,removerUsuario(id1,us'))):Bool
+
+1>[17] rule: eq pertence?(id2,removerUsuario(id1,us')) = true
+    {}
+1<[17] (pertence?(id2,removerUsuario(id1,us'))):Bool --> (true):Bool
+
+1>[18] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[18] (true and true):Bool --> (true):Bool
+
+1>[19] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[19] (true xor true):Bool --> (false):Bool
+
+1>[20] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[20] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 20 rewrites + 65 matches)
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (lemaPertenceRemover(id1,id2,(u us'))):Bool
+1>[1] rule: eq lemaPertenceRemover(ID1,ID2,US) = ((pertence?(ID2,US) and (not (ID1 == ID2))) implies pertence?(ID2,removerUsuario(ID1,US)))
+    { ID1 |-> id1, US |-> (u us'), ID2 |-> id2 }
+1<[1] (lemaPertenceRemover(id1,id2,(u us'))):Bool --> ((pertence?(id2,(u us')) and (not (id1 == id2))) implies pertence?(id2,removerUsuario(id1,(u us')))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (pertence?(id2,(u us')) and (not (id1 == id2))), B:Bool |-> pertence?(id2,removerUsuario(id1,(u us'))) }
+1<[2] ((pertence?(id2,(u us')) and (not (id1 == id2))) implies pertence?(id2,removerUsuario(id1,(u us')))):Bool --> (((pertence?(id2,(u us')) and (not (id1 == id2))) and pertence?(id2,removerUsuario(id1,(u us')))) xor ((pertence?(id2,(u us')) and (not (id1 == id2))) xor true)):Bool
+
+1>[3] rule: eq pertence?(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then true else pertence?(ID,US) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id2 }
+1<[3] (pertence?(id2,(u us'))):Bool --> (if (id2 == id(u)) then true else pertence?(id2,us') fi):*Cosmos*
+
+1>[4] rule: eq (id2 == id(u)) = false
+    {}
+1<[4] (id2 == id(u)):Bool --> (false):Bool
+
+1>[5] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertence?(id2,us') }
+1<[5] (if false then true else pertence?(id2,us') fi):*Cosmos* --> (pertence?(id2,us')):Bool
+
+1>[6] rule: eq pertence?(id2,us') = false
+    {}
+1<[6] (pertence?(id2,us')):Bool --> (false):Bool
+
+1>[7] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> (id1 == id2) }
+1<[7] (not (id1 == id2)):Bool --> ((id1 == id2) xor true):Bool
+
+1>[8] rule: eq (id1 == id2) = false
+    {}
+1<[8] (id1 == id2):Bool --> (false):Bool
+
+1>[9] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[9] (false xor true):Bool --> (true):Bool
+
+1>[10] rule: eq (false and A:Bool) = false
+    { A:Bool |-> true }
+1<[10] (false and true):Bool --> (false):Bool
+
+1>[11] rule: eq removerUsuario(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then removerUsuario(ID,US) else (U removerUsuario(ID,US)) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id1 }
+1<[11] (removerUsuario(id1,(u us'))):ConjuntoUsuarios --> (if (id1 == id(u)) then removerUsuario(id1,us') else (u removerUsuario(id1,us')) fi):*Cosmos*
+
+1>[12] rule: eq (id1 == id(u)) = false
+    {}
+1<[12] (id1 == id(u)):Bool --> (false):Bool
+
+1>[13] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> removerUsuario(id1,us'), CYU:*Cosmos* |-> (u removerUsuario(id1,us')) }
+1<[13] (if false then removerUsuario(id1,us') else (u removerUsuario(id1,us')) fi):*Cosmos* --> (u removerUsuario(id1,us')):ConjuntoUsuarios
+
+1>[14] rule: eq pertence?(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then true else pertence?(ID,US) fi)
+    { US |-> removerUsuario(id1,us'), U:Usuario |-> u, ID:UsuarioId |-> id2 }
+1<[14] (pertence?(id2,(u removerUsuario(id1,us')))):Bool --> (if (id2 == id(u)) then true else pertence?(id2,removerUsuario(id1,us')) fi):*Cosmos*
+
+1>[15] rule: eq (id2 == id(u)) = false
+    {}
+1<[15] (id2 == id(u)):Bool --> (false):Bool
+
+1>[16] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertence?(id2,removerUsuario(id1,us')) }
+1<[16] (if false then true else pertence?(id2,removerUsuario(id1,us')) fi):*Cosmos* --> (pertence?(id2,removerUsuario(id1,us'))):Bool
+
+1>[17] rule: eq (false and A:Bool) = false
+    { A:Bool |-> pertence?(id2,removerUsuario(id1,us')) }
+1<[17] (false and pertence?(id2,removerUsuario(id1,us'))):Bool --> (false):Bool
+
+1>[18] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[18] (false xor true):Bool --> (true):Bool
+
+1>[19] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[19] (false xor true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 19 rewrites + 63 matches)
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (lemaPertenceRemover(id1,id2,(u us'))):Bool
+1>[1] rule: eq lemaPertenceRemover(ID1,ID2,US) = ((pertence?(ID2,US) and (not (ID1 == ID2))) implies pertence?(ID2,removerUsuario(ID1,US)))
+    { ID1 |-> id1, US |-> (u us'), ID2 |-> id2 }
+1<[1] (lemaPertenceRemover(id1,id2,(u us'))):Bool --> ((pertence?(id2,(u us')) and (not (id1 == id2))) implies pertence?(id2,removerUsuario(id1,(u us')))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (pertence?(id2,(u us')) and (not (id1 == id2))), B:Bool |-> pertence?(id2,removerUsuario(id1,(u us'))) }
+1<[2] ((pertence?(id2,(u us')) and (not (id1 == id2))) implies pertence?(id2,removerUsuario(id1,(u us')))):Bool --> (((pertence?(id2,(u us')) and (not (id1 == id2))) and pertence?(id2,removerUsuario(id1,(u us')))) xor ((pertence?(id2,(u us')) and (not (id1 == id2))) xor true)):Bool
+
+1>[3] rule: eq pertence?(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then true else pertence?(ID,US) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id2 }
+1<[3] (pertence?(id2,(u us'))):Bool --> (if (id2 == id(u)) then true else pertence?(id2,us') fi):*Cosmos*
+
+1>[4] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                     (term-equational-equal cxu
+                                                                            cyu))
+    { CXU:*Cosmos* |-> id2, CYU:*Cosmos* |-> id(u) }
+1<[4] (id2 == id(u)):Bool --> (false):Bool
+
+1>[5] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertence?(id2,us') }
+1<[5] (if false then true else pertence?(id2,us') fi):*Cosmos* --> (pertence?(id2,us')):Bool
+
+1>[6] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> (id1 == id2) }
+1<[6] (not (id1 == id2)):Bool --> ((id1 == id2) xor true):Bool
+
+1>[7] rule: eq (id1 == id2) = true
+    {}
+1<[7] (id1 == id2):Bool --> (true):Bool
+
+1>[8] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[8] (true xor true):Bool --> (false):Bool
+
+1>[9] rule: eq (false and A:Bool) = false
+    { A:Bool |-> pertence?(id2,us') }
+1<[9] (pertence?(id2,us') and false):Bool --> (false):Bool
+
+1>[10] rule: eq removerUsuario(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then removerUsuario(ID,US) else (U removerUsuario(ID,US)) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id1 }
+1<[10] (removerUsuario(id1,(u us'))):ConjuntoUsuarios --> (if (id1 == id(u)) then removerUsuario(id1,us') else (u removerUsuario(id1,us')) fi):*Cosmos*
+
+1>[11] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> id1, CYU:*Cosmos* |-> id(u) }
+1<[11] (id1 == id(u)):Bool --> (false):Bool
+
+1>[12] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> removerUsuario(id1,us'), CYU:*Cosmos* |-> (u removerUsuario(id1,us')) }
+1<[12] (if false then removerUsuario(id1,us') else (u removerUsuario(id1,us')) fi):*Cosmos* --> (u removerUsuario(id1,us')):ConjuntoUsuarios
+
+1>[13] rule: eq pertence?(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then true else pertence?(ID,US) fi)
+    { US |-> removerUsuario(id1,us'), U:Usuario |-> u, ID:UsuarioId |-> id2 }
+1<[13] (pertence?(id2,(u removerUsuario(id1,us')))):Bool --> (if (id2 == id(u)) then true else pertence?(id2,removerUsuario(id1,us')) fi):*Cosmos*
+
+1>[14] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> id2, CYU:*Cosmos* |-> id(u) }
+1<[14] (id2 == id(u)):Bool --> (false):Bool
+
+1>[15] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertence?(id2,removerUsuario(id1,us')) }
+1<[15] (if false then true else pertence?(id2,removerUsuario(id1,us')) fi):*Cosmos* --> (pertence?(id2,removerUsuario(id1,us'))):Bool
+
+1>[16] rule: eq (false and A:Bool) = false
+    { A:Bool |-> pertence?(id2,removerUsuario(id1,us')) }
+1<[16] (false and pertence?(id2,removerUsuario(id1,us'))):Bool --> (false):Bool
+
+1>[17] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[17] (false xor true):Bool --> (true):Bool
+
+1>[18] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[18] (false xor true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 18 rewrites + 64 matches)
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (lemaNaoPertenceRemover(id1,id2,vazioUsuarios)):Bool
+1>[1] rule: eq lemaNaoPertenceRemover(ID1,ID2,US) = ((not pertence?(ID1,US)) implies (not pertence?(ID1,removerUsuario(ID2,US))))
+    { ID1 |-> id1, US |-> vazioUsuarios, ID2 |-> id2 }
+1<[1] (lemaNaoPertenceRemover(id1,id2,vazioUsuarios)):Bool --> ((not pertence?(id1,vazioUsuarios)) implies (not pertence?(id1,removerUsuario(id2,vazioUsuarios)))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not pertence?(id1,vazioUsuarios)), B:Bool |-> (not pertence?(id1,removerUsuario(id2,vazioUsuarios))) }
+1<[2] ((not pertence?(id1,vazioUsuarios)) implies (not pertence?(id1,removerUsuario(id2,vazioUsuarios)))):Bool --> (((not pertence?(id1,vazioUsuarios)) and (not pertence?(id1,removerUsuario(id2,vazioUsuarios)))) xor ((not pertence?(id1,vazioUsuarios)) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertence?(id1,vazioUsuarios) }
+1<[3] (not pertence?(id1,vazioUsuarios)):Bool --> (pertence?(id1,vazioUsuarios) xor true):Bool
+
+1>[4] rule: eq pertence?(ID:UsuarioId,vazioUsuarios) = false
+    { ID:UsuarioId |-> id1 }
+1<[4] (pertence?(id1,vazioUsuarios)):Bool --> (false):Bool
+
+1>[5] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[5] (false xor true):Bool --> (true):Bool
+
+1>[6] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertence?(id1,removerUsuario(id2,vazioUsuarios)) }
+1<[6] (not pertence?(id1,removerUsuario(id2,vazioUsuarios))):Bool --> (pertence?(id1,removerUsuario(id2,vazioUsuarios)) xor true):Bool
+
+1>[7] rule: eq removerUsuario(ID:UsuarioId,vazioUsuarios) = vazioUsuarios
+    { ID:UsuarioId |-> id2 }
+1<[7] (removerUsuario(id2,vazioUsuarios)):ConjuntoUsuarios --> (vazioUsuarios):ConjuntoUsuarios
+
+1>[8] rule: eq pertence?(ID:UsuarioId,vazioUsuarios) = false
+    { ID:UsuarioId |-> id1 }
+1<[8] (pertence?(id1,vazioUsuarios)):Bool --> (false):Bool
+
+1>[9] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[9] (false xor true):Bool --> (true):Bool
+
+1>[10] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[10] (true and true):Bool --> (true):Bool
+
+1>[11] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[11] (true xor true):Bool --> (false):Bool
+
+1>[12] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[12] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 12 rewrites + 20 matches)
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (lemaNaoPertenceRemover(id1,id2,(u us'))):Bool
+1>[1] rule: eq lemaNaoPertenceRemover(ID1,ID2,US) = ((not pertence?(ID1,US)) implies (not pertence?(ID1,removerUsuario(ID2,US))))
+    { ID1 |-> id1, US |-> (u us'), ID2 |-> id2 }
+1<[1] (lemaNaoPertenceRemover(id1,id2,(u us'))):Bool --> ((not pertence?(id1,(u us'))) implies (not pertence?(id1,removerUsuario(id2,(u us'))))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not pertence?(id1,(u us'))), B:Bool |-> (not pertence?(id1,removerUsuario(id2,(u us')))) }
+1<[2] ((not pertence?(id1,(u us'))) implies (not pertence?(id1,removerUsuario(id2,(u us'))))):Bool --> (((not pertence?(id1,(u us'))) and (not pertence?(id1,removerUsuario(id2,(u us'))))) xor ((not pertence?(id1,(u us'))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertence?(id1,(u us')) }
+1<[3] (not pertence?(id1,(u us'))):Bool --> (pertence?(id1,(u us')) xor true):Bool
+
+1>[4] rule: eq pertence?(id1,(u us')) = true
+    {}
+1<[4] (pertence?(id1,(u us'))):Bool --> (true):Bool
+
+1>[5] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[5] (true xor true):Bool --> (false):Bool
+
+1>[6] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertence?(id1,removerUsuario(id2,(u us'))) }
+1<[6] (not pertence?(id1,removerUsuario(id2,(u us')))):Bool --> (pertence?(id1,removerUsuario(id2,(u us'))) xor true):Bool
+
+1>[7] rule: eq removerUsuario(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then removerUsuario(ID,US) else (U removerUsuario(ID,US)) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id2 }
+1<[7] (removerUsuario(id2,(u us'))):ConjuntoUsuarios --> (if (id2 == id(u)) then removerUsuario(id2,us') else (u removerUsuario(id2,us')) fi):*Cosmos*
+
+1>[8] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                     (term-equational-equal cxu
+                                                                            cyu))
+    { CXU:*Cosmos* |-> id2, CYU:*Cosmos* |-> id(u) }
+1<[8] (id2 == id(u)):Bool --> (false):Bool
+
+1>[9] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> removerUsuario(id2,us'), CYU:*Cosmos* |-> (u removerUsuario(id2,us')) }
+1<[9] (if false then removerUsuario(id2,us') else (u removerUsuario(id2,us')) fi):*Cosmos* --> (u removerUsuario(id2,us')):ConjuntoUsuarios
+
+1>[10] rule: eq pertence?(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then true else pertence?(ID,US) fi)
+    { US |-> removerUsuario(id2,us'), U:Usuario |-> u, ID:UsuarioId |-> id1 }
+1<[10] (pertence?(id1,(u removerUsuario(id2,us')))):Bool --> (if (id1 == id(u)) then true else pertence?(id1,removerUsuario(id2,us')) fi):*Cosmos*
+
+1>[11] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> id1, CYU:*Cosmos* |-> id(u) }
+1<[11] (id1 == id(u)):Bool --> (false):Bool
+
+1>[12] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertence?(id1,removerUsuario(id2,us')) }
+1<[12] (if false then true else pertence?(id1,removerUsuario(id2,us')) fi):*Cosmos* --> (pertence?(id1,removerUsuario(id2,us'))):Bool
+
+1>[13] rule: eq (false and A:Bool) = false
+    { A:Bool |-> (true xor pertence?(id1,removerUsuario(id2,us'))) }
+1<[13] (false and (true xor pertence?(id1,removerUsuario(id2,us')))):Bool --> (false):Bool
+
+1>[14] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[14] (false xor true):Bool --> (true):Bool
+
+1>[15] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[15] (false xor true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 15 rewrites + 52 matches)
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (lemaNaoPertenceRemover(id1,id2,(u us'))):Bool
+1>[1] rule: eq lemaNaoPertenceRemover(ID1,ID2,US) = ((not pertence?(ID1,US)) implies (not pertence?(ID1,removerUsuario(ID2,US))))
+    { ID1 |-> id1, US |-> (u us'), ID2 |-> id2 }
+1<[1] (lemaNaoPertenceRemover(id1,id2,(u us'))):Bool --> ((not pertence?(id1,(u us'))) implies (not pertence?(id1,removerUsuario(id2,(u us'))))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not pertence?(id1,(u us'))), B:Bool |-> (not pertence?(id1,removerUsuario(id2,(u us')))) }
+1<[2] ((not pertence?(id1,(u us'))) implies (not pertence?(id1,removerUsuario(id2,(u us'))))):Bool --> (((not pertence?(id1,(u us'))) and (not pertence?(id1,removerUsuario(id2,(u us'))))) xor ((not pertence?(id1,(u us'))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertence?(id1,(u us')) }
+1<[3] (not pertence?(id1,(u us'))):Bool --> (pertence?(id1,(u us')) xor true):Bool
+
+1>[4] rule: eq pertence?(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then true else pertence?(ID,US) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id1 }
+1<[4] (pertence?(id1,(u us'))):Bool --> (if (id1 == id(u)) then true else pertence?(id1,us') fi):*Cosmos*
+
+1>[5] rule: eq (id1 == id(u)) = false
+    {}
+1<[5] (id1 == id(u)):Bool --> (false):Bool
+
+1>[6] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertence?(id1,us') }
+1<[6] (if false then true else pertence?(id1,us') fi):*Cosmos* --> (pertence?(id1,us')):Bool
+
+1>[7] rule: eq pertence?(id1,us') = false
+    {}
+1<[7] (pertence?(id1,us')):Bool --> (false):Bool
+
+1>[8] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[8] (false xor true):Bool --> (true):Bool
+
+1>[9] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertence?(id1,removerUsuario(id2,(u us'))) }
+1<[9] (not pertence?(id1,removerUsuario(id2,(u us')))):Bool --> (pertence?(id1,removerUsuario(id2,(u us'))) xor true):Bool
+
+1>[10] rule: eq removerUsuario(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then removerUsuario(ID,US) else (U removerUsuario(ID,US)) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id2 }
+1<[10] (removerUsuario(id2,(u us'))):ConjuntoUsuarios --> (if (id2 == id(u)) then removerUsuario(id2,us') else (u removerUsuario(id2,us')) fi):*Cosmos*
+
+1>[11] rule: eq (id2 == id(u)) = true
+    {}
+1<[11] (id2 == id(u)):Bool --> (true):Bool
+
+1>[12] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> removerUsuario(id2,us'), CYU:*Cosmos* |-> (u removerUsuario(id2,us')) }
+1<[12] (if true then removerUsuario(id2,us') else (u removerUsuario(id2,us')) fi):*Cosmos* --> (removerUsuario(id2,us')):ConjuntoUsuarios
+
+1>[13] rule: eq pertence?(id1,removerUsuario(id2,us')) = false
+    {}
+1<[13] (pertence?(id1,removerUsuario(id2,us'))):Bool --> (false):Bool
+
+1>[14] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[14] (false xor true):Bool --> (true):Bool
+
+1>[15] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[15] (true and true):Bool --> (true):Bool
+
+1>[16] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[16] (true xor true):Bool --> (false):Bool
+
+1>[17] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[17] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0003 sec for 17 rewrites + 44 matches)
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (lemaNaoPertenceRemover(id1,id2,(u us'))):Bool
+1>[1] rule: eq lemaNaoPertenceRemover(ID1,ID2,US) = ((not pertence?(ID1,US)) implies (not pertence?(ID1,removerUsuario(ID2,US))))
+    { ID1 |-> id1, US |-> (u us'), ID2 |-> id2 }
+1<[1] (lemaNaoPertenceRemover(id1,id2,(u us'))):Bool --> ((not pertence?(id1,(u us'))) implies (not pertence?(id1,removerUsuario(id2,(u us'))))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not pertence?(id1,(u us'))), B:Bool |-> (not pertence?(id1,removerUsuario(id2,(u us')))) }
+1<[2] ((not pertence?(id1,(u us'))) implies (not pertence?(id1,removerUsuario(id2,(u us'))))):Bool --> (((not pertence?(id1,(u us'))) and (not pertence?(id1,removerUsuario(id2,(u us'))))) xor ((not pertence?(id1,(u us'))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertence?(id1,(u us')) }
+1<[3] (not pertence?(id1,(u us'))):Bool --> (pertence?(id1,(u us')) xor true):Bool
+
+1>[4] rule: eq pertence?(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then true else pertence?(ID,US) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id1 }
+1<[4] (pertence?(id1,(u us'))):Bool --> (if (id1 == id(u)) then true else pertence?(id1,us') fi):*Cosmos*
+
+1>[5] rule: eq (id1 == id(u)) = false
+    {}
+1<[5] (id1 == id(u)):Bool --> (false):Bool
+
+1>[6] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertence?(id1,us') }
+1<[6] (if false then true else pertence?(id1,us') fi):*Cosmos* --> (pertence?(id1,us')):Bool
+
+1>[7] rule: eq pertence?(id1,us') = false
+    {}
+1<[7] (pertence?(id1,us')):Bool --> (false):Bool
+
+1>[8] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[8] (false xor true):Bool --> (true):Bool
+
+1>[9] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertence?(id1,removerUsuario(id2,(u us'))) }
+1<[9] (not pertence?(id1,removerUsuario(id2,(u us')))):Bool --> (pertence?(id1,removerUsuario(id2,(u us'))) xor true):Bool
+
+1>[10] rule: eq removerUsuario(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then removerUsuario(ID,US) else (U removerUsuario(ID,US)) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id2 }
+1<[10] (removerUsuario(id2,(u us'))):ConjuntoUsuarios --> (if (id2 == id(u)) then removerUsuario(id2,us') else (u removerUsuario(id2,us')) fi):*Cosmos*
+
+1>[11] rule: eq (id2 == id(u)) = false
+    {}
+1<[11] (id2 == id(u)):Bool --> (false):Bool
+
+1>[12] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> removerUsuario(id2,us'), CYU:*Cosmos* |-> (u removerUsuario(id2,us')) }
+1<[12] (if false then removerUsuario(id2,us') else (u removerUsuario(id2,us')) fi):*Cosmos* --> (u removerUsuario(id2,us')):ConjuntoUsuarios
+
+1>[13] rule: eq pertence?(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then true else pertence?(ID,US) fi)
+    { US |-> removerUsuario(id2,us'), U:Usuario |-> u, ID:UsuarioId |-> id1 }
+1<[13] (pertence?(id1,(u removerUsuario(id2,us')))):Bool --> (if (id1 == id(u)) then true else pertence?(id1,removerUsuario(id2,us')) fi):*Cosmos*
+
+1>[14] rule: eq (id1 == id(u)) = false
+    {}
+1<[14] (id1 == id(u)):Bool --> (false):Bool
+
+1>[15] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> pertence?(id1,removerUsuario(id2,us')) }
+1<[15] (if false then true else pertence?(id1,removerUsuario(id2,us')) fi):*Cosmos* --> (pertence?(id1,removerUsuario(id2,us'))):Bool
+
+1>[16] rule: eq pertence?(id1,removerUsuario(id2,us')) = false
+    {}
+1<[16] (pertence?(id1,removerUsuario(id2,us'))):Bool --> (false):Bool
+
+1>[17] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[17] (false xor true):Bool --> (true):Bool
+
+1>[18] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[18] (true and true):Bool --> (true):Bool
+
+1>[19] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[19] (true xor true):Bool --> (false):Bool
+
+1>[20] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[20] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 20 rewrites + 61 matches)
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (invValido(iniciarColecao)):Bool
+1>[1] rule: eq invValido(US) = (idsUnicos?(US) and todosValidos?(US))
+    { US |-> iniciarColecao }
+1<[1] (invValido(iniciarColecao)):Bool --> (idsUnicos?(iniciarColecao) and todosValidos?(iniciarColecao)):Bool
+
+1>[2] rule: eq iniciarColecao = vazioUsuarios
+    {}
+1<[2] (iniciarColecao):ConjuntoUsuarios --> (vazioUsuarios):ConjuntoUsuarios
+
+1>[3] rule: eq idsUnicos?(vazioUsuarios) = true
+    {}
+1<[3] (idsUnicos?(vazioUsuarios)):Bool --> (true):Bool
+
+1>[4] rule: eq todosValidos?(vazioUsuarios) = true
+    {}
+1<[4] (todosValidos?(vazioUsuarios)):Bool --> (true):Bool
+
+1>[5] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[5] (true and true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 5 rewrites + 7 matches)
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (invValido(adicionarUsuario(u,us))):Bool
+1>[1] rule: eq invValido(US) = (idsUnicos?(US) and todosValidos?(US))
+    { US |-> adicionarUsuario(u,us) }
+1<[1] (invValido(adicionarUsuario(u,us))):Bool --> (idsUnicos?(adicionarUsuario(u,us)) and todosValidos?(adicionarUsuario(u,us))):Bool
+
+1>[2] rule: eq adicionarUsuario(U:Usuario,US) = (if ((not pertence?(id(U),US)) and valido?(U)) then (U US) else US fi)
+    { U:Usuario |-> u, US |-> us }
+1<[2] (adicionarUsuario(u,us)):ConjuntoUsuarios --> (if ((not pertence?(id(u),us)) and valido?(u)) then (u us) else us fi):*Cosmos*
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertence?(id(u),us) }
+1<[3] (not pertence?(id(u),us)):Bool --> (pertence?(id(u),us) xor true):Bool
+
+1>[4] rule: eq pertence?(id(u),us) = false
+    {}
+1<[4] (pertence?(id(u),us)):Bool --> (false):Bool
+
+1>[5] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[5] (false xor true):Bool --> (true):Bool
+
+1>[6] rule: eq valido?(u) = true
+    {}
+1<[6] (valido?(u)):Bool --> (true):Bool
+
+1>[7] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[7] (true and true):Bool --> (true):Bool
+
+1>[8] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> (u us), CYU:*Cosmos* |-> us }
+1<[8] (if true then (u us) else us fi):*Cosmos* --> (u us):ConjuntoUsuarios
+
+1>[9] rule: eq idsUnicos?((U:Usuario US)) = (if pertence?(id(U),US) then false else idsUnicos?(US) fi)
+    { US |-> us, U:Usuario |-> u }
+1<[9] (idsUnicos?((u us))):Bool --> (if pertence?(id(u),us) then false else idsUnicos?(us) fi):*Cosmos*
+
+1>[10] rule: eq pertence?(id(u),us) = false
+    {}
+1<[10] (pertence?(id(u),us)):Bool --> (false):Bool
+
+1>[11] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> false, CYU:*Cosmos* |-> idsUnicos?(us) }
+1<[11] (if false then false else idsUnicos?(us) fi):*Cosmos* --> (idsUnicos?(us)):Bool
+
+1>[12] rule: eq idsUnicos?(us) = true
+    {}
+1<[12] (idsUnicos?(us)):Bool --> (true):Bool
+
+1>[13] rule: eq todosValidos?((U:Usuario US)) = (if valido?(U) then todosValidos?(US) else false fi)
+    { US |-> us, U:Usuario |-> u }
+1<[13] (todosValidos?((u us))):Bool --> (if valido?(u) then todosValidos?(us) else false fi):*Cosmos*
+
+1>[14] rule: eq valido?(u) = true
+    {}
+1<[14] (valido?(u)):Bool --> (true):Bool
+
+1>[15] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> todosValidos?(us), CYU:*Cosmos* |-> false }
+1<[15] (if true then todosValidos?(us) else false fi):*Cosmos* --> (todosValidos?(us)):Bool
+
+1>[16] rule: eq todosValidos?(us) = true
+    {}
+1<[16] (todosValidos?(us)):Bool --> (true):Bool
+
+1>[17] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[17] (true and true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0003 sec for 17 rewrites + 32 matches)
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (invValido(adicionarUsuario(u,us))):Bool
+1>[1] rule: eq invValido(US) = (idsUnicos?(US) and todosValidos?(US))
+    { US |-> adicionarUsuario(u,us) }
+1<[1] (invValido(adicionarUsuario(u,us))):Bool --> (idsUnicos?(adicionarUsuario(u,us)) and todosValidos?(adicionarUsuario(u,us))):Bool
+
+1>[2] rule: eq adicionarUsuario(U:Usuario,US) = (if ((not pertence?(id(U),US)) and valido?(U)) then (U US) else US fi)
+    { U:Usuario |-> u, US |-> us }
+1<[2] (adicionarUsuario(u,us)):ConjuntoUsuarios --> (if ((not pertence?(id(u),us)) and valido?(u)) then (u us) else us fi):*Cosmos*
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertence?(id(u),us) }
+1<[3] (not pertence?(id(u),us)):Bool --> (pertence?(id(u),us) xor true):Bool
+
+1>[4] rule: eq pertence?(id(u),us) = false
+    {}
+1<[4] (pertence?(id(u),us)):Bool --> (false):Bool
+
+1>[5] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[5] (false xor true):Bool --> (true):Bool
+
+1>[6] rule: eq valido?(u) = false
+    {}
+1<[6] (valido?(u)):Bool --> (false):Bool
+
+1>[7] rule: eq (false and A:Bool) = false
+    { A:Bool |-> true }
+1<[7] (true and false):Bool --> (false):Bool
+
+1>[8] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> (u us), CYU:*Cosmos* |-> us }
+1<[8] (if false then (u us) else us fi):*Cosmos* --> (us):ConjuntoUsuarios
+
+1>[9] rule: eq idsUnicos?(us) = true
+    {}
+1<[9] (idsUnicos?(us)):Bool --> (true):Bool
+
+1>[10] rule: eq todosValidos?(us) = true
+    {}
+1<[10] (todosValidos?(us)):Bool --> (true):Bool
+
+1>[11] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[11] (true and true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 11 rewrites + 17 matches)
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (invValido(adicionarUsuario(u,us))):Bool
+1>[1] rule: eq invValido(US) = (idsUnicos?(US) and todosValidos?(US))
+    { US |-> adicionarUsuario(u,us) }
+1<[1] (invValido(adicionarUsuario(u,us))):Bool --> (idsUnicos?(adicionarUsuario(u,us)) and todosValidos?(adicionarUsuario(u,us))):Bool
+
+1>[2] rule: eq adicionarUsuario(U:Usuario,US) = (if ((not pertence?(id(U),US)) and valido?(U)) then (U US) else US fi)
+    { U:Usuario |-> u, US |-> us }
+1<[2] (adicionarUsuario(u,us)):ConjuntoUsuarios --> (if ((not pertence?(id(u),us)) and valido?(u)) then (u us) else us fi):*Cosmos*
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertence?(id(u),us) }
+1<[3] (not pertence?(id(u),us)):Bool --> (pertence?(id(u),us) xor true):Bool
+
+1>[4] rule: eq pertence?(id(u),us) = true
+    {}
+1<[4] (pertence?(id(u),us)):Bool --> (true):Bool
+
+1>[5] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[5] (true xor true):Bool --> (false):Bool
+
+1>[6] rule: eq (false and A:Bool) = false
+    { A:Bool |-> valido?(u) }
+1<[6] (false and valido?(u)):Bool --> (false):Bool
+
+1>[7] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> (u us), CYU:*Cosmos* |-> us }
+1<[7] (if false then (u us) else us fi):*Cosmos* --> (us):ConjuntoUsuarios
+
+1>[8] rule: eq idsUnicos?(us) = true
+    {}
+1<[8] (idsUnicos?(us)):Bool --> (true):Bool
+
+1>[9] rule: eq todosValidos?(us) = true
+    {}
+1<[9] (todosValidos?(us)):Bool --> (true):Bool
+
+1>[10] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[10] (true and true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 10 rewrites + 15 matches)
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (invValido(removerUsuario(id0,iniciarColecao))):Bool
+1>[1] rule: eq invValido(US) = (idsUnicos?(US) and todosValidos?(US))
+    { US |-> removerUsuario(id0,iniciarColecao) }
+1<[1] (invValido(removerUsuario(id0,iniciarColecao))):Bool --> (idsUnicos?(removerUsuario(id0,iniciarColecao)) and todosValidos?(removerUsuario(id0,iniciarColecao))):Bool
+
+1>[2] rule: eq iniciarColecao = vazioUsuarios
+    {}
+1<[2] (iniciarColecao):ConjuntoUsuarios --> (vazioUsuarios):ConjuntoUsuarios
+
+1>[3] rule: eq removerUsuario(ID:UsuarioId,vazioUsuarios) = vazioUsuarios
+    { ID:UsuarioId |-> id0 }
+1<[3] (removerUsuario(id0,vazioUsuarios)):ConjuntoUsuarios --> (vazioUsuarios):ConjuntoUsuarios
+
+1>[4] rule: eq idsUnicos?(vazioUsuarios) = true
+    {}
+1<[4] (idsUnicos?(vazioUsuarios)):Bool --> (true):Bool
+
+1>[5] rule: eq todosValidos?(vazioUsuarios) = true
+    {}
+1<[5] (todosValidos?(vazioUsuarios)):Bool --> (true):Bool
+
+1>[6] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[6] (true and true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 6 rewrites + 8 matches)
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (invValido(removerUsuario(id0,(u us')))):Bool
+1>[1] rule: eq invValido(US) = (idsUnicos?(US) and todosValidos?(US))
+    { US |-> removerUsuario(id0,(u us')) }
+1<[1] (invValido(removerUsuario(id0,(u us')))):Bool --> (idsUnicos?(removerUsuario(id0,(u us'))) and todosValidos?(removerUsuario(id0,(u us')))):Bool
+
+1>[2] rule: eq removerUsuario(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then removerUsuario(ID,US) else (U removerUsuario(ID,US)) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id0 }
+1<[2] (removerUsuario(id0,(u us'))):ConjuntoUsuarios --> (if (id0 == id(u)) then removerUsuario(id0,us') else (u removerUsuario(id0,us')) fi):*Cosmos*
+
+1>[3] rule: eq (id0 == id(u)) = true
+    {}
+1<[3] (id0 == id(u)):Bool --> (true):Bool
+
+1>[4] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> removerUsuario(id0,us'), CYU:*Cosmos* |-> (u removerUsuario(id0,us')) }
+1<[4] (if true then removerUsuario(id0,us') else (u removerUsuario(id0,us')) fi):*Cosmos* --> (removerUsuario(id0,us')):ConjuntoUsuarios
+
+1>[5] rule: eq idsUnicos?(removerUsuario(id0,us')) = true
+    {}
+1<[5] (idsUnicos?(removerUsuario(id0,us'))):Bool --> (true):Bool
+
+1>[6] rule: eq todosValidos?(removerUsuario(id0,us')) = true
+    {}
+1<[6] (todosValidos?(removerUsuario(id0,us'))):Bool --> (true):Bool
+
+1>[7] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[7] (true and true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 7 rewrites + 19 matches)
+-- opening module PROVA-COLECAO-USUARIOS
+-- reduce in %PROVA-COLECAO-USUARIOS : (invValido(removerUsuario(id0,(u us')))):Bool
+1>[1] rule: eq invValido(US) = (idsUnicos?(US) and todosValidos?(US))
+    { US |-> removerUsuario(id0,(u us')) }
+1<[1] (invValido(removerUsuario(id0,(u us')))):Bool --> (idsUnicos?(removerUsuario(id0,(u us'))) and todosValidos?(removerUsuario(id0,(u us')))):Bool
+
+1>[2] rule: eq removerUsuario(ID:UsuarioId,(U:Usuario US)) = (if (ID == id(U)) then removerUsuario(ID,US) else (U removerUsuario(ID,US)) fi)
+    { US |-> us', U:Usuario |-> u, ID:UsuarioId |-> id0 }
+1<[2] (removerUsuario(id0,(u us'))):ConjuntoUsuarios --> (if (id0 == id(u)) then removerUsuario(id0,us') else (u removerUsuario(id0,us')) fi):*Cosmos*
+
+1>[3] rule: eq (id0 == id(u)) = false
+    {}
+1<[3] (id0 == id(u)):Bool --> (false):Bool
+
+1>[4] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> removerUsuario(id0,us'), CYU:*Cosmos* |-> (u removerUsuario(id0,us')) }
+1<[4] (if false then removerUsuario(id0,us') else (u removerUsuario(id0,us')) fi):*Cosmos* --> (u removerUsuario(id0,us')):ConjuntoUsuarios
+
+1>[5] rule: eq idsUnicos?((U:Usuario US)) = (if pertence?(id(U),US) then false else idsUnicos?(US) fi)
+    { US |-> removerUsuario(id0,us'), U:Usuario |-> u }
+1<[5] (idsUnicos?((u removerUsuario(id0,us')))):Bool --> (if pertence?(id(u),removerUsuario(id0,us')) then false else idsUnicos?(removerUsuario(id0,us')) fi):*Cosmos*
+
+1>[6] rule: eq pertence?(id(u),removerUsuario(id0,us')) = false
+    {}
+1<[6] (pertence?(id(u),removerUsuario(id0,us'))):Bool --> (false):Bool
+
+1>[7] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> false, CYU:*Cosmos* |-> idsUnicos?(removerUsuario(id0,us')) }
+1<[7] (if false then false else idsUnicos?(removerUsuario(id0,us')) fi):*Cosmos* --> (idsUnicos?(removerUsuario(id0,us'))):Bool
+
+1>[8] rule: eq idsUnicos?(removerUsuario(id0,us')) = true
+    {}
+1<[8] (idsUnicos?(removerUsuario(id0,us'))):Bool --> (true):Bool
+
+1>[9] rule: eq todosValidos?((U:Usuario US)) = (if valido?(U) then todosValidos?(US) else false fi)
+    { US |-> removerUsuario(id0,us'), U:Usuario |-> u }
+1<[9] (todosValidos?((u removerUsuario(id0,us')))):Bool --> (if valido?(u) then todosValidos?(removerUsuario(id0,us')) else false fi):*Cosmos*
+
+1>[10] rule: eq valido?(u) = true
+    {}
+1<[10] (valido?(u)):Bool --> (true):Bool
+
+1>[11] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> todosValidos?(removerUsuario(id0,us')), CYU:*Cosmos* |-> false }
+1<[11] (if true then todosValidos?(removerUsuario(id0,us')) else false fi):*Cosmos* --> (todosValidos?(removerUsuario(id0,us'))):Bool
+
+1>[12] rule: eq todosValidos?(removerUsuario(id0,us')) = true
+    {}
+1<[12] (todosValidos?(removerUsuario(id0,us'))):Bool --> (true):Bool
+
+1>[13] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[13] (true and true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0003 sec for 13 rewrites + 52 matches)[Leaving CafeOBJ]

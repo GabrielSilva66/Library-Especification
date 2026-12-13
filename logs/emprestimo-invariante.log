@@ -1,0 +1,995 @@
+
+-- loading standard prelude
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/proofs/emprestimo-invariante.cafe
+/var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/
+-- reading in file  : emprestimo.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/emprestimo.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/identificadores.mod
+
+-- defining module! IDENTIFICADORES
+-- reading in file  : bool
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/bool.cafe
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/base_bool.cafe
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/truth.cafe
+
+-- defining module! TRUTH
+-- reading in file  : truth
+
+-- done reading in file: truth
+
+-- defining module* BASE-BOOL
+-- reading in file  : eql
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/eql.cafe
+
+-- defining module! EQL
+-- done reading in file: eql
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/sys_bool.cafe
+
+-- defining module! BOOL
+-- done reading in file: bool
+
+-- defining module! EMPRESTIMO
+-- reading in file  : nat
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/nat.cafe
+
+-- defining module! NAT
+-- reading in file  : nznat
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/nznat.cafe
+
+-- defining module! NZNAT
+-- done reading in file: nznat
+
+-- done reading in file: nat
+
+-- done reading in file: emprestimo.mod
+/var/home/pedrolcs/Dev/cafeobj/Library-Especification/
+-- defining module! PROVA-EMPRESTIMO
+-- opening module PROVA-EMPRESTIMO
+-- reduce in %PROVA-EMPRESTIMO : (lemaNaoEmprestadoNaoTemLivro(uid,lid,semEmprestimo)):Bool
+1>[1] rule: eq lemaNaoEmprestadoNaoTemLivro(UID,LID,ES) = ((not emprestado?(LID,ES)) implies (not temLivro?(UID,LID,ES)))
+    { UID |-> uid, ES |-> semEmprestimo, LID |-> lid }
+1<[1] (lemaNaoEmprestadoNaoTemLivro(uid,lid,semEmprestimo)):Bool --> ((not emprestado?(lid,semEmprestimo)) implies (not temLivro?(uid,lid,semEmprestimo))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not emprestado?(lid,semEmprestimo)), B:Bool |-> (not temLivro?(uid,lid,semEmprestimo)) }
+1<[2] ((not emprestado?(lid,semEmprestimo)) implies (not temLivro?(uid,lid,semEmprestimo))):Bool --> (((not emprestado?(lid,semEmprestimo)) and (not temLivro?(uid,lid,semEmprestimo))) xor ((not emprestado?(lid,semEmprestimo)) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid,semEmprestimo) }
+1<[3] (not emprestado?(lid,semEmprestimo)):Bool --> (emprestado?(lid,semEmprestimo) xor true):Bool
+
+1>[4] rule: eq emprestado?(LID,semEmprestimo) = false
+    { LID |-> lid }
+1<[4] (emprestado?(lid,semEmprestimo)):Bool --> (false):Bool
+
+1>[5] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[5] (false xor true):Bool --> (true):Bool
+
+1>[6] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> temLivro?(uid,lid,semEmprestimo) }
+1<[6] (not temLivro?(uid,lid,semEmprestimo)):Bool --> (temLivro?(uid,lid,semEmprestimo) xor true):Bool
+
+1>[7] rule: eq temLivro?(UID,LID,semEmprestimo) = false
+    { UID |-> uid, LID |-> lid }
+1<[7] (temLivro?(uid,lid,semEmprestimo)):Bool --> (false):Bool
+
+1>[8] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[8] (false xor true):Bool --> (true):Bool
+
+1>[9] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[9] (true and true):Bool --> (true):Bool
+
+1>[10] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[10] (true xor true):Bool --> (false):Bool
+
+1>[11] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[11] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 11 rewrites + 19 matches)
+-- opening module PROVA-EMPRESTIMO
+-- reduce in %PROVA-EMPRESTIMO : (lemaNaoEmprestadoNaoTemLivro(uid1,lid,(emprestar(lid,uid2) es'))):Bool
+1>[1] rule: eq lemaNaoEmprestadoNaoTemLivro(UID,LID,ES) = ((not emprestado?(LID,ES)) implies (not temLivro?(UID,LID,ES)))
+    { UID |-> uid1, ES |-> (emprestar(lid,uid2) es'), LID |-> lid }
+1<[1] (lemaNaoEmprestadoNaoTemLivro(uid1,lid,(emprestar(lid,uid2) es'))):Bool --> ((not emprestado?(lid,(emprestar(lid,uid2) es'))) implies (not temLivro?(uid1,lid,(emprestar(lid,uid2) es')))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not emprestado?(lid,(emprestar(lid,uid2) es'))), B:Bool |-> (not temLivro?(uid1,lid,(emprestar(lid,uid2) es'))) }
+1<[2] ((not emprestado?(lid,(emprestar(lid,uid2) es'))) implies (not temLivro?(uid1,lid,(emprestar(lid,uid2) es')))):Bool --> (((not emprestado?(lid,(emprestar(lid,uid2) es'))) and (not temLivro?(uid1,lid,(emprestar(lid,uid2) es')))) xor ((not emprestado?(lid,(emprestar(lid,uid2) es'))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid,(emprestar(lid,uid2) es')) }
+1<[3] (not emprestado?(lid,(emprestar(lid,uid2) es'))):Bool --> (emprestado?(lid,(emprestar(lid,uid2) es')) xor true):Bool
+
+1>[4] rule: eq emprestado?(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then true else emprestado?(LID,ES) fi)
+    { LID2 |-> lid, UID |-> uid2, ES |-> es', LID |-> lid }
+1<[4] (emprestado?(lid,(es' emprestar(lid,uid2)))):Bool --> (if (lid == lid) then true else emprestado?(lid,es') fi):*Cosmos*
+
+1>[5] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                     (term-equational-equal cxu
+                                                                            cyu))
+    { CXU:*Cosmos* |-> lid, CYU:*Cosmos* |-> lid }
+1<[5] (lid == lid):Bool --> (true):Bool
+
+1>[6] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> emprestado?(lid,es') }
+1<[6] (if true then true else emprestado?(lid,es') fi):*Cosmos* --> (true):Bool
+
+1>[7] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[7] (true xor true):Bool --> (false):Bool
+
+1>[8] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> temLivro?(uid1,lid,(emprestar(lid,uid2) es')) }
+1<[8] (not temLivro?(uid1,lid,(emprestar(lid,uid2) es'))):Bool --> (temLivro?(uid1,lid,(emprestar(lid,uid2) es')) xor true):Bool
+
+1>[9] rule: eq temLivro?(UID,LID,(emprestar(LID2,UID2:UsuarioId) ES)) = (if ((LID == LID2) and (UID == UID2)) then true else temLivro?(UID,LID,ES) fi)
+    { LID2 |-> lid, UID2:UsuarioId |-> uid2, ES |-> es', UID |-> uid1, LID |-> lid }
+1<[9] (temLivro?(uid1,lid,(es' emprestar(lid,uid2)))):Bool --> (if ((lid == lid) and (uid1 == uid2)) then true else temLivro?(uid1,lid,es') fi):*Cosmos*
+
+1>[10] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> lid, CYU:*Cosmos* |-> lid }
+1<[10] (lid == lid):Bool --> (true):Bool
+
+1>[11] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> uid1, CYU:*Cosmos* |-> uid2 }
+1<[11] (uid1 == uid2):Bool --> (false):Bool
+
+1>[12] rule: eq (false and A:Bool) = false
+    { A:Bool |-> true }
+1<[12] (true and false):Bool --> (false):Bool
+
+1>[13] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> temLivro?(uid1,lid,es') }
+1<[13] (if false then true else temLivro?(uid1,lid,es') fi):*Cosmos* --> (temLivro?(uid1,lid,es')):Bool
+
+1>[14] rule: eq (false and A:Bool) = false
+    { A:Bool |-> (true xor temLivro?(uid1,lid,es')) }
+1<[14] (false and (true xor temLivro?(uid1,lid,es'))):Bool --> (false):Bool
+
+1>[15] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[15] (false xor true):Bool --> (true):Bool
+
+1>[16] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[16] (false xor true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 16 rewrites + 35 matches)
+-- opening module PROVA-EMPRESTIMO
+-- reduce in %PROVA-EMPRESTIMO : (lemaNaoEmprestadoNaoTemLivro(uid1,lid1,(emprestar(lid2,uid2) es'))):Bool
+1>[1] rule: eq lemaNaoEmprestadoNaoTemLivro(UID,LID,ES) = ((not emprestado?(LID,ES)) implies (not temLivro?(UID,LID,ES)))
+    { UID |-> uid1, ES |-> (emprestar(lid2,uid2) es'), LID |-> lid1 }
+1<[1] (lemaNaoEmprestadoNaoTemLivro(uid1,lid1,(emprestar(lid2,uid2) es'))):Bool --> ((not emprestado?(lid1,(emprestar(lid2,uid2) es'))) implies (not temLivro?(uid1,lid1,(emprestar(lid2,uid2) es')))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not emprestado?(lid1,(emprestar(lid2,uid2) es'))), B:Bool |-> (not temLivro?(uid1,lid1,(emprestar(lid2,uid2) es'))) }
+1<[2] ((not emprestado?(lid1,(emprestar(lid2,uid2) es'))) implies (not temLivro?(uid1,lid1,(emprestar(lid2,uid2) es')))):Bool --> (((not emprestado?(lid1,(emprestar(lid2,uid2) es'))) and (not temLivro?(uid1,lid1,(emprestar(lid2,uid2) es')))) xor ((not emprestado?(lid1,(emprestar(lid2,uid2) es'))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid1,(emprestar(lid2,uid2) es')) }
+1<[3] (not emprestado?(lid1,(emprestar(lid2,uid2) es'))):Bool --> (emprestado?(lid1,(emprestar(lid2,uid2) es')) xor true):Bool
+
+1>[4] rule: eq emprestado?(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then true else emprestado?(LID,ES) fi)
+    { LID2 |-> lid2, UID |-> uid2, ES |-> es', LID |-> lid1 }
+1<[4] (emprestado?(lid1,(es' emprestar(lid2,uid2)))):Bool --> (if (lid1 == lid2) then true else emprestado?(lid1,es') fi):*Cosmos*
+
+1>[5] rule: eq (lid1 == lid2) = false
+    {}
+1<[5] (lid1 == lid2):Bool --> (false):Bool
+
+1>[6] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> emprestado?(lid1,es') }
+1<[6] (if false then true else emprestado?(lid1,es') fi):*Cosmos* --> (emprestado?(lid1,es')):Bool
+
+1>[7] rule: eq emprestado?(lid1,es') = true
+    {}
+1<[7] (emprestado?(lid1,es')):Bool --> (true):Bool
+
+1>[8] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[8] (true xor true):Bool --> (false):Bool
+
+1>[9] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> temLivro?(uid1,lid1,(emprestar(lid2,uid2) es')) }
+1<[9] (not temLivro?(uid1,lid1,(emprestar(lid2,uid2) es'))):Bool --> (temLivro?(uid1,lid1,(emprestar(lid2,uid2) es')) xor true):Bool
+
+1>[10] rule: eq temLivro?(UID,LID,(emprestar(LID2,UID2:UsuarioId) ES)) = (if ((LID == LID2) and (UID == UID2)) then true else temLivro?(UID,LID,ES) fi)
+    { LID2 |-> lid2, UID2:UsuarioId |-> uid2, ES |-> es', UID |-> uid1, LID |-> lid1 }
+1<[10] (temLivro?(uid1,lid1,(es' emprestar(lid2,uid2)))):Bool --> (if ((lid1 == lid2) and (uid1 == uid2)) then true else temLivro?(uid1,lid1,es') fi):*Cosmos*
+
+1>[11] rule: eq (lid1 == lid2) = false
+    {}
+1<[11] (lid1 == lid2):Bool --> (false):Bool
+
+1>[12] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> uid1, CYU:*Cosmos* |-> uid2 }
+1<[12] (uid1 == uid2):Bool --> (false):Bool
+
+1>[13] rule: eq (false and A:Bool) = false
+    { A:Bool |-> false }
+1<[13] (false and false):Bool --> (false):Bool
+
+1>[14] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> temLivro?(uid1,lid1,es') }
+1<[14] (if false then true else temLivro?(uid1,lid1,es') fi):*Cosmos* --> (temLivro?(uid1,lid1,es')):Bool
+
+1>[15] rule: eq (false and A:Bool) = false
+    { A:Bool |-> (true xor temLivro?(uid1,lid1,es')) }
+1<[15] (false and (true xor temLivro?(uid1,lid1,es'))):Bool --> (false):Bool
+
+1>[16] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[16] (false xor true):Bool --> (true):Bool
+
+1>[17] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[17] (false xor true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 17 rewrites + 39 matches)
+-- opening module PROVA-EMPRESTIMO
+-- reduce in %PROVA-EMPRESTIMO : (lemaNaoEmprestadoNaoTemLivro(uid1,lid1,(emprestar(lid2,uid2) es'))):Bool
+1>[1] rule: eq lemaNaoEmprestadoNaoTemLivro(UID,LID,ES) = ((not emprestado?(LID,ES)) implies (not temLivro?(UID,LID,ES)))
+    { UID |-> uid1, ES |-> (emprestar(lid2,uid2) es'), LID |-> lid1 }
+1<[1] (lemaNaoEmprestadoNaoTemLivro(uid1,lid1,(emprestar(lid2,uid2) es'))):Bool --> ((not emprestado?(lid1,(emprestar(lid2,uid2) es'))) implies (not temLivro?(uid1,lid1,(emprestar(lid2,uid2) es')))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not emprestado?(lid1,(emprestar(lid2,uid2) es'))), B:Bool |-> (not temLivro?(uid1,lid1,(emprestar(lid2,uid2) es'))) }
+1<[2] ((not emprestado?(lid1,(emprestar(lid2,uid2) es'))) implies (not temLivro?(uid1,lid1,(emprestar(lid2,uid2) es')))):Bool --> (((not emprestado?(lid1,(emprestar(lid2,uid2) es'))) and (not temLivro?(uid1,lid1,(emprestar(lid2,uid2) es')))) xor ((not emprestado?(lid1,(emprestar(lid2,uid2) es'))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid1,(emprestar(lid2,uid2) es')) }
+1<[3] (not emprestado?(lid1,(emprestar(lid2,uid2) es'))):Bool --> (emprestado?(lid1,(emprestar(lid2,uid2) es')) xor true):Bool
+
+1>[4] rule: eq emprestado?(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then true else emprestado?(LID,ES) fi)
+    { LID2 |-> lid2, UID |-> uid2, ES |-> es', LID |-> lid1 }
+1<[4] (emprestado?(lid1,(es' emprestar(lid2,uid2)))):Bool --> (if (lid1 == lid2) then true else emprestado?(lid1,es') fi):*Cosmos*
+
+1>[5] rule: eq (lid1 == lid2) = false
+    {}
+1<[5] (lid1 == lid2):Bool --> (false):Bool
+
+1>[6] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> emprestado?(lid1,es') }
+1<[6] (if false then true else emprestado?(lid1,es') fi):*Cosmos* --> (emprestado?(lid1,es')):Bool
+
+1>[7] rule: eq emprestado?(lid1,es') = false
+    {}
+1<[7] (emprestado?(lid1,es')):Bool --> (false):Bool
+
+1>[8] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[8] (false xor true):Bool --> (true):Bool
+
+1>[9] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> temLivro?(uid1,lid1,(emprestar(lid2,uid2) es')) }
+1<[9] (not temLivro?(uid1,lid1,(emprestar(lid2,uid2) es'))):Bool --> (temLivro?(uid1,lid1,(emprestar(lid2,uid2) es')) xor true):Bool
+
+1>[10] rule: eq temLivro?(UID,LID,(emprestar(LID2,UID2:UsuarioId) ES)) = (if ((LID == LID2) and (UID == UID2)) then true else temLivro?(UID,LID,ES) fi)
+    { LID2 |-> lid2, UID2:UsuarioId |-> uid2, ES |-> es', UID |-> uid1, LID |-> lid1 }
+1<[10] (temLivro?(uid1,lid1,(es' emprestar(lid2,uid2)))):Bool --> (if ((lid1 == lid2) and (uid1 == uid2)) then true else temLivro?(uid1,lid1,es') fi):*Cosmos*
+
+1>[11] rule: eq (lid1 == lid2) = false
+    {}
+1<[11] (lid1 == lid2):Bool --> (false):Bool
+
+1>[12] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> uid1, CYU:*Cosmos* |-> uid2 }
+1<[12] (uid1 == uid2):Bool --> (false):Bool
+
+1>[13] rule: eq (false and A:Bool) = false
+    { A:Bool |-> false }
+1<[13] (false and false):Bool --> (false):Bool
+
+1>[14] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> temLivro?(uid1,lid1,es') }
+1<[14] (if false then true else temLivro?(uid1,lid1,es') fi):*Cosmos* --> (temLivro?(uid1,lid1,es')):Bool
+
+1>[15] rule: eq temLivro?(uid1,lid1,es') = false
+    {}
+1<[15] (temLivro?(uid1,lid1,es')):Bool --> (false):Bool
+
+1>[16] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[16] (false xor true):Bool --> (true):Bool
+
+1>[17] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[17] (true and true):Bool --> (true):Bool
+
+1>[18] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[18] (true xor true):Bool --> (false):Bool
+
+1>[19] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[19] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 19 rewrites + 38 matches)
+-- opening module PROVA-EMPRESTIMO
+-- reduce in %PROVA-EMPRESTIMO : (lemaNaoEmprestadoDevolver(lid1,lid2,semEmprestimo)):Bool
+1>[1] rule: eq lemaNaoEmprestadoDevolver(LID1,LID2,ES) = ((not emprestado?(LID2,ES)) implies (not emprestado?(LID2,devolver(LID1,ES))))
+    { LID1 |-> lid1, ES |-> semEmprestimo, LID2 |-> lid2 }
+1<[1] (lemaNaoEmprestadoDevolver(lid1,lid2,semEmprestimo)):Bool --> ((not emprestado?(lid2,semEmprestimo)) implies (not emprestado?(lid2,devolver(lid1,semEmprestimo)))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not emprestado?(lid2,semEmprestimo)), B:Bool |-> (not emprestado?(lid2,devolver(lid1,semEmprestimo))) }
+1<[2] ((not emprestado?(lid2,semEmprestimo)) implies (not emprestado?(lid2,devolver(lid1,semEmprestimo)))):Bool --> (((not emprestado?(lid2,semEmprestimo)) and (not emprestado?(lid2,devolver(lid1,semEmprestimo)))) xor ((not emprestado?(lid2,semEmprestimo)) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid2,semEmprestimo) }
+1<[3] (not emprestado?(lid2,semEmprestimo)):Bool --> (emprestado?(lid2,semEmprestimo) xor true):Bool
+
+1>[4] rule: eq emprestado?(LID,semEmprestimo) = false
+    { LID |-> lid2 }
+1<[4] (emprestado?(lid2,semEmprestimo)):Bool --> (false):Bool
+
+1>[5] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[5] (false xor true):Bool --> (true):Bool
+
+1>[6] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid2,devolver(lid1,semEmprestimo)) }
+1<[6] (not emprestado?(lid2,devolver(lid1,semEmprestimo))):Bool --> (emprestado?(lid2,devolver(lid1,semEmprestimo)) xor true):Bool
+
+1>[7] rule: eq devolver(LID,semEmprestimo) = semEmprestimo
+    { LID |-> lid1 }
+1<[7] (devolver(lid1,semEmprestimo)):ConjuntoEmprestimos --> (semEmprestimo):ConjuntoEmprestimos
+
+1>[8] rule: eq emprestado?(LID,semEmprestimo) = false
+    { LID |-> lid2 }
+1<[8] (emprestado?(lid2,semEmprestimo)):Bool --> (false):Bool
+
+1>[9] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[9] (false xor true):Bool --> (true):Bool
+
+1>[10] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[10] (true and true):Bool --> (true):Bool
+
+1>[11] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[11] (true xor true):Bool --> (false):Bool
+
+1>[12] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[12] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 12 rewrites + 20 matches)
+-- opening module PROVA-EMPRESTIMO
+-- reduce in %PROVA-EMPRESTIMO : (lemaNaoEmprestadoDevolver(lid,lid,(emprestar(lid,uid) es'))):Bool
+1>[1] rule: eq lemaNaoEmprestadoDevolver(LID1,LID2,ES) = ((not emprestado?(LID2,ES)) implies (not emprestado?(LID2,devolver(LID1,ES))))
+    { LID1 |-> lid, ES |-> (emprestar(lid,uid) es'), LID2 |-> lid }
+1<[1] (lemaNaoEmprestadoDevolver(lid,lid,(emprestar(lid,uid) es'))):Bool --> ((not emprestado?(lid,(emprestar(lid,uid) es'))) implies (not emprestado?(lid,devolver(lid,(emprestar(lid,uid) es'))))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not emprestado?(lid,(emprestar(lid,uid) es'))), B:Bool |-> (not emprestado?(lid,devolver(lid,(emprestar(lid,uid) es')))) }
+1<[2] ((not emprestado?(lid,(emprestar(lid,uid) es'))) implies (not emprestado?(lid,devolver(lid,(emprestar(lid,uid) es'))))):Bool --> (((not emprestado?(lid,(emprestar(lid,uid) es'))) and (not emprestado?(lid,devolver(lid,(emprestar(lid,uid) es'))))) xor ((not emprestado?(lid,(emprestar(lid,uid) es'))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid,(emprestar(lid,uid) es')) }
+1<[3] (not emprestado?(lid,(emprestar(lid,uid) es'))):Bool --> (emprestado?(lid,(emprestar(lid,uid) es')) xor true):Bool
+
+1>[4] rule: eq emprestado?(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then true else emprestado?(LID,ES) fi)
+    { LID2 |-> lid, UID |-> uid, ES |-> es', LID |-> lid }
+1<[4] (emprestado?(lid,(es' emprestar(lid,uid)))):Bool --> (if (lid == lid) then true else emprestado?(lid,es') fi):*Cosmos*
+
+1>[5] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                     (term-equational-equal cxu
+                                                                            cyu))
+    { CXU:*Cosmos* |-> lid, CYU:*Cosmos* |-> lid }
+1<[5] (lid == lid):Bool --> (true):Bool
+
+1>[6] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> emprestado?(lid,es') }
+1<[6] (if true then true else emprestado?(lid,es') fi):*Cosmos* --> (true):Bool
+
+1>[7] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[7] (true xor true):Bool --> (false):Bool
+
+1>[8] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid,devolver(lid,(emprestar(lid,uid) es'))) }
+1<[8] (not emprestado?(lid,devolver(lid,(emprestar(lid,uid) es')))):Bool --> (emprestado?(lid,devolver(lid,(emprestar(lid,uid) es'))) xor true):Bool
+
+1>[9] rule: eq devolver(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then devolver(LID,ES) else (devolver(LID,ES) emprestar(LID2,UID)) fi)
+    { LID2 |-> lid, UID |-> uid, ES |-> es', LID |-> lid }
+1<[9] (devolver(lid,(es' emprestar(lid,uid)))):ConjuntoEmprestimos --> (if (lid == lid) then devolver(lid,es') else (devolver(lid,es') emprestar(lid,uid)) fi):*Cosmos*
+
+1>[10] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> lid, CYU:*Cosmos* |-> lid }
+1<[10] (lid == lid):Bool --> (true):Bool
+
+1>[11] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> devolver(lid,es'), CYU:*Cosmos* |-> (devolver(lid,es') emprestar(lid,uid)) }
+1<[11] (if true then devolver(lid,es') else (devolver(lid,es') emprestar(lid,uid)) fi):*Cosmos* --> (devolver(lid,es')):ConjuntoEmprestimos
+
+1>[12] rule: eq (false and A:Bool) = false
+    { A:Bool |-> (true xor emprestado?(lid,devolver(lid,es'))) }
+1<[12] (false and (true xor emprestado?(lid,devolver(lid,es')))):Bool --> (false):Bool
+
+1>[13] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[13] (false xor true):Bool --> (true):Bool
+
+1>[14] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[14] (false xor true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 14 rewrites + 36 matches)
+-- opening module PROVA-EMPRESTIMO
+-- reduce in %PROVA-EMPRESTIMO : (lemaNaoEmprestadoDevolver(lid1,lid2,(emprestar(lid1,uid) es'))):Bool
+1>[1] rule: eq lemaNaoEmprestadoDevolver(LID1,LID2,ES) = ((not emprestado?(LID2,ES)) implies (not emprestado?(LID2,devolver(LID1,ES))))
+    { LID1 |-> lid1, ES |-> (emprestar(lid1,uid) es'), LID2 |-> lid2 }
+1<[1] (lemaNaoEmprestadoDevolver(lid1,lid2,(emprestar(lid1,uid) es'))):Bool --> ((not emprestado?(lid2,(emprestar(lid1,uid) es'))) implies (not emprestado?(lid2,devolver(lid1,(emprestar(lid1,uid) es'))))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not emprestado?(lid2,(emprestar(lid1,uid) es'))), B:Bool |-> (not emprestado?(lid2,devolver(lid1,(emprestar(lid1,uid) es')))) }
+1<[2] ((not emprestado?(lid2,(emprestar(lid1,uid) es'))) implies (not emprestado?(lid2,devolver(lid1,(emprestar(lid1,uid) es'))))):Bool --> (((not emprestado?(lid2,(emprestar(lid1,uid) es'))) and (not emprestado?(lid2,devolver(lid1,(emprestar(lid1,uid) es'))))) xor ((not emprestado?(lid2,(emprestar(lid1,uid) es'))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid2,(emprestar(lid1,uid) es')) }
+1<[3] (not emprestado?(lid2,(emprestar(lid1,uid) es'))):Bool --> (emprestado?(lid2,(emprestar(lid1,uid) es')) xor true):Bool
+
+1>[4] rule: eq emprestado?(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then true else emprestado?(LID,ES) fi)
+    { LID2 |-> lid1, UID |-> uid, ES |-> es', LID |-> lid2 }
+1<[4] (emprestado?(lid2,(es' emprestar(lid1,uid)))):Bool --> (if (lid2 == lid1) then true else emprestado?(lid2,es') fi):*Cosmos*
+
+1>[5] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                     (term-equational-equal cxu
+                                                                            cyu))
+    { CXU:*Cosmos* |-> lid2, CYU:*Cosmos* |-> lid1 }
+1<[5] (lid2 == lid1):Bool --> (false):Bool
+
+1>[6] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> emprestado?(lid2,es') }
+1<[6] (if false then true else emprestado?(lid2,es') fi):*Cosmos* --> (emprestado?(lid2,es')):Bool
+
+1>[7] rule: eq emprestado?(lid2,es') = true
+    {}
+1<[7] (emprestado?(lid2,es')):Bool --> (true):Bool
+
+1>[8] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[8] (true xor true):Bool --> (false):Bool
+
+1>[9] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid2,devolver(lid1,(emprestar(lid1,uid) es'))) }
+1<[9] (not emprestado?(lid2,devolver(lid1,(emprestar(lid1,uid) es')))):Bool --> (emprestado?(lid2,devolver(lid1,(emprestar(lid1,uid) es'))) xor true):Bool
+
+1>[10] rule: eq devolver(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then devolver(LID,ES) else (devolver(LID,ES) emprestar(LID2,UID)) fi)
+    { LID2 |-> lid1, UID |-> uid, ES |-> es', LID |-> lid1 }
+1<[10] (devolver(lid1,(es' emprestar(lid1,uid)))):ConjuntoEmprestimos --> (if (lid1 == lid1) then devolver(lid1,es') else (devolver(lid1,es') emprestar(lid1,uid)) fi):*Cosmos*
+
+1>[11] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> lid1, CYU:*Cosmos* |-> lid1 }
+1<[11] (lid1 == lid1):Bool --> (true):Bool
+
+1>[12] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> devolver(lid1,es'), CYU:*Cosmos* |-> (devolver(lid1,es') emprestar(lid1,uid)) }
+1<[12] (if true then devolver(lid1,es') else (devolver(lid1,es') emprestar(lid1,uid)) fi):*Cosmos* --> (devolver(lid1,es')):ConjuntoEmprestimos
+
+1>[13] rule: eq (false and A:Bool) = false
+    { A:Bool |-> (true xor emprestado?(lid2,devolver(lid1,es'))) }
+1<[13] (false and (true xor emprestado?(lid2,devolver(lid1,es')))):Bool --> (false):Bool
+
+1>[14] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[14] (false xor true):Bool --> (true):Bool
+
+1>[15] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[15] (false xor true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 15 rewrites + 40 matches)
+-- opening module PROVA-EMPRESTIMO
+-- reduce in %PROVA-EMPRESTIMO : (lemaNaoEmprestadoDevolver(lid1,lid2,(emprestar(lid1,uid) es'))):Bool
+1>[1] rule: eq lemaNaoEmprestadoDevolver(LID1,LID2,ES) = ((not emprestado?(LID2,ES)) implies (not emprestado?(LID2,devolver(LID1,ES))))
+    { LID1 |-> lid1, ES |-> (emprestar(lid1,uid) es'), LID2 |-> lid2 }
+1<[1] (lemaNaoEmprestadoDevolver(lid1,lid2,(emprestar(lid1,uid) es'))):Bool --> ((not emprestado?(lid2,(emprestar(lid1,uid) es'))) implies (not emprestado?(lid2,devolver(lid1,(emprestar(lid1,uid) es'))))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not emprestado?(lid2,(emprestar(lid1,uid) es'))), B:Bool |-> (not emprestado?(lid2,devolver(lid1,(emprestar(lid1,uid) es')))) }
+1<[2] ((not emprestado?(lid2,(emprestar(lid1,uid) es'))) implies (not emprestado?(lid2,devolver(lid1,(emprestar(lid1,uid) es'))))):Bool --> (((not emprestado?(lid2,(emprestar(lid1,uid) es'))) and (not emprestado?(lid2,devolver(lid1,(emprestar(lid1,uid) es'))))) xor ((not emprestado?(lid2,(emprestar(lid1,uid) es'))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid2,(emprestar(lid1,uid) es')) }
+1<[3] (not emprestado?(lid2,(emprestar(lid1,uid) es'))):Bool --> (emprestado?(lid2,(emprestar(lid1,uid) es')) xor true):Bool
+
+1>[4] rule: eq emprestado?(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then true else emprestado?(LID,ES) fi)
+    { LID2 |-> lid1, UID |-> uid, ES |-> es', LID |-> lid2 }
+1<[4] (emprestado?(lid2,(es' emprestar(lid1,uid)))):Bool --> (if (lid2 == lid1) then true else emprestado?(lid2,es') fi):*Cosmos*
+
+1>[5] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                     (term-equational-equal cxu
+                                                                            cyu))
+    { CXU:*Cosmos* |-> lid2, CYU:*Cosmos* |-> lid1 }
+1<[5] (lid2 == lid1):Bool --> (false):Bool
+
+1>[6] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> emprestado?(lid2,es') }
+1<[6] (if false then true else emprestado?(lid2,es') fi):*Cosmos* --> (emprestado?(lid2,es')):Bool
+
+1>[7] rule: eq emprestado?(lid2,es') = false
+    {}
+1<[7] (emprestado?(lid2,es')):Bool --> (false):Bool
+
+1>[8] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[8] (false xor true):Bool --> (true):Bool
+
+1>[9] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid2,devolver(lid1,(emprestar(lid1,uid) es'))) }
+1<[9] (not emprestado?(lid2,devolver(lid1,(emprestar(lid1,uid) es')))):Bool --> (emprestado?(lid2,devolver(lid1,(emprestar(lid1,uid) es'))) xor true):Bool
+
+1>[10] rule: eq devolver(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then devolver(LID,ES) else (devolver(LID,ES) emprestar(LID2,UID)) fi)
+    { LID2 |-> lid1, UID |-> uid, ES |-> es', LID |-> lid1 }
+1<[10] (devolver(lid1,(es' emprestar(lid1,uid)))):ConjuntoEmprestimos --> (if (lid1 == lid1) then devolver(lid1,es') else (devolver(lid1,es') emprestar(lid1,uid)) fi):*Cosmos*
+
+1>[11] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> lid1, CYU:*Cosmos* |-> lid1 }
+1<[11] (lid1 == lid1):Bool --> (true):Bool
+
+1>[12] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> devolver(lid1,es'), CYU:*Cosmos* |-> (devolver(lid1,es') emprestar(lid1,uid)) }
+1<[12] (if true then devolver(lid1,es') else (devolver(lid1,es') emprestar(lid1,uid)) fi):*Cosmos* --> (devolver(lid1,es')):ConjuntoEmprestimos
+
+1>[13] rule: eq emprestado?(lid2,devolver(lid1,es')) = false
+    {}
+1<[13] (emprestado?(lid2,devolver(lid1,es'))):Bool --> (false):Bool
+
+1>[14] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[14] (false xor true):Bool --> (true):Bool
+
+1>[15] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[15] (true and true):Bool --> (true):Bool
+
+1>[16] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[16] (true xor true):Bool --> (false):Bool
+
+1>[17] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[17] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 17 rewrites + 41 matches)
+-- opening module PROVA-EMPRESTIMO
+-- reduce in %PROVA-EMPRESTIMO : (lemaNaoEmprestadoDevolver(lid1,lid2,(emprestar(lid2,uid) es'))):Bool
+1>[1] rule: eq lemaNaoEmprestadoDevolver(LID1,LID2,ES) = ((not emprestado?(LID2,ES)) implies (not emprestado?(LID2,devolver(LID1,ES))))
+    { LID1 |-> lid1, ES |-> (emprestar(lid2,uid) es'), LID2 |-> lid2 }
+1<[1] (lemaNaoEmprestadoDevolver(lid1,lid2,(emprestar(lid2,uid) es'))):Bool --> ((not emprestado?(lid2,(emprestar(lid2,uid) es'))) implies (not emprestado?(lid2,devolver(lid1,(emprestar(lid2,uid) es'))))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not emprestado?(lid2,(emprestar(lid2,uid) es'))), B:Bool |-> (not emprestado?(lid2,devolver(lid1,(emprestar(lid2,uid) es')))) }
+1<[2] ((not emprestado?(lid2,(emprestar(lid2,uid) es'))) implies (not emprestado?(lid2,devolver(lid1,(emprestar(lid2,uid) es'))))):Bool --> (((not emprestado?(lid2,(emprestar(lid2,uid) es'))) and (not emprestado?(lid2,devolver(lid1,(emprestar(lid2,uid) es'))))) xor ((not emprestado?(lid2,(emprestar(lid2,uid) es'))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid2,(emprestar(lid2,uid) es')) }
+1<[3] (not emprestado?(lid2,(emprestar(lid2,uid) es'))):Bool --> (emprestado?(lid2,(emprestar(lid2,uid) es')) xor true):Bool
+
+1>[4] rule: eq emprestado?(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then true else emprestado?(LID,ES) fi)
+    { LID2 |-> lid2, UID |-> uid, ES |-> es', LID |-> lid2 }
+1<[4] (emprestado?(lid2,(es' emprestar(lid2,uid)))):Bool --> (if (lid2 == lid2) then true else emprestado?(lid2,es') fi):*Cosmos*
+
+1>[5] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                     (term-equational-equal cxu
+                                                                            cyu))
+    { CXU:*Cosmos* |-> lid2, CYU:*Cosmos* |-> lid2 }
+1<[5] (lid2 == lid2):Bool --> (true):Bool
+
+1>[6] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> emprestado?(lid2,es') }
+1<[6] (if true then true else emprestado?(lid2,es') fi):*Cosmos* --> (true):Bool
+
+1>[7] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[7] (true xor true):Bool --> (false):Bool
+
+1>[8] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid2,devolver(lid1,(emprestar(lid2,uid) es'))) }
+1<[8] (not emprestado?(lid2,devolver(lid1,(emprestar(lid2,uid) es')))):Bool --> (emprestado?(lid2,devolver(lid1,(emprestar(lid2,uid) es'))) xor true):Bool
+
+1>[9] rule: eq devolver(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then devolver(LID,ES) else (devolver(LID,ES) emprestar(LID2,UID)) fi)
+    { LID2 |-> lid2, UID |-> uid, ES |-> es', LID |-> lid1 }
+1<[9] (devolver(lid1,(es' emprestar(lid2,uid)))):ConjuntoEmprestimos --> (if (lid1 == lid2) then devolver(lid1,es') else (devolver(lid1,es') emprestar(lid2,uid)) fi):*Cosmos*
+
+1>[10] rule: eq (lid1 == lid2) = false
+    {}
+1<[10] (lid1 == lid2):Bool --> (false):Bool
+
+1>[11] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> devolver(lid1,es'), CYU:*Cosmos* |-> (devolver(lid1,es') emprestar(lid2,uid)) }
+1<[11] (if false then devolver(lid1,es') else (devolver(lid1,es') emprestar(lid2,uid)) fi):*Cosmos* --> (devolver(lid1,es') emprestar(lid2,uid)):ConjuntoEmprestimos
+
+1>[12] rule: eq emprestado?(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then true else emprestado?(LID,ES) fi)
+    { LID2 |-> lid2, UID |-> uid, ES |-> devolver(lid1,es'), LID |-> lid2 }
+1<[12] (emprestado?(lid2,(emprestar(lid2,uid) devolver(lid1,es')))):Bool --> (if (lid2 == lid2) then true else emprestado?(lid2,devolver(lid1,es')) fi):*Cosmos*
+
+1>[13] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> lid2, CYU:*Cosmos* |-> lid2 }
+1<[13] (lid2 == lid2):Bool --> (true):Bool
+
+1>[14] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> emprestado?(lid2,devolver(lid1,es')) }
+1<[14] (if true then true else emprestado?(lid2,devolver(lid1,es')) fi):*Cosmos* --> (true):Bool
+
+1>[15] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[15] (true xor true):Bool --> (false):Bool
+
+1>[16] rule: eq (false and A:Bool) = false
+    { A:Bool |-> false }
+1<[16] (false and false):Bool --> (false):Bool
+
+1>[17] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[17] (false xor true):Bool --> (true):Bool
+
+1>[18] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[18] (false xor true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 18 rewrites + 38 matches)
+-- opening module PROVA-EMPRESTIMO
+-- reduce in %PROVA-EMPRESTIMO : (lemaNaoEmprestadoDevolver(lid1,lid2,(emprestar(lid3,uid) es'))):Bool
+1>[1] rule: eq lemaNaoEmprestadoDevolver(LID1,LID2,ES) = ((not emprestado?(LID2,ES)) implies (not emprestado?(LID2,devolver(LID1,ES))))
+    { LID1 |-> lid1, ES |-> (emprestar(lid3,uid) es'), LID2 |-> lid2 }
+1<[1] (lemaNaoEmprestadoDevolver(lid1,lid2,(emprestar(lid3,uid) es'))):Bool --> ((not emprestado?(lid2,(emprestar(lid3,uid) es'))) implies (not emprestado?(lid2,devolver(lid1,(emprestar(lid3,uid) es'))))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not emprestado?(lid2,(emprestar(lid3,uid) es'))), B:Bool |-> (not emprestado?(lid2,devolver(lid1,(emprestar(lid3,uid) es')))) }
+1<[2] ((not emprestado?(lid2,(emprestar(lid3,uid) es'))) implies (not emprestado?(lid2,devolver(lid1,(emprestar(lid3,uid) es'))))):Bool --> (((not emprestado?(lid2,(emprestar(lid3,uid) es'))) and (not emprestado?(lid2,devolver(lid1,(emprestar(lid3,uid) es'))))) xor ((not emprestado?(lid2,(emprestar(lid3,uid) es'))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid2,(emprestar(lid3,uid) es')) }
+1<[3] (not emprestado?(lid2,(emprestar(lid3,uid) es'))):Bool --> (emprestado?(lid2,(emprestar(lid3,uid) es')) xor true):Bool
+
+1>[4] rule: eq emprestado?(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then true else emprestado?(LID,ES) fi)
+    { LID2 |-> lid3, UID |-> uid, ES |-> es', LID |-> lid2 }
+1<[4] (emprestado?(lid2,(es' emprestar(lid3,uid)))):Bool --> (if (lid2 == lid3) then true else emprestado?(lid2,es') fi):*Cosmos*
+
+1>[5] rule: eq (lid2 == lid3) = false
+    {}
+1<[5] (lid2 == lid3):Bool --> (false):Bool
+
+1>[6] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> emprestado?(lid2,es') }
+1<[6] (if false then true else emprestado?(lid2,es') fi):*Cosmos* --> (emprestado?(lid2,es')):Bool
+
+1>[7] rule: eq emprestado?(lid2,es') = true
+    {}
+1<[7] (emprestado?(lid2,es')):Bool --> (true):Bool
+
+1>[8] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[8] (true xor true):Bool --> (false):Bool
+
+1>[9] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid2,devolver(lid1,(emprestar(lid3,uid) es'))) }
+1<[9] (not emprestado?(lid2,devolver(lid1,(emprestar(lid3,uid) es')))):Bool --> (emprestado?(lid2,devolver(lid1,(emprestar(lid3,uid) es'))) xor true):Bool
+
+1>[10] rule: eq devolver(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then devolver(LID,ES) else (devolver(LID,ES) emprestar(LID2,UID)) fi)
+    { LID2 |-> lid3, UID |-> uid, ES |-> es', LID |-> lid1 }
+1<[10] (devolver(lid1,(es' emprestar(lid3,uid)))):ConjuntoEmprestimos --> (if (lid1 == lid3) then devolver(lid1,es') else (devolver(lid1,es') emprestar(lid3,uid)) fi):*Cosmos*
+
+1>[11] rule: eq (lid1 == lid3) = false
+    {}
+1<[11] (lid1 == lid3):Bool --> (false):Bool
+
+1>[12] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> devolver(lid1,es'), CYU:*Cosmos* |-> (devolver(lid1,es') emprestar(lid3,uid)) }
+1<[12] (if false then devolver(lid1,es') else (devolver(lid1,es') emprestar(lid3,uid)) fi):*Cosmos* --> (devolver(lid1,es') emprestar(lid3,uid)):ConjuntoEmprestimos
+
+1>[13] rule: eq emprestado?(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then true else emprestado?(LID,ES) fi)
+    { LID2 |-> lid3, UID |-> uid, ES |-> devolver(lid1,es'), LID |-> lid2 }
+1<[13] (emprestado?(lid2,(emprestar(lid3,uid) devolver(lid1,es')))):Bool --> (if (lid2 == lid3) then true else emprestado?(lid2,devolver(lid1,es')) fi):*Cosmos*
+
+1>[14] rule: eq (lid2 == lid3) = false
+    {}
+1<[14] (lid2 == lid3):Bool --> (false):Bool
+
+1>[15] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> emprestado?(lid2,devolver(lid1,es')) }
+1<[15] (if false then true else emprestado?(lid2,devolver(lid1,es')) fi):*Cosmos* --> (emprestado?(lid2,devolver(lid1,es'))):Bool
+
+1>[16] rule: eq (false and A:Bool) = false
+    { A:Bool |-> (true xor emprestado?(lid2,devolver(lid1,es'))) }
+1<[16] (false and (true xor emprestado?(lid2,devolver(lid1,es')))):Bool --> (false):Bool
+
+1>[17] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[17] (false xor true):Bool --> (true):Bool
+
+1>[18] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[18] (false xor true):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 18 rewrites + 53 matches)
+-- opening module PROVA-EMPRESTIMO
+-- reduce in %PROVA-EMPRESTIMO : (lemaNaoEmprestadoDevolver(lid1,lid2,(emprestar(lid3,uid) es'))):Bool
+1>[1] rule: eq lemaNaoEmprestadoDevolver(LID1,LID2,ES) = ((not emprestado?(LID2,ES)) implies (not emprestado?(LID2,devolver(LID1,ES))))
+    { LID1 |-> lid1, ES |-> (emprestar(lid3,uid) es'), LID2 |-> lid2 }
+1<[1] (lemaNaoEmprestadoDevolver(lid1,lid2,(emprestar(lid3,uid) es'))):Bool --> ((not emprestado?(lid2,(emprestar(lid3,uid) es'))) implies (not emprestado?(lid2,devolver(lid1,(emprestar(lid3,uid) es'))))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not emprestado?(lid2,(emprestar(lid3,uid) es'))), B:Bool |-> (not emprestado?(lid2,devolver(lid1,(emprestar(lid3,uid) es')))) }
+1<[2] ((not emprestado?(lid2,(emprestar(lid3,uid) es'))) implies (not emprestado?(lid2,devolver(lid1,(emprestar(lid3,uid) es'))))):Bool --> (((not emprestado?(lid2,(emprestar(lid3,uid) es'))) and (not emprestado?(lid2,devolver(lid1,(emprestar(lid3,uid) es'))))) xor ((not emprestado?(lid2,(emprestar(lid3,uid) es'))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid2,(emprestar(lid3,uid) es')) }
+1<[3] (not emprestado?(lid2,(emprestar(lid3,uid) es'))):Bool --> (emprestado?(lid2,(emprestar(lid3,uid) es')) xor true):Bool
+
+1>[4] rule: eq emprestado?(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then true else emprestado?(LID,ES) fi)
+    { LID2 |-> lid3, UID |-> uid, ES |-> es', LID |-> lid2 }
+1<[4] (emprestado?(lid2,(es' emprestar(lid3,uid)))):Bool --> (if (lid2 == lid3) then true else emprestado?(lid2,es') fi):*Cosmos*
+
+1>[5] rule: eq (lid2 == lid3) = false
+    {}
+1<[5] (lid2 == lid3):Bool --> (false):Bool
+
+1>[6] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> emprestado?(lid2,es') }
+1<[6] (if false then true else emprestado?(lid2,es') fi):*Cosmos* --> (emprestado?(lid2,es')):Bool
+
+1>[7] rule: eq emprestado?(lid2,es') = false
+    {}
+1<[7] (emprestado?(lid2,es')):Bool --> (false):Bool
+
+1>[8] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[8] (false xor true):Bool --> (true):Bool
+
+1>[9] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid2,devolver(lid1,(emprestar(lid3,uid) es'))) }
+1<[9] (not emprestado?(lid2,devolver(lid1,(emprestar(lid3,uid) es')))):Bool --> (emprestado?(lid2,devolver(lid1,(emprestar(lid3,uid) es'))) xor true):Bool
+
+1>[10] rule: eq devolver(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then devolver(LID,ES) else (devolver(LID,ES) emprestar(LID2,UID)) fi)
+    { LID2 |-> lid3, UID |-> uid, ES |-> es', LID |-> lid1 }
+1<[10] (devolver(lid1,(es' emprestar(lid3,uid)))):ConjuntoEmprestimos --> (if (lid1 == lid3) then devolver(lid1,es') else (devolver(lid1,es') emprestar(lid3,uid)) fi):*Cosmos*
+
+1>[11] rule: eq (lid1 == lid3) = false
+    {}
+1<[11] (lid1 == lid3):Bool --> (false):Bool
+
+1>[12] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> devolver(lid1,es'), CYU:*Cosmos* |-> (devolver(lid1,es') emprestar(lid3,uid)) }
+1<[12] (if false then devolver(lid1,es') else (devolver(lid1,es') emprestar(lid3,uid)) fi):*Cosmos* --> (devolver(lid1,es') emprestar(lid3,uid)):ConjuntoEmprestimos
+
+1>[13] rule: eq emprestado?(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then true else emprestado?(LID,ES) fi)
+    { LID2 |-> lid3, UID |-> uid, ES |-> devolver(lid1,es'), LID |-> lid2 }
+1<[13] (emprestado?(lid2,(emprestar(lid3,uid) devolver(lid1,es')))):Bool --> (if (lid2 == lid3) then true else emprestado?(lid2,devolver(lid1,es')) fi):*Cosmos*
+
+1>[14] rule: eq (lid2 == lid3) = false
+    {}
+1<[14] (lid2 == lid3):Bool --> (false):Bool
+
+1>[15] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> true, CYU:*Cosmos* |-> emprestado?(lid2,devolver(lid1,es')) }
+1<[15] (if false then true else emprestado?(lid2,devolver(lid1,es')) fi):*Cosmos* --> (emprestado?(lid2,devolver(lid1,es'))):Bool
+
+1>[16] rule: eq emprestado?(lid2,devolver(lid1,es')) = false
+    {}
+1<[16] (emprestado?(lid2,devolver(lid1,es'))):Bool --> (false):Bool
+
+1>[17] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[17] (false xor true):Bool --> (true):Bool
+
+1>[18] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[18] (true and true):Bool --> (true):Bool
+
+1>[19] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[19] (true xor true):Bool --> (false):Bool
+
+1>[20] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[20] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 20 rewrites + 55 matches)
+-- opening module PROVA-EMPRESTIMO
+-- reduce in %PROVA-EMPRESTIMO : (lemaLivrosUnicosPreservaPelaDevolucao(lid,semEmprestimo)):Bool
+1>[1] rule: eq lemaLivrosUnicosPreservaPelaDevolucao(LID,ES) = (livrosUnicos?(ES) implies livrosUnicos?(devolver(LID,ES)))
+    { LID |-> lid, ES |-> semEmprestimo }
+1<[1] (lemaLivrosUnicosPreservaPelaDevolucao(lid,semEmprestimo)):Bool --> (livrosUnicos?(semEmprestimo) implies livrosUnicos?(devolver(lid,semEmprestimo))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> livrosUnicos?(semEmprestimo), B:Bool |-> livrosUnicos?(devolver(lid,semEmprestimo)) }
+1<[2] (livrosUnicos?(semEmprestimo) implies livrosUnicos?(devolver(lid,semEmprestimo))):Bool --> ((livrosUnicos?(semEmprestimo) and livrosUnicos?(devolver(lid,semEmprestimo))) xor (livrosUnicos?(semEmprestimo) xor true)):Bool
+
+1>[3] rule: eq livrosUnicos?(semEmprestimo) = true
+    {}
+1<[3] (livrosUnicos?(semEmprestimo)):Bool --> (true):Bool
+
+1>[4] rule: eq devolver(LID,semEmprestimo) = semEmprestimo
+    { LID |-> lid }
+1<[4] (devolver(lid,semEmprestimo)):ConjuntoEmprestimos --> (semEmprestimo):ConjuntoEmprestimos
+
+1>[5] rule: eq livrosUnicos?(semEmprestimo) = true
+    {}
+1<[5] (livrosUnicos?(semEmprestimo)):Bool --> (true):Bool
+
+1>[6] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[6] (true and true):Bool --> (true):Bool
+
+1>[7] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[7] (true xor true):Bool --> (false):Bool
+
+1>[8] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[8] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 8 rewrites + 12 matches)
+-- opening module PROVA-EMPRESTIMO
+-- reduce in %PROVA-EMPRESTIMO : (lemaLivrosUnicosPreservaPelaDevolucao(lid,(emprestar(lid,uid) es'))):Bool
+1>[1] rule: eq lemaLivrosUnicosPreservaPelaDevolucao(LID,ES) = (livrosUnicos?(ES) implies livrosUnicos?(devolver(LID,ES)))
+    { LID |-> lid, ES |-> (emprestar(lid,uid) es') }
+1<[1] (lemaLivrosUnicosPreservaPelaDevolucao(lid,(emprestar(lid,uid) es'))):Bool --> (livrosUnicos?((emprestar(lid,uid) es')) implies livrosUnicos?(devolver(lid,(emprestar(lid,uid) es')))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> livrosUnicos?((emprestar(lid,uid) es')), B:Bool |-> livrosUnicos?(devolver(lid,(emprestar(lid,uid) es'))) }
+1<[2] (livrosUnicos?((emprestar(lid,uid) es')) implies livrosUnicos?(devolver(lid,(emprestar(lid,uid) es')))):Bool --> ((livrosUnicos?((emprestar(lid,uid) es')) and livrosUnicos?(devolver(lid,(emprestar(lid,uid) es')))) xor (livrosUnicos?((emprestar(lid,uid) es')) xor true)):Bool
+
+1>[3] rule: eq livrosUnicos?((emprestar(LID,UID) ES)) = (if emprestado?(LID,ES) then false else livrosUnicos?(ES) fi)
+    { LID |-> lid, UID |-> uid, ES |-> es' }
+1<[3] (livrosUnicos?((es' emprestar(lid,uid)))):Bool --> (if emprestado?(lid,es') then false else livrosUnicos?(es') fi):*Cosmos*
+
+1>[4] rule: eq emprestado?(lid,es') = false
+    {}
+1<[4] (emprestado?(lid,es')):Bool --> (false):Bool
+
+1>[5] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> false, CYU:*Cosmos* |-> livrosUnicos?(es') }
+1<[5] (if false then false else livrosUnicos?(es') fi):*Cosmos* --> (livrosUnicos?(es')):Bool
+
+1>[6] rule: eq livrosUnicos?(es') = true
+    {}
+1<[6] (livrosUnicos?(es')):Bool --> (true):Bool
+
+1>[7] rule: eq devolver(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then devolver(LID,ES) else (devolver(LID,ES) emprestar(LID2,UID)) fi)
+    { LID2 |-> lid, UID |-> uid, ES |-> es', LID |-> lid }
+1<[7] (devolver(lid,(es' emprestar(lid,uid)))):ConjuntoEmprestimos --> (if (lid == lid) then devolver(lid,es') else (devolver(lid,es') emprestar(lid,uid)) fi):*Cosmos*
+
+1>[8] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                     (term-equational-equal cxu
+                                                                            cyu))
+    { CXU:*Cosmos* |-> lid, CYU:*Cosmos* |-> lid }
+1<[8] (lid == lid):Bool --> (true):Bool
+
+1>[9] rule: eq (if true then CXU:*Cosmos* else CYU:*Cosmos* fi) = CXU
+    { CXU:*Cosmos* |-> devolver(lid,es'), CYU:*Cosmos* |-> (devolver(lid,es') emprestar(lid,uid)) }
+1<[9] (if true then devolver(lid,es') else (devolver(lid,es') emprestar(lid,uid)) fi):*Cosmos* --> (devolver(lid,es')):ConjuntoEmprestimos
+
+1>[10] rule: eq livrosUnicos?(devolver(lid,es')) = true
+    {}
+1<[10] (livrosUnicos?(devolver(lid,es'))):Bool --> (true):Bool
+
+1>[11] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[11] (true and true):Bool --> (true):Bool
+
+1>[12] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[12] (true xor true):Bool --> (false):Bool
+
+1>[13] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[13] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0003 sec for 13 rewrites + 31 matches)
+-- opening module PROVA-EMPRESTIMO
+-- reduce in %PROVA-EMPRESTIMO : (lemaLivrosUnicosPreservaPelaDevolucao(lid1,(emprestar(lid2,uid) es'))):Bool
+1>[1] rule: eq lemaLivrosUnicosPreservaPelaDevolucao(LID,ES) = (livrosUnicos?(ES) implies livrosUnicos?(devolver(LID,ES)))
+    { LID |-> lid1, ES |-> (emprestar(lid2,uid) es') }
+1<[1] (lemaLivrosUnicosPreservaPelaDevolucao(lid1,(emprestar(lid2,uid) es'))):Bool --> (livrosUnicos?((emprestar(lid2,uid) es')) implies livrosUnicos?(devolver(lid1,(emprestar(lid2,uid) es')))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> livrosUnicos?((emprestar(lid2,uid) es')), B:Bool |-> livrosUnicos?(devolver(lid1,(emprestar(lid2,uid) es'))) }
+1<[2] (livrosUnicos?((emprestar(lid2,uid) es')) implies livrosUnicos?(devolver(lid1,(emprestar(lid2,uid) es')))):Bool --> ((livrosUnicos?((emprestar(lid2,uid) es')) and livrosUnicos?(devolver(lid1,(emprestar(lid2,uid) es')))) xor (livrosUnicos?((emprestar(lid2,uid) es')) xor true)):Bool
+
+1>[3] rule: eq livrosUnicos?((emprestar(LID,UID) ES)) = (if emprestado?(LID,ES) then false else livrosUnicos?(ES) fi)
+    { LID |-> lid2, UID |-> uid, ES |-> es' }
+1<[3] (livrosUnicos?((es' emprestar(lid2,uid)))):Bool --> (if emprestado?(lid2,es') then false else livrosUnicos?(es') fi):*Cosmos*
+
+1>[4] rule: eq emprestado?(lid2,es') = false
+    {}
+1<[4] (emprestado?(lid2,es')):Bool --> (false):Bool
+
+1>[5] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> false, CYU:*Cosmos* |-> livrosUnicos?(es') }
+1<[5] (if false then false else livrosUnicos?(es') fi):*Cosmos* --> (livrosUnicos?(es')):Bool
+
+1>[6] rule: eq livrosUnicos?(es') = true
+    {}
+1<[6] (livrosUnicos?(es')):Bool --> (true):Bool
+
+1>[7] rule: eq devolver(LID,(emprestar(LID2,UID) ES)) = (if (LID == LID2) then devolver(LID,ES) else (devolver(LID,ES) emprestar(LID2,UID)) fi)
+    { LID2 |-> lid2, UID |-> uid, ES |-> es', LID |-> lid1 }
+1<[7] (devolver(lid1,(es' emprestar(lid2,uid)))):ConjuntoEmprestimos --> (if (lid1 == lid2) then devolver(lid1,es') else (devolver(lid1,es') emprestar(lid2,uid)) fi):*Cosmos*
+
+1>[8] rule: eq (lid1 == lid2) = false
+    {}
+1<[8] (lid1 == lid2):Bool --> (false):Bool
+
+1>[9] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> devolver(lid1,es'), CYU:*Cosmos* |-> (devolver(lid1,es') emprestar(lid2,uid)) }
+1<[9] (if false then devolver(lid1,es') else (devolver(lid1,es') emprestar(lid2,uid)) fi):*Cosmos* --> (devolver(lid1,es') emprestar(lid2,uid)):ConjuntoEmprestimos
+
+1>[10] rule: eq livrosUnicos?((emprestar(LID,UID) ES)) = (if emprestado?(LID,ES) then false else livrosUnicos?(ES) fi)
+    { LID |-> lid2, UID |-> uid, ES |-> devolver(lid1,es') }
+1<[10] (livrosUnicos?((emprestar(lid2,uid) devolver(lid1,es')))):Bool --> (if emprestado?(lid2,devolver(lid1,es')) then false else livrosUnicos?(devolver(lid1,es')) fi):*Cosmos*
+
+1>[11] rule: eq emprestado?(lid2,devolver(lid1,es')) = false
+    {}
+1<[11] (emprestado?(lid2,devolver(lid1,es'))):Bool --> (false):Bool
+
+1>[12] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> false, CYU:*Cosmos* |-> livrosUnicos?(devolver(lid1,es')) }
+1<[12] (if false then false else livrosUnicos?(devolver(lid1,es')) fi):*Cosmos* --> (livrosUnicos?(devolver(lid1,es'))):Bool
+
+1>[13] rule: eq livrosUnicos?(devolver(lid1,es')) = true
+    {}
+1<[13] (livrosUnicos?(devolver(lid1,es'))):Bool --> (true):Bool
+
+1>[14] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[14] (true and true):Bool --> (true):Bool
+
+1>[15] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[15] (true xor true):Bool --> (false):Bool
+
+1>[16] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[16] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0003 sec for 16 rewrites + 50 matches)[Leaving CafeOBJ]

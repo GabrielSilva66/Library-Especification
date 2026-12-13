@@ -1,0 +1,1209 @@
+
+-- loading standard prelude
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/proofs/operacoes-invalidas.cafe
+/var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/
+-- reading in file  : biblioteca.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/biblioteca.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/acervo.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/livro.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/identificadores.mod
+
+-- defining module! IDENTIFICADORES
+-- reading in file  : bool
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/bool.cafe
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/base_bool.cafe
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/truth.cafe
+
+-- defining module! TRUTH
+-- reading in file  : truth
+
+-- done reading in file: truth
+
+-- defining module* BASE-BOOL
+-- reading in file  : eql
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/eql.cafe
+
+-- defining module! EQL
+-- done reading in file: eql
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/sys_bool.cafe
+
+-- defining module! BOOL
+-- done reading in file: bool
+
+-- defining module! LIVRO
+-- reading in file  : string
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/string.cafe
+
+-- defining module! STRING
+-- reading in file  : nat
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/nat.cafe
+
+-- defining module! NAT
+-- reading in file  : nznat
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/nznat.cafe
+
+-- defining module! NZNAT
+-- done reading in file: nznat
+
+-- done reading in file: nat
+-- reading in file  : character
+
+processing input : /var/home/pedrolcs/.local/share/cafeobj-1.6/lib/character.cafe
+
+-- defining module! CHARACTER
+-- done reading in file: character
+
+-- done reading in file: string
+
+-- defining module! ACERVO
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/colecao-usuarios.mod
+
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/usuario.mod
+
+-- defining module! USUARIO
+-- defining module! COLECAO-USUARIOS
+processing input : /var/home/pedrolcs/Dev/cafeobj/Library-Especification/spec/emprestimo.mod
+
+-- defining module! EMPRESTIMO
+-- defining module! BIBLIOTECA
+-- done reading in file: biblioteca.mod
+/var/home/pedrolcs/Dev/cafeobj/Library-Especification/
+-- defining module! PROVA-INVALIDAS
+-- opening module PROVA-INVALIDAS
+-- reduce in %PROVA-INVALIDAS : (invRegistrarLivroInvalido(l,biblioteca(a,us,es))):Bool
+1>[1] rule: eq invRegistrarLivroInvalido(L,B) = ((pertenceAcervo?(id(L),B) or (not valido?(L))) implies (registrarLivro(L,B) == B))
+    { L |-> l, B |-> biblioteca(a,us,es) }
+1<[1] (invRegistrarLivroInvalido(l,biblioteca(a,us,es))):Bool --> ((pertenceAcervo?(id(l),biblioteca(a,us,es)) or (not valido?(l))) implies (registrarLivro(l,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (pertenceAcervo?(id(l),biblioteca(a,us,es)) or (not valido?(l))), B:Bool |-> (registrarLivro(l,biblioteca(a,us,es)) == biblioteca(a,us,es)) }
+1<[2] ((pertenceAcervo?(id(l),biblioteca(a,us,es)) or (not valido?(l))) implies (registrarLivro(l,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool --> (((pertenceAcervo?(id(l),biblioteca(a,us,es)) or (not valido?(l))) and (registrarLivro(l,biblioteca(a,us,es)) == biblioteca(a,us,es))) xor ((pertenceAcervo?(id(l),biblioteca(a,us,es)) or (not valido?(l))) xor true)):Bool
+
+1>[3] rule: eq pertenceAcervo?(LID,B) = pertenceAcervo?(LID,acervo(B))
+    { LID |-> id(l), B |-> biblioteca(a,us,es) }
+1<[3] (pertenceAcervo?(id(l),biblioteca(a,us,es))):Bool --> (pertenceAcervo?(id(l),acervo(biblioteca(a,us,es)))):Bool
+
+1>[4] rule: eq acervo(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = A
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[4] (acervo(biblioteca(a,us,es))):Acervo --> (a):Acervo
+
+1>[5] rule: eq pertenceAcervo?(id(l),a) = true
+    {}
+1<[5] (pertenceAcervo?(id(l),a)):Bool --> (true):Bool
+
+1>[6] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> valido?(l) }
+1<[6] (not valido?(l)):Bool --> (valido?(l) xor true):Bool
+
+1>[7] rule: eq (true or A:Bool) = true
+    { A:Bool |-> (true xor valido?(l)) }
+1<[7] (true or (true xor valido?(l))):Bool --> (true):Bool
+
+1>[8] rule: eq registrarLivro(L,biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = biblioteca(adicionarLivro(L,A),US,ES)
+    { L |-> l, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us, A:Acervo |-> a }
+1<[8] (registrarLivro(l,biblioteca(a,us,es))):Biblioteca --> (biblioteca(adicionarLivro(l,a),us,es)):Biblioteca
+
+1>[9] rule: eq adicionarLivro(L,A:Acervo) = (if ((not pertenceAcervo?(id(L),A)) and valido?(L)) then (L A) else A fi)
+    { L |-> l, A:Acervo |-> a }
+1<[9] (adicionarLivro(l,a)):Acervo --> (if ((not pertenceAcervo?(id(l),a)) and valido?(l)) then (l a) else a fi):*Cosmos*
+
+1>[10] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertenceAcervo?(id(l),a) }
+1<[10] (not pertenceAcervo?(id(l),a)):Bool --> (pertenceAcervo?(id(l),a) xor true):Bool
+
+1>[11] rule: eq pertenceAcervo?(id(l),a) = true
+    {}
+1<[11] (pertenceAcervo?(id(l),a)):Bool --> (true):Bool
+
+1>[12] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[12] (true xor true):Bool --> (false):Bool
+
+1>[13] rule: eq (false and A:Bool) = false
+    { A:Bool |-> valido?(l) }
+1<[13] (false and valido?(l)):Bool --> (false):Bool
+
+1>[14] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> (l a), CYU:*Cosmos* |-> a }
+1<[14] (if false then (l a) else a fi):*Cosmos* --> (a):Acervo
+
+1>[15] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> biblioteca(a,us,es), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[15] (biblioteca(a,us,es) == biblioteca(a,us,es)):Bool --> (true):Bool
+
+1>[16] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[16] (true and true):Bool --> (true):Bool
+
+1>[17] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[17] (true xor true):Bool --> (false):Bool
+
+1>[18] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[18] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 18 rewrites + 35 matches)
+-- opening module PROVA-INVALIDAS
+-- reduce in %PROVA-INVALIDAS : (invRegistrarLivroInvalido(l,biblioteca(a,us,es))):Bool
+1>[1] rule: eq invRegistrarLivroInvalido(L,B) = ((pertenceAcervo?(id(L),B) or (not valido?(L))) implies (registrarLivro(L,B) == B))
+    { L |-> l, B |-> biblioteca(a,us,es) }
+1<[1] (invRegistrarLivroInvalido(l,biblioteca(a,us,es))):Bool --> ((pertenceAcervo?(id(l),biblioteca(a,us,es)) or (not valido?(l))) implies (registrarLivro(l,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (pertenceAcervo?(id(l),biblioteca(a,us,es)) or (not valido?(l))), B:Bool |-> (registrarLivro(l,biblioteca(a,us,es)) == biblioteca(a,us,es)) }
+1<[2] ((pertenceAcervo?(id(l),biblioteca(a,us,es)) or (not valido?(l))) implies (registrarLivro(l,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool --> (((pertenceAcervo?(id(l),biblioteca(a,us,es)) or (not valido?(l))) and (registrarLivro(l,biblioteca(a,us,es)) == biblioteca(a,us,es))) xor ((pertenceAcervo?(id(l),biblioteca(a,us,es)) or (not valido?(l))) xor true)):Bool
+
+1>[3] rule: eq pertenceAcervo?(LID,B) = pertenceAcervo?(LID,acervo(B))
+    { LID |-> id(l), B |-> biblioteca(a,us,es) }
+1<[3] (pertenceAcervo?(id(l),biblioteca(a,us,es))):Bool --> (pertenceAcervo?(id(l),acervo(biblioteca(a,us,es)))):Bool
+
+1>[4] rule: eq acervo(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = A
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[4] (acervo(biblioteca(a,us,es))):Acervo --> (a):Acervo
+
+1>[5] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> valido?(l) }
+1<[5] (not valido?(l)):Bool --> (valido?(l) xor true):Bool
+
+1>[6] rule: eq valido?(l) = false
+    {}
+1<[6] (valido?(l)):Bool --> (false):Bool
+
+1>[7] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[7] (false xor true):Bool --> (true):Bool
+
+1>[8] rule: eq (true or A:Bool) = true
+    { A:Bool |-> pertenceAcervo?(id(l),a) }
+1<[8] (pertenceAcervo?(id(l),a) or true):Bool --> (true):Bool
+
+1>[9] rule: eq registrarLivro(L,biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = biblioteca(adicionarLivro(L,A),US,ES)
+    { L |-> l, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us, A:Acervo |-> a }
+1<[9] (registrarLivro(l,biblioteca(a,us,es))):Biblioteca --> (biblioteca(adicionarLivro(l,a),us,es)):Biblioteca
+
+1>[10] rule: eq adicionarLivro(L,A:Acervo) = (if ((not pertenceAcervo?(id(L),A)) and valido?(L)) then (L A) else A fi)
+    { L |-> l, A:Acervo |-> a }
+1<[10] (adicionarLivro(l,a)):Acervo --> (if ((not pertenceAcervo?(id(l),a)) and valido?(l)) then (l a) else a fi):*Cosmos*
+
+1>[11] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertenceAcervo?(id(l),a) }
+1<[11] (not pertenceAcervo?(id(l),a)):Bool --> (pertenceAcervo?(id(l),a) xor true):Bool
+
+1>[12] rule: eq valido?(l) = false
+    {}
+1<[12] (valido?(l)):Bool --> (false):Bool
+
+1>[13] rule: eq (false and A:Bool) = false
+    { A:Bool |-> (true xor pertenceAcervo?(id(l),a)) }
+1<[13] ((true xor pertenceAcervo?(id(l),a)) and false):Bool --> (false):Bool
+
+1>[14] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> (l a), CYU:*Cosmos* |-> a }
+1<[14] (if false then (l a) else a fi):*Cosmos* --> (a):Acervo
+
+1>[15] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> biblioteca(a,us,es), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[15] (biblioteca(a,us,es) == biblioteca(a,us,es)):Bool --> (true):Bool
+
+1>[16] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[16] (true and true):Bool --> (true):Bool
+
+1>[17] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[17] (true xor true):Bool --> (false):Bool
+
+1>[18] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[18] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0005 sec for 18 rewrites + 47 matches)
+-- opening module PROVA-INVALIDAS
+-- reduce in %PROVA-INVALIDAS : (invRegistrarLivroInvalido(l,biblioteca(a,us,es))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 21 rewrites + 33 matches)
+-- opening module PROVA-INVALIDAS
+-- reduce in %PROVA-INVALIDAS : (invRemoverLivroInvalido(lid,biblioteca(a,us,es))):Bool
+1>[1] rule: eq invRemoverLivroInvalido(LID,B) = ((not disponivel?(LID,B)) implies (removerLivro(LID,B) == B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[1] (invRemoverLivroInvalido(lid,biblioteca(a,us,es))):Bool --> ((not disponivel?(lid,biblioteca(a,us,es))) implies (removerLivro(lid,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not disponivel?(lid,biblioteca(a,us,es))), B:Bool |-> (removerLivro(lid,biblioteca(a,us,es)) == biblioteca(a,us,es)) }
+1<[2] ((not disponivel?(lid,biblioteca(a,us,es))) implies (removerLivro(lid,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool --> (((not disponivel?(lid,biblioteca(a,us,es))) and (removerLivro(lid,biblioteca(a,us,es)) == biblioteca(a,us,es))) xor ((not disponivel?(lid,biblioteca(a,us,es))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> disponivel?(lid,biblioteca(a,us,es)) }
+1<[3] (not disponivel?(lid,biblioteca(a,us,es))):Bool --> (disponivel?(lid,biblioteca(a,us,es)) xor true):Bool
+
+1>[4] rule: eq disponivel?(LID,B) = (pertenceAcervo?(LID,B) and (not emprestado?(LID,B)))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[4] (disponivel?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,biblioteca(a,us,es)) and (not emprestado?(lid,biblioteca(a,us,es)))):Bool
+
+1>[5] rule: eq pertenceAcervo?(LID,B) = pertenceAcervo?(LID,acervo(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[5] (pertenceAcervo?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,acervo(biblioteca(a,us,es)))):Bool
+
+1>[6] rule: eq acervo(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = A
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[6] (acervo(biblioteca(a,us,es))):Acervo --> (a):Acervo
+
+1>[7] rule: eq pertenceAcervo?(lid,a) = false
+    {}
+1<[7] (pertenceAcervo?(lid,a)):Bool --> (false):Bool
+
+1>[8] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid,biblioteca(a,us,es)) }
+1<[8] (not emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,biblioteca(a,us,es)) xor true):Bool
+
+1>[9] rule: eq emprestado?(LID,B) = emprestado?(LID,emprestimos(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[9] (emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,emprestimos(biblioteca(a,us,es)))):Bool
+
+1>[10] rule: eq emprestimos(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = ES
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[10] (emprestimos(biblioteca(a,us,es))):ConjuntoEmprestimos --> (es):ConjuntoEmprestimos
+
+1>[11] rule: eq (false and A:Bool) = false
+    { A:Bool |-> (true xor emprestado?(lid,es)) }
+1<[11] (false and (true xor emprestado?(lid,es))):Bool --> (false):Bool
+
+1>[12] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[12] (false xor true):Bool --> (true):Bool
+
+1>[13] rule: eq removerLivro(LID,biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = (if disponivel?(LID,biblioteca(A,US,ES)) then biblioteca(removerDoAcervo(LID,A),US,ES) else biblioteca(A,US,ES) fi)
+    { LID |-> lid, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us, A:Acervo |-> a }
+1<[13] (removerLivro(lid,biblioteca(a,us,es))):Biblioteca --> (if disponivel?(lid,biblioteca(a,us,es)) then biblioteca(removerDoAcervo(lid,a),us,es) else biblioteca(a,us,es) fi):*Cosmos*
+
+1>[14] rule: eq disponivel?(LID,B) = (pertenceAcervo?(LID,B) and (not emprestado?(LID,B)))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[14] (disponivel?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,biblioteca(a,us,es)) and (not emprestado?(lid,biblioteca(a,us,es)))):Bool
+
+1>[15] rule: eq pertenceAcervo?(LID,B) = pertenceAcervo?(LID,acervo(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[15] (pertenceAcervo?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,acervo(biblioteca(a,us,es)))):Bool
+
+1>[16] rule: eq acervo(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = A
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[16] (acervo(biblioteca(a,us,es))):Acervo --> (a):Acervo
+
+1>[17] rule: eq pertenceAcervo?(lid,a) = false
+    {}
+1<[17] (pertenceAcervo?(lid,a)):Bool --> (false):Bool
+
+1>[18] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid,biblioteca(a,us,es)) }
+1<[18] (not emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,biblioteca(a,us,es)) xor true):Bool
+
+1>[19] rule: eq emprestado?(LID,B) = emprestado?(LID,emprestimos(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[19] (emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,emprestimos(biblioteca(a,us,es)))):Bool
+
+1>[20] rule: eq emprestimos(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = ES
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[20] (emprestimos(biblioteca(a,us,es))):ConjuntoEmprestimos --> (es):ConjuntoEmprestimos
+
+1>[21] rule: eq (false and A:Bool) = false
+    { A:Bool |-> (true xor emprestado?(lid,es)) }
+1<[21] (false and (true xor emprestado?(lid,es))):Bool --> (false):Bool
+
+1>[22] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> biblioteca(removerDoAcervo(lid,a),us,es), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[22] (if false then biblioteca(removerDoAcervo(lid,a),us,es) else biblioteca(a,us,es) fi):*Cosmos* --> (biblioteca(a,us,es)):Biblioteca
+
+1>[23] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> biblioteca(a,us,es), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[23] (biblioteca(a,us,es) == biblioteca(a,us,es)):Bool --> (true):Bool
+
+1>[24] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[24] (true and true):Bool --> (true):Bool
+
+1>[25] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[25] (true xor true):Bool --> (false):Bool
+
+1>[26] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[26] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0006 sec for 26 rewrites + 49 matches)
+-- opening module PROVA-INVALIDAS
+-- reduce in %PROVA-INVALIDAS : (invRemoverLivroInvalido(lid,biblioteca(a,us,es))):Bool
+1>[1] rule: eq invRemoverLivroInvalido(LID,B) = ((not disponivel?(LID,B)) implies (removerLivro(LID,B) == B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[1] (invRemoverLivroInvalido(lid,biblioteca(a,us,es))):Bool --> ((not disponivel?(lid,biblioteca(a,us,es))) implies (removerLivro(lid,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not disponivel?(lid,biblioteca(a,us,es))), B:Bool |-> (removerLivro(lid,biblioteca(a,us,es)) == biblioteca(a,us,es)) }
+1<[2] ((not disponivel?(lid,biblioteca(a,us,es))) implies (removerLivro(lid,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool --> (((not disponivel?(lid,biblioteca(a,us,es))) and (removerLivro(lid,biblioteca(a,us,es)) == biblioteca(a,us,es))) xor ((not disponivel?(lid,biblioteca(a,us,es))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> disponivel?(lid,biblioteca(a,us,es)) }
+1<[3] (not disponivel?(lid,biblioteca(a,us,es))):Bool --> (disponivel?(lid,biblioteca(a,us,es)) xor true):Bool
+
+1>[4] rule: eq disponivel?(LID,B) = (pertenceAcervo?(LID,B) and (not emprestado?(LID,B)))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[4] (disponivel?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,biblioteca(a,us,es)) and (not emprestado?(lid,biblioteca(a,us,es)))):Bool
+
+1>[5] rule: eq pertenceAcervo?(LID,B) = pertenceAcervo?(LID,acervo(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[5] (pertenceAcervo?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,acervo(biblioteca(a,us,es)))):Bool
+
+1>[6] rule: eq acervo(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = A
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[6] (acervo(biblioteca(a,us,es))):Acervo --> (a):Acervo
+
+1>[7] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid,biblioteca(a,us,es)) }
+1<[7] (not emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,biblioteca(a,us,es)) xor true):Bool
+
+1>[8] rule: eq emprestado?(LID,B) = emprestado?(LID,emprestimos(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[8] (emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,emprestimos(biblioteca(a,us,es)))):Bool
+
+1>[9] rule: eq emprestimos(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = ES
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[9] (emprestimos(biblioteca(a,us,es))):ConjuntoEmprestimos --> (es):ConjuntoEmprestimos
+
+1>[10] rule: eq emprestado?(lid,es) = true
+    {}
+1<[10] (emprestado?(lid,es)):Bool --> (true):Bool
+
+1>[11] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[11] (true xor true):Bool --> (false):Bool
+
+1>[12] rule: eq (false and A:Bool) = false
+    { A:Bool |-> pertenceAcervo?(lid,a) }
+1<[12] (pertenceAcervo?(lid,a) and false):Bool --> (false):Bool
+
+1>[13] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[13] (false xor true):Bool --> (true):Bool
+
+1>[14] rule: eq removerLivro(LID,biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = (if disponivel?(LID,biblioteca(A,US,ES)) then biblioteca(removerDoAcervo(LID,A),US,ES) else biblioteca(A,US,ES) fi)
+    { LID |-> lid, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us, A:Acervo |-> a }
+1<[14] (removerLivro(lid,biblioteca(a,us,es))):Biblioteca --> (if disponivel?(lid,biblioteca(a,us,es)) then biblioteca(removerDoAcervo(lid,a),us,es) else biblioteca(a,us,es) fi):*Cosmos*
+
+1>[15] rule: eq disponivel?(LID,B) = (pertenceAcervo?(LID,B) and (not emprestado?(LID,B)))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[15] (disponivel?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,biblioteca(a,us,es)) and (not emprestado?(lid,biblioteca(a,us,es)))):Bool
+
+1>[16] rule: eq pertenceAcervo?(LID,B) = pertenceAcervo?(LID,acervo(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[16] (pertenceAcervo?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,acervo(biblioteca(a,us,es)))):Bool
+
+1>[17] rule: eq acervo(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = A
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[17] (acervo(biblioteca(a,us,es))):Acervo --> (a):Acervo
+
+1>[18] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid,biblioteca(a,us,es)) }
+1<[18] (not emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,biblioteca(a,us,es)) xor true):Bool
+
+1>[19] rule: eq emprestado?(LID,B) = emprestado?(LID,emprestimos(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[19] (emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,emprestimos(biblioteca(a,us,es)))):Bool
+
+1>[20] rule: eq emprestimos(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = ES
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[20] (emprestimos(biblioteca(a,us,es))):ConjuntoEmprestimos --> (es):ConjuntoEmprestimos
+
+1>[21] rule: eq emprestado?(lid,es) = true
+    {}
+1<[21] (emprestado?(lid,es)):Bool --> (true):Bool
+
+1>[22] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[22] (true xor true):Bool --> (false):Bool
+
+1>[23] rule: eq (false and A:Bool) = false
+    { A:Bool |-> pertenceAcervo?(lid,a) }
+1<[23] (pertenceAcervo?(lid,a) and false):Bool --> (false):Bool
+
+1>[24] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> biblioteca(removerDoAcervo(lid,a),us,es), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[24] (if false then biblioteca(removerDoAcervo(lid,a),us,es) else biblioteca(a,us,es) fi):*Cosmos* --> (biblioteca(a,us,es)):Biblioteca
+
+1>[25] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> biblioteca(a,us,es), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[25] (biblioteca(a,us,es) == biblioteca(a,us,es)):Bool --> (true):Bool
+
+1>[26] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[26] (true and true):Bool --> (true):Bool
+
+1>[27] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[27] (true xor true):Bool --> (false):Bool
+
+1>[28] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[28] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0006 sec for 28 rewrites + 47 matches)
+-- opening module PROVA-INVALIDAS
+-- reduce in %PROVA-INVALIDAS : (invRemoverLivroInvalido(lid,biblioteca(a,us,es))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0002 sec for 30 rewrites + 48 matches)
+-- opening module PROVA-INVALIDAS
+-- reduce in %PROVA-INVALIDAS : (invRegistrarUsuarioInvalido(u,biblioteca(a,us,es))):Bool
+1>[1] rule: eq invRegistrarUsuarioInvalido(U,B) = ((usuarioRegistrado?(id(U),B) or (not valido?(U))) implies (registrarUsuario(U,B) == B))
+    { U |-> u, B |-> biblioteca(a,us,es) }
+1<[1] (invRegistrarUsuarioInvalido(u,biblioteca(a,us,es))):Bool --> ((usuarioRegistrado?(id(u),biblioteca(a,us,es)) or (not valido?(u))) implies (registrarUsuario(u,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (usuarioRegistrado?(id(u),biblioteca(a,us,es)) or (not valido?(u))), B:Bool |-> (registrarUsuario(u,biblioteca(a,us,es)) == biblioteca(a,us,es)) }
+1<[2] ((usuarioRegistrado?(id(u),biblioteca(a,us,es)) or (not valido?(u))) implies (registrarUsuario(u,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool --> (((usuarioRegistrado?(id(u),biblioteca(a,us,es)) or (not valido?(u))) and (registrarUsuario(u,biblioteca(a,us,es)) == biblioteca(a,us,es))) xor ((usuarioRegistrado?(id(u),biblioteca(a,us,es)) or (not valido?(u))) xor true)):Bool
+
+1>[3] rule: eq usuarioRegistrado?(UID,B) = pertence?(UID,usuarios(B))
+    { UID |-> id(u), B |-> biblioteca(a,us,es) }
+1<[3] (usuarioRegistrado?(id(u),biblioteca(a,us,es))):Bool --> (pertence?(id(u),usuarios(biblioteca(a,us,es)))):Bool
+
+1>[4] rule: eq usuarios(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = US
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[4] (usuarios(biblioteca(a,us,es))):ConjuntoUsuarios --> (us):ConjuntoUsuarios
+
+1>[5] rule: eq pertence?(id(u),us) = true
+    {}
+1<[5] (pertence?(id(u),us)):Bool --> (true):Bool
+
+1>[6] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> valido?(u) }
+1<[6] (not valido?(u)):Bool --> (valido?(u) xor true):Bool
+
+1>[7] rule: eq (true or A:Bool) = true
+    { A:Bool |-> (true xor valido?(u)) }
+1<[7] (true or (true xor valido?(u))):Bool --> (true):Bool
+
+1>[8] rule: eq registrarUsuario(U,biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = biblioteca(A,adicionarUsuario(U,US),ES)
+    { U |-> u, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us, A:Acervo |-> a }
+1<[8] (registrarUsuario(u,biblioteca(a,us,es))):Biblioteca --> (biblioteca(a,adicionarUsuario(u,us),es)):Biblioteca
+
+1>[9] rule: eq adicionarUsuario(U,US:ConjuntoUsuarios) = (if ((not pertence?(id(U),US)) and valido?(U)) then (U US) else US fi)
+    { U |-> u, US:ConjuntoUsuarios |-> us }
+1<[9] (adicionarUsuario(u,us)):ConjuntoUsuarios --> (if ((not pertence?(id(u),us)) and valido?(u)) then (u us) else us fi):*Cosmos*
+
+1>[10] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertence?(id(u),us) }
+1<[10] (not pertence?(id(u),us)):Bool --> (pertence?(id(u),us) xor true):Bool
+
+1>[11] rule: eq pertence?(id(u),us) = true
+    {}
+1<[11] (pertence?(id(u),us)):Bool --> (true):Bool
+
+1>[12] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[12] (true xor true):Bool --> (false):Bool
+
+1>[13] rule: eq (false and A:Bool) = false
+    { A:Bool |-> valido?(u) }
+1<[13] (false and valido?(u)):Bool --> (false):Bool
+
+1>[14] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> (u us), CYU:*Cosmos* |-> us }
+1<[14] (if false then (u us) else us fi):*Cosmos* --> (us):ConjuntoUsuarios
+
+1>[15] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> biblioteca(a,us,es), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[15] (biblioteca(a,us,es) == biblioteca(a,us,es)):Bool --> (true):Bool
+
+1>[16] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[16] (true and true):Bool --> (true):Bool
+
+1>[17] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[17] (true xor true):Bool --> (false):Bool
+
+1>[18] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[18] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 18 rewrites + 35 matches)
+-- opening module PROVA-INVALIDAS
+-- reduce in %PROVA-INVALIDAS : (invRegistrarUsuarioInvalido(u,biblioteca(a,us,es))):Bool
+1>[1] rule: eq invRegistrarUsuarioInvalido(U,B) = ((usuarioRegistrado?(id(U),B) or (not valido?(U))) implies (registrarUsuario(U,B) == B))
+    { U |-> u, B |-> biblioteca(a,us,es) }
+1<[1] (invRegistrarUsuarioInvalido(u,biblioteca(a,us,es))):Bool --> ((usuarioRegistrado?(id(u),biblioteca(a,us,es)) or (not valido?(u))) implies (registrarUsuario(u,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (usuarioRegistrado?(id(u),biblioteca(a,us,es)) or (not valido?(u))), B:Bool |-> (registrarUsuario(u,biblioteca(a,us,es)) == biblioteca(a,us,es)) }
+1<[2] ((usuarioRegistrado?(id(u),biblioteca(a,us,es)) or (not valido?(u))) implies (registrarUsuario(u,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool --> (((usuarioRegistrado?(id(u),biblioteca(a,us,es)) or (not valido?(u))) and (registrarUsuario(u,biblioteca(a,us,es)) == biblioteca(a,us,es))) xor ((usuarioRegistrado?(id(u),biblioteca(a,us,es)) or (not valido?(u))) xor true)):Bool
+
+1>[3] rule: eq usuarioRegistrado?(UID,B) = pertence?(UID,usuarios(B))
+    { UID |-> id(u), B |-> biblioteca(a,us,es) }
+1<[3] (usuarioRegistrado?(id(u),biblioteca(a,us,es))):Bool --> (pertence?(id(u),usuarios(biblioteca(a,us,es)))):Bool
+
+1>[4] rule: eq usuarios(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = US
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[4] (usuarios(biblioteca(a,us,es))):ConjuntoUsuarios --> (us):ConjuntoUsuarios
+
+1>[5] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> valido?(u) }
+1<[5] (not valido?(u)):Bool --> (valido?(u) xor true):Bool
+
+1>[6] rule: eq valido?(u) = false
+    {}
+1<[6] (valido?(u)):Bool --> (false):Bool
+
+1>[7] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[7] (false xor true):Bool --> (true):Bool
+
+1>[8] rule: eq (true or A:Bool) = true
+    { A:Bool |-> pertence?(id(u),us) }
+1<[8] (pertence?(id(u),us) or true):Bool --> (true):Bool
+
+1>[9] rule: eq registrarUsuario(U,biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = biblioteca(A,adicionarUsuario(U,US),ES)
+    { U |-> u, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us, A:Acervo |-> a }
+1<[9] (registrarUsuario(u,biblioteca(a,us,es))):Biblioteca --> (biblioteca(a,adicionarUsuario(u,us),es)):Biblioteca
+
+1>[10] rule: eq adicionarUsuario(U,US:ConjuntoUsuarios) = (if ((not pertence?(id(U),US)) and valido?(U)) then (U US) else US fi)
+    { U |-> u, US:ConjuntoUsuarios |-> us }
+1<[10] (adicionarUsuario(u,us)):ConjuntoUsuarios --> (if ((not pertence?(id(u),us)) and valido?(u)) then (u us) else us fi):*Cosmos*
+
+1>[11] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> pertence?(id(u),us) }
+1<[11] (not pertence?(id(u),us)):Bool --> (pertence?(id(u),us) xor true):Bool
+
+1>[12] rule: eq valido?(u) = false
+    {}
+1<[12] (valido?(u)):Bool --> (false):Bool
+
+1>[13] rule: eq (false and A:Bool) = false
+    { A:Bool |-> (true xor pertence?(id(u),us)) }
+1<[13] ((true xor pertence?(id(u),us)) and false):Bool --> (false):Bool
+
+1>[14] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> (u us), CYU:*Cosmos* |-> us }
+1<[14] (if false then (u us) else us fi):*Cosmos* --> (us):ConjuntoUsuarios
+
+1>[15] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> biblioteca(a,us,es), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[15] (biblioteca(a,us,es) == biblioteca(a,us,es)):Bool --> (true):Bool
+
+1>[16] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[16] (true and true):Bool --> (true):Bool
+
+1>[17] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[17] (true xor true):Bool --> (false):Bool
+
+1>[18] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[18] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 18 rewrites + 47 matches)
+-- opening module PROVA-INVALIDAS
+-- reduce in %PROVA-INVALIDAS : (invRegistrarUsuarioInvalido(u,biblioteca(a,us,es))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 21 rewrites + 33 matches)
+-- opening module PROVA-INVALIDAS
+-- reduce in %PROVA-INVALIDAS : (invRemoverUsuarioInvalido(uid,biblioteca(a,us,es))):Bool
+1>[1] rule: eq invRemoverUsuarioInvalido(UID,B) = (temLivro?(UID,B) implies (removerUsuario(UID,B) == B))
+    { UID |-> uid, B |-> biblioteca(a,us,es) }
+1<[1] (invRemoverUsuarioInvalido(uid,biblioteca(a,us,es))):Bool --> (temLivro?(uid,biblioteca(a,us,es)) implies (removerUsuario(uid,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> temLivro?(uid,biblioteca(a,us,es)), B:Bool |-> (removerUsuario(uid,biblioteca(a,us,es)) == biblioteca(a,us,es)) }
+1<[2] (temLivro?(uid,biblioteca(a,us,es)) implies (removerUsuario(uid,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool --> ((temLivro?(uid,biblioteca(a,us,es)) and (removerUsuario(uid,biblioteca(a,us,es)) == biblioteca(a,us,es))) xor (temLivro?(uid,biblioteca(a,us,es)) xor true)):Bool
+
+1>[3] rule: eq temLivro?(UID,B) = temLivro?(UID,emprestimos(B))
+    { UID |-> uid, B |-> biblioteca(a,us,es) }
+1<[3] (temLivro?(uid,biblioteca(a,us,es))):Bool --> (temLivro?(uid,emprestimos(biblioteca(a,us,es)))):Bool
+
+1>[4] rule: eq emprestimos(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = ES
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[4] (emprestimos(biblioteca(a,us,es))):ConjuntoEmprestimos --> (es):ConjuntoEmprestimos
+
+1>[5] rule: eq temLivro?(uid,es) = true
+    {}
+1<[5] (temLivro?(uid,es)):Bool --> (true):Bool
+
+1>[6] rule: eq removerUsuario(UID,biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = (if (not temLivro?(UID,ES)) then biblioteca(A,removerUsuario(UID,US),ES) else biblioteca(A,US,ES) fi)
+    { UID |-> uid, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us, A:Acervo |-> a }
+1<[6] (removerUsuario(uid,biblioteca(a,us,es))):Biblioteca --> (if (not temLivro?(uid,es)) then biblioteca(a,removerUsuario(uid,us),es) else biblioteca(a,us,es) fi):*Cosmos*
+
+1>[7] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> temLivro?(uid,es) }
+1<[7] (not temLivro?(uid,es)):Bool --> (temLivro?(uid,es) xor true):Bool
+
+1>[8] rule: eq temLivro?(uid,es) = true
+    {}
+1<[8] (temLivro?(uid,es)):Bool --> (true):Bool
+
+1>[9] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[9] (true xor true):Bool --> (false):Bool
+
+1>[10] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> biblioteca(a,removerUsuario(uid,us),es), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[10] (if false then biblioteca(a,removerUsuario(uid,us),es) else biblioteca(a,us,es) fi):*Cosmos* --> (biblioteca(a,us,es)):Biblioteca
+
+1>[11] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> biblioteca(a,us,es), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[11] (biblioteca(a,us,es) == biblioteca(a,us,es)):Bool --> (true):Bool
+
+1>[12] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[12] (true and true):Bool --> (true):Bool
+
+1>[13] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[13] (true xor true):Bool --> (false):Bool
+
+1>[14] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[14] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0003 sec for 14 rewrites + 19 matches)
+-- opening module PROVA-INVALIDAS
+-- reduce in %PROVA-INVALIDAS : (invRemoverUsuarioInvalido(uid,biblioteca(a,us,es))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 14 rewrites + 23 matches)
+-- opening module PROVA-INVALIDAS
+-- reduce in %PROVA-INVALIDAS : (invEmprestarLivroInvalido(lid,uid,biblioteca(a,us,es))):Bool
+1>[1] rule: eq invEmprestarLivroInvalido(LID,UID,B) = (((not disponivel?(LID,B)) or (not usuarioRegistrado?(UID,B))) implies (emprestarLivro(LID,UID,B) == B))
+    { LID |-> lid, B |-> biblioteca(a,us,es), UID |-> uid }
+1<[1] (invEmprestarLivroInvalido(lid,uid,biblioteca(a,us,es))):Bool --> (((not disponivel?(lid,biblioteca(a,us,es))) or (not usuarioRegistrado?(uid,biblioteca(a,us,es)))) implies (emprestarLivro(lid,uid,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> ((not disponivel?(lid,biblioteca(a,us,es))) or (not usuarioRegistrado?(uid,biblioteca(a,us,es)))), B:Bool |-> (emprestarLivro(lid,uid,biblioteca(a,us,es)) == biblioteca(a,us,es)) }
+1<[2] (((not disponivel?(lid,biblioteca(a,us,es))) or (not usuarioRegistrado?(uid,biblioteca(a,us,es)))) implies (emprestarLivro(lid,uid,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool --> ((((not disponivel?(lid,biblioteca(a,us,es))) or (not usuarioRegistrado?(uid,biblioteca(a,us,es)))) and (emprestarLivro(lid,uid,biblioteca(a,us,es)) == biblioteca(a,us,es))) xor (((not disponivel?(lid,biblioteca(a,us,es))) or (not usuarioRegistrado?(uid,biblioteca(a,us,es)))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> disponivel?(lid,biblioteca(a,us,es)) }
+1<[3] (not disponivel?(lid,biblioteca(a,us,es))):Bool --> (disponivel?(lid,biblioteca(a,us,es)) xor true):Bool
+
+1>[4] rule: eq disponivel?(LID,B) = (pertenceAcervo?(LID,B) and (not emprestado?(LID,B)))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[4] (disponivel?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,biblioteca(a,us,es)) and (not emprestado?(lid,biblioteca(a,us,es)))):Bool
+
+1>[5] rule: eq pertenceAcervo?(LID,B) = pertenceAcervo?(LID,acervo(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[5] (pertenceAcervo?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,acervo(biblioteca(a,us,es)))):Bool
+
+1>[6] rule: eq acervo(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = A
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[6] (acervo(biblioteca(a,us,es))):Acervo --> (a):Acervo
+
+1>[7] rule: eq pertenceAcervo?(lid,a) = false
+    {}
+1<[7] (pertenceAcervo?(lid,a)):Bool --> (false):Bool
+
+1>[8] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid,biblioteca(a,us,es)) }
+1<[8] (not emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,biblioteca(a,us,es)) xor true):Bool
+
+1>[9] rule: eq emprestado?(LID,B) = emprestado?(LID,emprestimos(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[9] (emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,emprestimos(biblioteca(a,us,es)))):Bool
+
+1>[10] rule: eq emprestimos(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = ES
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[10] (emprestimos(biblioteca(a,us,es))):ConjuntoEmprestimos --> (es):ConjuntoEmprestimos
+
+1>[11] rule: eq (false and A:Bool) = false
+    { A:Bool |-> (true xor emprestado?(lid,es)) }
+1<[11] (false and (true xor emprestado?(lid,es))):Bool --> (false):Bool
+
+1>[12] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[12] (false xor true):Bool --> (true):Bool
+
+1>[13] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> usuarioRegistrado?(uid,biblioteca(a,us,es)) }
+1<[13] (not usuarioRegistrado?(uid,biblioteca(a,us,es))):Bool --> (usuarioRegistrado?(uid,biblioteca(a,us,es)) xor true):Bool
+
+1>[14] rule: eq usuarioRegistrado?(UID,B) = pertence?(UID,usuarios(B))
+    { UID |-> uid, B |-> biblioteca(a,us,es) }
+1<[14] (usuarioRegistrado?(uid,biblioteca(a,us,es))):Bool --> (pertence?(uid,usuarios(biblioteca(a,us,es)))):Bool
+
+1>[15] rule: eq usuarios(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = US
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[15] (usuarios(biblioteca(a,us,es))):ConjuntoUsuarios --> (us):ConjuntoUsuarios
+
+1>[16] rule: eq (true or A:Bool) = true
+    { A:Bool |-> (true xor pertence?(uid,us)) }
+1<[16] (true or (true xor pertence?(uid,us))):Bool --> (true):Bool
+
+1>[17] rule: eq emprestarLivro(LID,UID,biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = (if (disponivel?(LID,biblioteca(A,US,ES)) and usuarioRegistrado?(UID,biblioteca(A,US,ES))) then biblioteca(A,US,emprestar(LID,UID,ES)) else biblioteca(A,US,ES) fi)
+    { LID |-> lid, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us, A:Acervo |-> a, UID |-> uid }
+1<[17] (emprestarLivro(lid,uid,biblioteca(a,us,es))):Biblioteca --> (if (disponivel?(lid,biblioteca(a,us,es)) and usuarioRegistrado?(uid,biblioteca(a,us,es))) then biblioteca(a,us,emprestar(lid,uid,es)) else biblioteca(a,us,es) fi):*Cosmos*
+
+1>[18] rule: eq disponivel?(LID,B) = (pertenceAcervo?(LID,B) and (not emprestado?(LID,B)))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[18] (disponivel?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,biblioteca(a,us,es)) and (not emprestado?(lid,biblioteca(a,us,es)))):Bool
+
+1>[19] rule: eq pertenceAcervo?(LID,B) = pertenceAcervo?(LID,acervo(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[19] (pertenceAcervo?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,acervo(biblioteca(a,us,es)))):Bool
+
+1>[20] rule: eq acervo(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = A
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[20] (acervo(biblioteca(a,us,es))):Acervo --> (a):Acervo
+
+1>[21] rule: eq pertenceAcervo?(lid,a) = false
+    {}
+1<[21] (pertenceAcervo?(lid,a)):Bool --> (false):Bool
+
+1>[22] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid,biblioteca(a,us,es)) }
+1<[22] (not emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,biblioteca(a,us,es)) xor true):Bool
+
+1>[23] rule: eq emprestado?(LID,B) = emprestado?(LID,emprestimos(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[23] (emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,emprestimos(biblioteca(a,us,es)))):Bool
+
+1>[24] rule: eq emprestimos(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = ES
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[24] (emprestimos(biblioteca(a,us,es))):ConjuntoEmprestimos --> (es):ConjuntoEmprestimos
+
+1>[25] rule: eq (false and A:Bool) = false
+    { A:Bool |-> (true xor emprestado?(lid,es)) }
+1<[25] (false and (true xor emprestado?(lid,es))):Bool --> (false):Bool
+
+1>[26] rule: eq usuarioRegistrado?(UID,B) = pertence?(UID,usuarios(B))
+    { UID |-> uid, B |-> biblioteca(a,us,es) }
+1<[26] (usuarioRegistrado?(uid,biblioteca(a,us,es))):Bool --> (pertence?(uid,usuarios(biblioteca(a,us,es)))):Bool
+
+1>[27] rule: eq usuarios(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = US
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[27] (usuarios(biblioteca(a,us,es))):ConjuntoUsuarios --> (us):ConjuntoUsuarios
+
+1>[28] rule: eq (false and A:Bool) = false
+    { A:Bool |-> pertence?(uid,us) }
+1<[28] (false and pertence?(uid,us)):Bool --> (false):Bool
+
+1>[29] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> biblioteca(a,us,emprestar(lid,uid,es)), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[29] (if false then biblioteca(a,us,emprestar(lid,uid,es)) else biblioteca(a,us,es) fi):*Cosmos* --> (biblioteca(a,us,es)):Biblioteca
+
+1>[30] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> biblioteca(a,us,es), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[30] (biblioteca(a,us,es) == biblioteca(a,us,es)):Bool --> (true):Bool
+
+1>[31] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[31] (true and true):Bool --> (true):Bool
+
+1>[32] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[32] (true xor true):Bool --> (false):Bool
+
+1>[33] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[33] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0007 sec for 33 rewrites + 76 matches)
+-- opening module PROVA-INVALIDAS
+-- reduce in %PROVA-INVALIDAS : (invEmprestarLivroInvalido(lid,uid,biblioteca(a,us,es))):Bool
+1>[1] rule: eq invEmprestarLivroInvalido(LID,UID,B) = (((not disponivel?(LID,B)) or (not usuarioRegistrado?(UID,B))) implies (emprestarLivro(LID,UID,B) == B))
+    { LID |-> lid, B |-> biblioteca(a,us,es), UID |-> uid }
+1<[1] (invEmprestarLivroInvalido(lid,uid,biblioteca(a,us,es))):Bool --> (((not disponivel?(lid,biblioteca(a,us,es))) or (not usuarioRegistrado?(uid,biblioteca(a,us,es)))) implies (emprestarLivro(lid,uid,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> ((not disponivel?(lid,biblioteca(a,us,es))) or (not usuarioRegistrado?(uid,biblioteca(a,us,es)))), B:Bool |-> (emprestarLivro(lid,uid,biblioteca(a,us,es)) == biblioteca(a,us,es)) }
+1<[2] (((not disponivel?(lid,biblioteca(a,us,es))) or (not usuarioRegistrado?(uid,biblioteca(a,us,es)))) implies (emprestarLivro(lid,uid,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool --> ((((not disponivel?(lid,biblioteca(a,us,es))) or (not usuarioRegistrado?(uid,biblioteca(a,us,es)))) and (emprestarLivro(lid,uid,biblioteca(a,us,es)) == biblioteca(a,us,es))) xor (((not disponivel?(lid,biblioteca(a,us,es))) or (not usuarioRegistrado?(uid,biblioteca(a,us,es)))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> disponivel?(lid,biblioteca(a,us,es)) }
+1<[3] (not disponivel?(lid,biblioteca(a,us,es))):Bool --> (disponivel?(lid,biblioteca(a,us,es)) xor true):Bool
+
+1>[4] rule: eq disponivel?(LID,B) = (pertenceAcervo?(LID,B) and (not emprestado?(LID,B)))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[4] (disponivel?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,biblioteca(a,us,es)) and (not emprestado?(lid,biblioteca(a,us,es)))):Bool
+
+1>[5] rule: eq pertenceAcervo?(LID,B) = pertenceAcervo?(LID,acervo(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[5] (pertenceAcervo?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,acervo(biblioteca(a,us,es)))):Bool
+
+1>[6] rule: eq acervo(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = A
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[6] (acervo(biblioteca(a,us,es))):Acervo --> (a):Acervo
+
+1>[7] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid,biblioteca(a,us,es)) }
+1<[7] (not emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,biblioteca(a,us,es)) xor true):Bool
+
+1>[8] rule: eq emprestado?(LID,B) = emprestado?(LID,emprestimos(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[8] (emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,emprestimos(biblioteca(a,us,es)))):Bool
+
+1>[9] rule: eq emprestimos(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = ES
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[9] (emprestimos(biblioteca(a,us,es))):ConjuntoEmprestimos --> (es):ConjuntoEmprestimos
+
+1>[10] rule: eq emprestado?(lid,es) = true
+    {}
+1<[10] (emprestado?(lid,es)):Bool --> (true):Bool
+
+1>[11] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[11] (true xor true):Bool --> (false):Bool
+
+1>[12] rule: eq (false and A:Bool) = false
+    { A:Bool |-> pertenceAcervo?(lid,a) }
+1<[12] (pertenceAcervo?(lid,a) and false):Bool --> (false):Bool
+
+1>[13] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[13] (false xor true):Bool --> (true):Bool
+
+1>[14] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> usuarioRegistrado?(uid,biblioteca(a,us,es)) }
+1<[14] (not usuarioRegistrado?(uid,biblioteca(a,us,es))):Bool --> (usuarioRegistrado?(uid,biblioteca(a,us,es)) xor true):Bool
+
+1>[15] rule: eq usuarioRegistrado?(UID,B) = pertence?(UID,usuarios(B))
+    { UID |-> uid, B |-> biblioteca(a,us,es) }
+1<[15] (usuarioRegistrado?(uid,biblioteca(a,us,es))):Bool --> (pertence?(uid,usuarios(biblioteca(a,us,es)))):Bool
+
+1>[16] rule: eq usuarios(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = US
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[16] (usuarios(biblioteca(a,us,es))):ConjuntoUsuarios --> (us):ConjuntoUsuarios
+
+1>[17] rule: eq (true or A:Bool) = true
+    { A:Bool |-> (true xor pertence?(uid,us)) }
+1<[17] (true or (true xor pertence?(uid,us))):Bool --> (true):Bool
+
+1>[18] rule: eq emprestarLivro(LID,UID,biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = (if (disponivel?(LID,biblioteca(A,US,ES)) and usuarioRegistrado?(UID,biblioteca(A,US,ES))) then biblioteca(A,US,emprestar(LID,UID,ES)) else biblioteca(A,US,ES) fi)
+    { LID |-> lid, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us, A:Acervo |-> a, UID |-> uid }
+1<[18] (emprestarLivro(lid,uid,biblioteca(a,us,es))):Biblioteca --> (if (disponivel?(lid,biblioteca(a,us,es)) and usuarioRegistrado?(uid,biblioteca(a,us,es))) then biblioteca(a,us,emprestar(lid,uid,es)) else biblioteca(a,us,es) fi):*Cosmos*
+
+1>[19] rule: eq disponivel?(LID,B) = (pertenceAcervo?(LID,B) and (not emprestado?(LID,B)))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[19] (disponivel?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,biblioteca(a,us,es)) and (not emprestado?(lid,biblioteca(a,us,es)))):Bool
+
+1>[20] rule: eq pertenceAcervo?(LID,B) = pertenceAcervo?(LID,acervo(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[20] (pertenceAcervo?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,acervo(biblioteca(a,us,es)))):Bool
+
+1>[21] rule: eq acervo(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = A
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[21] (acervo(biblioteca(a,us,es))):Acervo --> (a):Acervo
+
+1>[22] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid,biblioteca(a,us,es)) }
+1<[22] (not emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,biblioteca(a,us,es)) xor true):Bool
+
+1>[23] rule: eq emprestado?(LID,B) = emprestado?(LID,emprestimos(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[23] (emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,emprestimos(biblioteca(a,us,es)))):Bool
+
+1>[24] rule: eq emprestimos(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = ES
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[24] (emprestimos(biblioteca(a,us,es))):ConjuntoEmprestimos --> (es):ConjuntoEmprestimos
+
+1>[25] rule: eq emprestado?(lid,es) = true
+    {}
+1<[25] (emprestado?(lid,es)):Bool --> (true):Bool
+
+1>[26] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[26] (true xor true):Bool --> (false):Bool
+
+1>[27] rule: eq (false and A:Bool) = false
+    { A:Bool |-> pertenceAcervo?(lid,a) }
+1<[27] (pertenceAcervo?(lid,a) and false):Bool --> (false):Bool
+
+1>[28] rule: eq usuarioRegistrado?(UID,B) = pertence?(UID,usuarios(B))
+    { UID |-> uid, B |-> biblioteca(a,us,es) }
+1<[28] (usuarioRegistrado?(uid,biblioteca(a,us,es))):Bool --> (pertence?(uid,usuarios(biblioteca(a,us,es)))):Bool
+
+1>[29] rule: eq usuarios(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = US
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[29] (usuarios(biblioteca(a,us,es))):ConjuntoUsuarios --> (us):ConjuntoUsuarios
+
+1>[30] rule: eq (false and A:Bool) = false
+    { A:Bool |-> pertence?(uid,us) }
+1<[30] (false and pertence?(uid,us)):Bool --> (false):Bool
+
+1>[31] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> biblioteca(a,us,emprestar(lid,uid,es)), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[31] (if false then biblioteca(a,us,emprestar(lid,uid,es)) else biblioteca(a,us,es) fi):*Cosmos* --> (biblioteca(a,us,es)):Biblioteca
+
+1>[32] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> biblioteca(a,us,es), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[32] (biblioteca(a,us,es) == biblioteca(a,us,es)):Bool --> (true):Bool
+
+1>[33] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[33] (true and true):Bool --> (true):Bool
+
+1>[34] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[34] (true xor true):Bool --> (false):Bool
+
+1>[35] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[35] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0008 sec for 35 rewrites + 74 matches)
+-- opening module PROVA-INVALIDAS
+-- reduce in %PROVA-INVALIDAS : (invEmprestarLivroInvalido(lid,uid,biblioteca(a,us,es))):Bool
+1>[1] rule: eq invEmprestarLivroInvalido(LID,UID,B) = (((not disponivel?(LID,B)) or (not usuarioRegistrado?(UID,B))) implies (emprestarLivro(LID,UID,B) == B))
+    { LID |-> lid, B |-> biblioteca(a,us,es), UID |-> uid }
+1<[1] (invEmprestarLivroInvalido(lid,uid,biblioteca(a,us,es))):Bool --> (((not disponivel?(lid,biblioteca(a,us,es))) or (not usuarioRegistrado?(uid,biblioteca(a,us,es)))) implies (emprestarLivro(lid,uid,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> ((not disponivel?(lid,biblioteca(a,us,es))) or (not usuarioRegistrado?(uid,biblioteca(a,us,es)))), B:Bool |-> (emprestarLivro(lid,uid,biblioteca(a,us,es)) == biblioteca(a,us,es)) }
+1<[2] (((not disponivel?(lid,biblioteca(a,us,es))) or (not usuarioRegistrado?(uid,biblioteca(a,us,es)))) implies (emprestarLivro(lid,uid,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool --> ((((not disponivel?(lid,biblioteca(a,us,es))) or (not usuarioRegistrado?(uid,biblioteca(a,us,es)))) and (emprestarLivro(lid,uid,biblioteca(a,us,es)) == biblioteca(a,us,es))) xor (((not disponivel?(lid,biblioteca(a,us,es))) or (not usuarioRegistrado?(uid,biblioteca(a,us,es)))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> disponivel?(lid,biblioteca(a,us,es)) }
+1<[3] (not disponivel?(lid,biblioteca(a,us,es))):Bool --> (disponivel?(lid,biblioteca(a,us,es)) xor true):Bool
+
+1>[4] rule: eq disponivel?(LID,B) = (pertenceAcervo?(LID,B) and (not emprestado?(LID,B)))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[4] (disponivel?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,biblioteca(a,us,es)) and (not emprestado?(lid,biblioteca(a,us,es)))):Bool
+
+1>[5] rule: eq pertenceAcervo?(LID,B) = pertenceAcervo?(LID,acervo(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[5] (pertenceAcervo?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,acervo(biblioteca(a,us,es)))):Bool
+
+1>[6] rule: eq acervo(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = A
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[6] (acervo(biblioteca(a,us,es))):Acervo --> (a):Acervo
+
+1>[7] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid,biblioteca(a,us,es)) }
+1<[7] (not emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,biblioteca(a,us,es)) xor true):Bool
+
+1>[8] rule: eq emprestado?(LID,B) = emprestado?(LID,emprestimos(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[8] (emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,emprestimos(biblioteca(a,us,es)))):Bool
+
+1>[9] rule: eq emprestimos(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = ES
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[9] (emprestimos(biblioteca(a,us,es))):ConjuntoEmprestimos --> (es):ConjuntoEmprestimos
+
+1>[10] rule: eq (A:Bool and (B:Bool xor C:Bool)) = ((A and B) xor (A and C))
+    { C:Bool |-> true, B:Bool |-> emprestado?(lid,es), A:Bool |-> pertenceAcervo?(lid,a) }
+1<[10] (pertenceAcervo?(lid,a) and (true xor emprestado?(lid,es))):Bool --> ((pertenceAcervo?(lid,a) and emprestado?(lid,es)) xor (pertenceAcervo?(lid,a) and true)):Bool
+
+1>[11] rule: eq (true and A:Bool) = A
+    { A:Bool |-> pertenceAcervo?(lid,a) }
+1<[11] (pertenceAcervo?(lid,a) and true):Bool --> (pertenceAcervo?(lid,a)):Bool
+
+1>[12] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> usuarioRegistrado?(uid,biblioteca(a,us,es)) }
+1<[12] (not usuarioRegistrado?(uid,biblioteca(a,us,es))):Bool --> (usuarioRegistrado?(uid,biblioteca(a,us,es)) xor true):Bool
+
+1>[13] rule: eq usuarioRegistrado?(UID,B) = pertence?(UID,usuarios(B))
+    { UID |-> uid, B |-> biblioteca(a,us,es) }
+1<[13] (usuarioRegistrado?(uid,biblioteca(a,us,es))):Bool --> (pertence?(uid,usuarios(biblioteca(a,us,es)))):Bool
+
+1>[14] rule: eq usuarios(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = US
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[14] (usuarios(biblioteca(a,us,es))):ConjuntoUsuarios --> (us):ConjuntoUsuarios
+
+1>[15] rule: eq pertence?(uid,us) = false
+    {}
+1<[15] (pertence?(uid,us)):Bool --> (false):Bool
+
+1>[16] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[16] (false xor true):Bool --> (true):Bool
+
+1>[17] rule: eq (true or A:Bool) = true
+    { A:Bool |-> (true xor ((emprestado?(lid,es) and pertenceAcervo?(lid,a)) xor pertenceAcervo?(lid,a))) }
+1<[17] ((true xor ((emprestado?(lid,es) and pertenceAcervo?(lid,a)) xor pertenceAcervo?(lid,a))) or true):Bool --> (true):Bool
+
+1>[18] rule: eq emprestarLivro(LID,UID,biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = (if (disponivel?(LID,biblioteca(A,US,ES)) and usuarioRegistrado?(UID,biblioteca(A,US,ES))) then biblioteca(A,US,emprestar(LID,UID,ES)) else biblioteca(A,US,ES) fi)
+    { LID |-> lid, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us, A:Acervo |-> a, UID |-> uid }
+1<[18] (emprestarLivro(lid,uid,biblioteca(a,us,es))):Biblioteca --> (if (disponivel?(lid,biblioteca(a,us,es)) and usuarioRegistrado?(uid,biblioteca(a,us,es))) then biblioteca(a,us,emprestar(lid,uid,es)) else biblioteca(a,us,es) fi):*Cosmos*
+
+1>[19] rule: eq disponivel?(LID,B) = (pertenceAcervo?(LID,B) and (not emprestado?(LID,B)))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[19] (disponivel?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,biblioteca(a,us,es)) and (not emprestado?(lid,biblioteca(a,us,es)))):Bool
+
+1>[20] rule: eq pertenceAcervo?(LID,B) = pertenceAcervo?(LID,acervo(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[20] (pertenceAcervo?(lid,biblioteca(a,us,es))):Bool --> (pertenceAcervo?(lid,acervo(biblioteca(a,us,es)))):Bool
+
+1>[21] rule: eq acervo(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = A
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[21] (acervo(biblioteca(a,us,es))):Acervo --> (a):Acervo
+
+1>[22] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> emprestado?(lid,biblioteca(a,us,es)) }
+1<[22] (not emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,biblioteca(a,us,es)) xor true):Bool
+
+1>[23] rule: eq emprestado?(LID,B) = emprestado?(LID,emprestimos(B))
+    { LID |-> lid, B |-> biblioteca(a,us,es) }
+1<[23] (emprestado?(lid,biblioteca(a,us,es))):Bool --> (emprestado?(lid,emprestimos(biblioteca(a,us,es)))):Bool
+
+1>[24] rule: eq emprestimos(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = ES
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[24] (emprestimos(biblioteca(a,us,es))):ConjuntoEmprestimos --> (es):ConjuntoEmprestimos
+
+1>[25] rule: eq (A:Bool and (B:Bool xor C:Bool)) = ((A and B) xor (A and C))
+    { C:Bool |-> true, B:Bool |-> emprestado?(lid,es), A:Bool |-> pertenceAcervo?(lid,a) }
+1<[25] (pertenceAcervo?(lid,a) and (true xor emprestado?(lid,es))):Bool --> ((pertenceAcervo?(lid,a) and emprestado?(lid,es)) xor (pertenceAcervo?(lid,a) and true)):Bool
+
+1>[26] rule: eq (true and A:Bool) = A
+    { A:Bool |-> pertenceAcervo?(lid,a) }
+1<[26] (pertenceAcervo?(lid,a) and true):Bool --> (pertenceAcervo?(lid,a)):Bool
+
+1>[27] rule: eq usuarioRegistrado?(UID,B) = pertence?(UID,usuarios(B))
+    { UID |-> uid, B |-> biblioteca(a,us,es) }
+1<[27] (usuarioRegistrado?(uid,biblioteca(a,us,es))):Bool --> (pertence?(uid,usuarios(biblioteca(a,us,es)))):Bool
+
+1>[28] rule: eq usuarios(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = US
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[28] (usuarios(biblioteca(a,us,es))):ConjuntoUsuarios --> (us):ConjuntoUsuarios
+
+1>[29] rule: eq pertence?(uid,us) = false
+    {}
+1<[29] (pertence?(uid,us)):Bool --> (false):Bool
+
+1>[30] rule: eq (false and A:Bool) = false
+    { A:Bool |-> (pertenceAcervo?(lid,a) xor (emprestado?(lid,es) and pertenceAcervo?(lid,a))) }
+1<[30] ((pertenceAcervo?(lid,a) xor (emprestado?(lid,es) and pertenceAcervo?(lid,a))) and false):Bool --> (false):Bool
+
+1>[31] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> biblioteca(a,us,emprestar(lid,uid,es)), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[31] (if false then biblioteca(a,us,emprestar(lid,uid,es)) else biblioteca(a,us,es) fi):*Cosmos* --> (biblioteca(a,us,es)):Biblioteca
+
+1>[32] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> biblioteca(a,us,es), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[32] (biblioteca(a,us,es) == biblioteca(a,us,es)):Bool --> (true):Bool
+
+1>[33] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[33] (true and true):Bool --> (true):Bool
+
+1>[34] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[34] (true xor true):Bool --> (false):Bool
+
+1>[35] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[35] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0009 sec for 35 rewrites + 150 matches)
+-- opening module PROVA-INVALIDAS
+-- reduce in %PROVA-INVALIDAS : (invEmprestarLivroInvalido(lid,uid,biblioteca(a,us,es))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 41 rewrites + 61 matches)
+-- opening module PROVA-INVALIDAS
+-- reduce in %PROVA-INVALIDAS : (invDevolverLivroInvalido(lid,uid,biblioteca(a,us,es))):Bool
+1>[1] rule: eq invDevolverLivroInvalido(LID,UID,B) = ((not temLivro?(UID,LID,B)) implies (devolverLivro(LID,UID,B) == B))
+    { LID |-> lid, B |-> biblioteca(a,us,es), UID |-> uid }
+1<[1] (invDevolverLivroInvalido(lid,uid,biblioteca(a,us,es))):Bool --> ((not temLivro?(uid,lid,biblioteca(a,us,es))) implies (devolverLivro(lid,uid,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool
+
+1>[2] rule: eq (A:Bool implies B:Bool) = ((A and B) xor (A xor true))
+    { A:Bool |-> (not temLivro?(uid,lid,biblioteca(a,us,es))), B:Bool |-> (devolverLivro(lid,uid,biblioteca(a,us,es)) == biblioteca(a,us,es)) }
+1<[2] ((not temLivro?(uid,lid,biblioteca(a,us,es))) implies (devolverLivro(lid,uid,biblioteca(a,us,es)) == biblioteca(a,us,es))):Bool --> (((not temLivro?(uid,lid,biblioteca(a,us,es))) and (devolverLivro(lid,uid,biblioteca(a,us,es)) == biblioteca(a,us,es))) xor ((not temLivro?(uid,lid,biblioteca(a,us,es))) xor true)):Bool
+
+1>[3] rule: eq (not A:Bool) = (A xor true)
+    { A:Bool |-> temLivro?(uid,lid,biblioteca(a,us,es)) }
+1<[3] (not temLivro?(uid,lid,biblioteca(a,us,es))):Bool --> (temLivro?(uid,lid,biblioteca(a,us,es)) xor true):Bool
+
+1>[4] rule: eq temLivro?(UID,LID,B) = temLivro?(UID,LID,emprestimos(B))
+    { UID |-> uid, B |-> biblioteca(a,us,es), LID |-> lid }
+1<[4] (temLivro?(uid,lid,biblioteca(a,us,es))):Bool --> (temLivro?(uid,lid,emprestimos(biblioteca(a,us,es)))):Bool
+
+1>[5] rule: eq emprestimos(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = ES
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[5] (emprestimos(biblioteca(a,us,es))):ConjuntoEmprestimos --> (es):ConjuntoEmprestimos
+
+1>[6] rule: eq temLivro?(uid,lid,es) = false
+    {}
+1<[6] (temLivro?(uid,lid,es)):Bool --> (false):Bool
+
+1>[7] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[7] (false xor true):Bool --> (true):Bool
+
+1>[8] rule: eq devolverLivro(LID,UID,biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = (if temLivro?(UID,LID,biblioteca(A,US,ES)) then biblioteca(A,US,devolver(LID,ES)) else biblioteca(A,US,ES) fi)
+    { LID |-> lid, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us, A:Acervo |-> a, UID |-> uid }
+1<[8] (devolverLivro(lid,uid,biblioteca(a,us,es))):Biblioteca --> (if temLivro?(uid,lid,biblioteca(a,us,es)) then biblioteca(a,us,devolver(lid,es)) else biblioteca(a,us,es) fi):*Cosmos*
+
+1>[9] rule: eq temLivro?(UID,LID,B) = temLivro?(UID,LID,emprestimos(B))
+    { UID |-> uid, B |-> biblioteca(a,us,es), LID |-> lid }
+1<[9] (temLivro?(uid,lid,biblioteca(a,us,es))):Bool --> (temLivro?(uid,lid,emprestimos(biblioteca(a,us,es)))):Bool
+
+1>[10] rule: eq emprestimos(biblioteca(A:Acervo,US:ConjuntoUsuarios,ES:ConjuntoEmprestimos)) = ES
+    { A:Acervo |-> a, ES:ConjuntoEmprestimos |-> es, US:ConjuntoUsuarios |-> us }
+1<[10] (emprestimos(biblioteca(a,us,es))):ConjuntoEmprestimos --> (es):ConjuntoEmprestimos
+
+1>[11] rule: eq temLivro?(uid,lid,es) = false
+    {}
+1<[11] (temLivro?(uid,lid,es)):Bool --> (false):Bool
+
+1>[12] rule: eq (if false then CXU:*Cosmos* else CYU:*Cosmos* fi) = CYU
+    { CXU:*Cosmos* |-> biblioteca(a,us,devolver(lid,es)), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[12] (if false then biblioteca(a,us,devolver(lid,es)) else biblioteca(a,us,es) fi):*Cosmos* --> (biblioteca(a,us,es)):Biblioteca
+
+1>[13] rule: eq (CXU:*Cosmos* == CYU:*Cosmos*) = #!! (coerce-to-bool
+                                                      (term-equational-equal
+                                                       cxu cyu))
+    { CXU:*Cosmos* |-> biblioteca(a,us,es), CYU:*Cosmos* |-> biblioteca(a,us,es) }
+1<[13] (biblioteca(a,us,es) == biblioteca(a,us,es)):Bool --> (true):Bool
+
+1>[14] rule: eq (true and A:Bool) = A
+    { A:Bool |-> true }
+1<[14] (true and true):Bool --> (true):Bool
+
+1>[15] rule: eq (A:Bool xor A) = false
+    { A:Bool |-> true }
+1<[15] (true xor true):Bool --> (false):Bool
+
+1>[16] rule: eq (false xor A:Bool) = A
+    { A:Bool |-> true }
+1<[16] (true xor false):Bool --> (true):Bool
+
+(true):Bool
+(0.0000 sec for parse, 0.0004 sec for 16 rewrites + 23 matches)
+-- opening module PROVA-INVALIDAS
+-- reduce in %PROVA-INVALIDAS : (invDevolverLivroInvalido(lid,uid,biblioteca(a,us,es))):Bool
+(true):Bool
+(0.0000 sec for parse, 0.0001 sec for 16 rewrites + 24 matches)[Leaving CafeOBJ]
