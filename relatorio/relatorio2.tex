@@ -329,43 +329,126 @@ Por fim, o arquivo \code{conservacao-invariante.cafe} reúne seis lemas em \code
 
 \subsection{Enunciado informal e formal}
 \begin{teorema}[Validade do acervo]
-Todo acervo construído a partir de \code{iniciarAcervo} pelas operações \code{adicionarLivro} e \code{removerDoAcervo} possui identificadores únicos e apenas livros válidos:
+Em todo acervo $A$ obtido de \code{iniciarAcervo} por uma sequência finita de inserções
+(\code{adicionarLivro}) e remoções (\code{removerDoAcervo}), os exemplares têm identificadores
+distintos e todos os livros são válidos. Assim, o predicado de \code{PROVA-ACERVO} satisfaz
 \[
-  \code{invValido}(A) \;=\; \code{idsUnicos?}(A) \;\land\; \code{todosValidos?}(A).
+  \code{invValido}(A) \;=\; \bigl(\code{idsUnicos?}(A) \land \code{todosValidos?}(A)\bigr)
+  \;=\; \code{true}.
 \]
 \end{teorema}
-\pendencia{Relacionar explicitamente com as regras do TP1 (unicidade de tombos/IDs e integridade dos dados de livro).}
+
+As regras 6 e 10 do relatório do TP1 exigem a unicidade do tombo (\code{LivroId}) e a
+validade dos dados de cada exemplar. Dois exemplares podem compartilhar o mesmo
+\code{ObraId}. Pela equação \code{[LV6]}, título e autor devem ser diferentes de
+\code{""} e o ano deve ser positivo. A restrição aos acervos alcançáveis é essencial,
+pois o construtor do multiconjunto admite termos como \code{l l}, com o mesmo tombo duas vezes.
 
 \subsection{Estratégia de prova, casos exaustivos e saída da ferramenta}
-\pendencia{Descrever a indução sobre alcançabilidade no componente \code{Acervo} (base + \code{adicionarLivro} + \code{removerDoAcervo}, 7 blocos em \code{proofs/acervo-invariante.cafe}) e preencher a tabela de casos abaixo a partir de \code{logs/acervo-invariante.log}.}
+
+A indução é sobre o número de operações. Na base, \code{[IA]} produz \code{vazioAcervo},
+para o qual \code{[IU1]} e \code{[TV1]} dão \code{true}. Para inserir \code{l} em \code{a},
+usamos a hipótese de indução (HI) nas duas equações \code{idsUnicos?(a) = true} e
+\code{todosValidos?(a) = true}. Escrevemos \code{P} para \code{pertenceAcervo?(id(l),a)}
+e \code{V} para \code{valido?(l)}. Se \code{P} é falso, \code{V} decide a inserção.
+Se \code{P} é verdadeiro, \code{[AD]} devolve \code{a} para ambos os valores de \code{V}.
+
+Para cada \code{id0} de sort \code{LivroId}, provamos por indução estrutural sobre o acervo $A$ a implicação
+\[
+  \code{invValido}(A) \implies \code{invValido}(\code{removerDoAcervo}(\code{id0},A)).
+\]
+O caso vazio segue de \code{[RA1]}. Em um acervo não vazio, destacamos um exemplar
+\code{l} e escrevemos \code{l a'}. Por \code{[IU2]} e \code{[TV2]}, a validade da entrada
+implica que \code{a'} e \code{l} são válidos e que \code{id(l)} está ausente de \code{a'}.
+A HI estrutural aplicada a \code{a'} garante a validade de \code{R = removerDoAcervo(id0,a')}.
+Pela equação \code{[RA2]}, a remoção devolve \code{R} se os tombos coincidem e \code{l R} se diferem.
+
+Os sete últimos blocos de \code{proofs/acervo-invariante.cafe} verificam o invariante.
+Os onze anteriores tratam dos lemas. A tabela segue a ordem de \code{logs/acervo-invariante.log}
+no CafeOBJ 1.6.2.
 
 \begin{center}
 \small
-\begin{tabular}{@{}llll@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll>{\ttfamily}l>{\ttfamily}lr@{}}
 \toprule
-\textbf{Caso} & \textbf{Condição} & \textbf{Saída} & \textbf{Reescritas} \\
+\textbf{Caso} & \textbf{Condição ou entrada} & \textnormal{\textbf{Acervo resultante}} &
+\textnormal{\textbf{Saída}} & \textbf{Reescritas} \\
 \midrule
-Base & $A = \code{iniciarAcervo}$ & \code{(true):Bool} & (preencher do log) \\
-\code{adicionarLivro} (1)--(3) & (listar os 3 casos) & \code{(true):Bool} & (preencher do log) \\
-\code{removerDoAcervo} (base + 2) & (listar os 3 casos) & \code{(true):Bool} & (preencher do log) \\
+Base & \code{iniciarAcervo} & vazioAcervo & (true):Bool & 5 \\
+Inserção 1 & \code{P = false} e \code{V = true} & l a & (true):Bool & 19 \\
+Inserção 2 & \code{P = false} e \code{V = false} & a & (true):Bool & 11 \\
+Inserção 3 & \code{P = true} & a & (true):Bool & 10 \\
+Remoção no vazio & \code{iniciarAcervo} & vazioAcervo & (true):Bool & 6 \\
+Remoção 1 & \code{l a'} com \code{(id0 == id(l)) = true} & R & (true):Bool & 7 \\
+Remoção 2 & \code{l a'} com \code{(id0 == id(l)) = false} & l R & (true):Bool & 15 \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{center}
+
+Na remoção 2, para concluir que \code{l R} tem tombos distintos, precisamos mostrar que
+\code{id(l)} continua ausente de \code{R}. A equação local \code{pertenceAcervo?(id(l),R) = false}
+é a conclusão de \code{lemaNaoPertenceRemover(id(l),id0,a')} aplicada à ausência de \code{id(l)} em \code{a'}.
+
+Provamos o lema por indução no acervo. No vazio, valem \code{[RA1]} e \code{[PA1]}. Se o ID já ocorre,
+o antecedente da implicação é falso. Se está ausente, \code{[PA2]} garante que ele
+difere do tombo do exemplar destacado e está ausente do restante. A HI do lema
+resolve a busca no restante, quer \code{[RA2]} descarte o exemplar, quer o mantenha.
+
+Repetimos a remoção 2 sem essa equação local. Após 12 reescritas, o CafeOBJ deixou
+pendente o \code{if} de \code{[IU2]}. Com a equação, a guarda reduz a \code{false} e a HI
+estrutural resolve \code{idsUnicos?(R)}. Por \code{[TV2]}, a validade de \code{l} reduz
+\code{todosValidos?(l R)} a \code{todosValidos?(R)}, que também segue da HI.
 
 \subsection{Caminho completo de reescrita e análise da prova}
+
+Na inserção 1, partimos de \code{invValido(adicionarLivro(l,a))}. Usamos \code{F(X)}
+como abreviação de \code{idsUnicos?(X) and todosValidos?(X)}. Os passos 2 a 8
+reescrevem o argumento comum aos dois predicados. As equações de caso fixam
+\code{P} e \code{V} tanto na guarda da inserção quanto na verificação do novo acervo.
+
 \begin{center}
-\small
-\begin{tabular}{@{}ll@{}}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}r>{\ttfamily}l>{\ttfamily}l>{\ttfamily}l@{}}
 \toprule
-\textbf{Termo} & \textbf{Equação aplicada} \\
+\textbf{Passo} & \textnormal{\textbf{Regra}} & \textnormal{\textbf{Subtermo}} &
+\textnormal{\textbf{Termo após a reescrita}} \\
 \midrule
-\code{invValido(adicionarLivro(l, a))} & (preencher passo a passo a partir do trace real) \\
-\dots & \dots \\
-\code{true} & \code{[Bool]} \\
+ 1 & [IV-A] & \textnormal{Termo inicial} & F(adicionarLivro(l,a)) \\
+ 2 & [AD]   & adicionarLivro(l,a) & F(if (not P) and V then (l a) else a fi) \\
+ 3 & [Bool] & not P               & F(if (P xor true) and V then (l a) else a fi) \\
+ 4 & [Caso] & P                   & F(if (false xor true) and V then (l a) else a fi) \\
+ 5 & [Bool] & false xor true      & F(if true and V then (l a) else a fi) \\
+ 6 & [Caso] & V                   & F(if true and true then (l a) else a fi) \\
+ 7 & [Bool] & true and true       & F(if true then (l a) else a fi) \\
+ 8 & [IF1]  & if \textnormal{de} [AD] & F(l a) \\
+\addlinespace[2pt]
+ 9 & [IU2]  & idsUnicos?(l a)     & (if P then false else idsUnicos?(a) fi) and todosValidos?(l a) \\
+10 & [Caso] & P                   & (if false then false else idsUnicos?(a) fi) and todosValidos?(l a) \\
+11 & [IF2]  & if \textnormal{de} [IU2] & idsUnicos?(a) and todosValidos?(l a) \\
+12 & [HI]   & idsUnicos?(a)       & true and todosValidos?(l a) \\
+\addlinespace[2pt]
+13 & [TV2]  & todosValidos?(l a)  & true and (if (not V) then false else todosValidos?(a) fi) \\
+14 & [Bool] & not V               & true and (if (V xor true) then false else todosValidos?(a) fi) \\
+15 & [Caso] & V                   & true and (if (true xor true) then false else todosValidos?(a) fi) \\
+16 & [Bool] & true xor true       & true and (if false then false else todosValidos?(a) fi) \\
+17 & [IF2]  & if \textnormal{de} [TV2] & true and todosValidos?(a) \\
+18 & [HI]   & todosValidos?(a)    & true and true \\
+19 & [Bool] & true and true       & true \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{center}
-\pendencia{Explicar o uso de \code{[HI]}, equações de caso, lemas da Seção~3.1 e eventuais dificuldades.}
+
+Nos passos 12 e 18, restam as duas propriedades do acervo anterior \code{a}.
+Cada uma reduz a \code{true} pela respectiva equação da HI, e o passo 19 conclui a conjunção.
+
+\subsection{O que a prova garante sobre o acervo}
+
+Após qualquer sequência finita de inserções e remoções a partir do acervo vazio,
+cada \code{LivroId} identifica no máximo um exemplar. Todo livro do acervo tem título
+e autor não vazios e ano positivo. Exemplares da mesma obra podem compartilhar o
+\code{ObraId}. A regra que impede a remoção de um exemplar emprestado fica fora
+desta prova e é aplicada por \code{removerLivro} no módulo \code{BIBLIOTECA}.
 
 % ============================================================================
 \section{Invariante 2: Validade da coleção de usuários (\code{COLECAO-USUARIOS})}
