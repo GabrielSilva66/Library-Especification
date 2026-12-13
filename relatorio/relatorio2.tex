@@ -1274,21 +1274,30 @@ já são idênticos. Os três últimos passos simplificam a expressão booleana 
 % ============================================================================
 \section{Análise dos resultados}
 % ============================================================================
+{\sloppy
+Em paralelo ao Relatório 1, que formulou as regras de negócio e validou o comportamento por redução concreta de termos, este trabalho eleva essas garantias a provas formais para todo estado alcançável.
 
 \subsection{Regras do Trabalho Prático 1 garantidas pelas provas}
-\pendencia{Cruzar cada regra de negócio definida no Trabalho Prático 1 (livro fora do acervo, livro já emprestado, devolução imediata, devolução apenas pelo detentor, remoção apenas de disponível, unicidade de IDs, conservação de cardinalidade e bloqueio de remoção de usuário com empréstimos) com os invariantes provados.}
+As 10 regras da Seção~2 do Relatório 1 são cobertas pelos seis invariantes provados:
+\begin{itemize}
+  \item \textbf{Regras 1, 2, 4, 5, 8, 9 e 10 (guardas):} o Inv.~6 (\code{operacoes-invalidas.cafe}) prova que operações com livro fora do acervo, já emprestado, devolvido por não detentor, removido quando indisponível, usuário sem cadastro ou com empréstimo, ou dado/ID inválido preservam \code{B}.
+  \item \textbf{Regra 3 (devolução):} garantida por \code{devolver} e confirmada em \code{valido?} (Inv.~3), \code{lemaDispDevolver} e \code{lemaQtdDevolver} (Inv.~4).
+  \item \textbf{Regras 6 e 10 (unicidade e validade):} provadas em \code{ACERVO} (Inv.~1), \code{COLECAO-USUARIOS} (Inv.~2) e \code{valido?(B)} (Inv.~3).
+  \item \textbf{Regra 7 (conservação) e Regras 8--9 (usuários):} formalizadas pelos Invariantes~4 (\code{invConservacao}) e~5 (\code{invCadastro}).
+\end{itemize}
 
 \subsection{Regras não expressas ou não provadas como invariantes}
-\pendencia{Discutir propriedades fora do escopo do modelo (ex.: prazos de entrega, multas ou limites numéricos máximos por usuário) e propriedades apenas testadas por redução concreta em \code{demo.cafe}/\code{testes.cafe}.}
+Seguem fora do modelo os itens da Seção~7.3 do Relatório 1 (datas, prazos, multas, limite de empréstimos por usuário, reservas, histórico e editora/edição). Consultas de catálogo (busca por título/autor, contagem por obra e erros \code{LivroOuErro}) e cenários integrados permanecem validados apenas por redução concreta em \code{testes.cafe} (165 asserções) e \code{demo.cafe}.
 
 \subsection{Invariantes fortalecidos e lemas auxiliares necessários}
-\pendencia{Explicar por que \code{invConservacao} precisou ser conjugado com \code{valido?} e listar os lemas auxiliares indispensáveis para fechar os passos indutivos.}
+Pelo Contraexemplo~\ref{ex:conservacao-duplicado}, \code{invConservacao} isolado não é indutivo: em um estado não alcançável com ID duplicado, \code{emprestarLivro} reduz \code{qtdDisponiveis} e quebra a igualdade com \code{qtdAcervo}. Fortaleceu-se a propriedade como $\code{valido?}(B) \land \code{invConservacao}(B)$. Os passos indutivos usaram os lemas da Tabela~\ref{tab:resumo-lemas}: pertinência após remoção (\code{lemaPertenceRemover}, \code{lemaNaoPertenceRemover}), consistência de empréstimos (\code{lemaNaoEmprestadoNaoTemLivro}, \code{lemaNaoEmprestadoDevolver}, \code{lemaLivrosUnicosPreservaPelaDevolucao}, \code{lemaSemEmprestimo}), preservação de \code{emprestimosValidos?} (5 lemas) e variação das contagens (\code{lemaNaoAcervoNaoEmprestado}, \code{lemaQtdRemoverLivro}, \code{lemaDispRemoverLivro}, \code{lemaDispEmprestar}, \code{lemaDispDevolver}, \code{lemaQtdDevolver}).
 
 \subsection{Alterações na especificação original e erros revelados}
-\pendencia{Registrar se a especificação original do TP1 em \code{spec/*.mod} permaneceu congelada ou se alguma prova revelou erro/omissão; caso tenha ocorrido alteração, cumprir os 3 itens de \code{P2.pdf} §4.3: (i) apresentar o contraexemplo (termo ou estado) que viola o invariante, (ii) explicar se o problema estava na especificação ou no enunciado do invariante e (iii) descrever e justificar as alterações realizadas.}
+A especificação do Trabalho 1 em \code{spec/*.mod} permaneceu congelada, sem erros ou omissões revelados. O Contraexemplo~\ref{ex:conservacao-duplicado} decorre apenas de aplicar \code{invConservacao} a um estado não alcançável, contornado pelo fortalecimento com \code{valido?(B)} na prova.
 
 \subsection{Limitações da ferramenta adotada (CafeOBJ)}
-\pendencia{Discutir: (i) necessidade de divisão manual de casos para expressões \code{if ... then ... else ... fi}; (ii) equações de igualdade entre constantes abstratas de IDs; (iii) papel dos lemas instanciados manualmente como equações nos blocos \code{open ... close}; (iv) semântica inicial de \code{mod!} (propriedades valem para modelos gerados por termos).}
+Os \emph{proof scores} evidenciaram quatro restrições do CafeOBJ: (i) divisão manual de casos em \code{open ... close} para \code{if ... then ... else ... fi}; (ii) equações explícitas de igualdade/desigualdade entre constantes abstratas de IDs; (iii) instanciação manual dos lemas como equações locais; e (iv) semântica inicial de \code{mod!}, restringindo as provas a modelos gerados por termos.
+\par}
 
 % ============================================================================
 \appendix
