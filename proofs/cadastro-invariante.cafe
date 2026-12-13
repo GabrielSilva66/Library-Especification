@@ -1,0 +1,300 @@
+cd spec
+in biblioteca.mod
+cd ..
+
+-- Para cada identificador x, todo empréstimo de x exige seu cadastro.
+mod! PROVA-CADASTRO {
+  protecting(BIBLIOTECA)
+
+  pred invCadastro : UsuarioId Biblioteca
+  pred lemaSemEmprestimo : UsuarioId LivroId ConjuntoEmprestimos
+
+  var X   : UsuarioId
+  var I   : LivroId
+  var A   : Acervo
+  var US  : ConjuntoUsuarios
+  var ES  : ConjuntoEmprestimos
+
+  eq invCadastro(X, biblioteca(A, US, ES)) =
+    temLivro?(X, ES) implies pertence?(X, US) .
+
+  eq lemaSemEmprestimo(X, I, ES) =
+    (not temLivro?(X, ES)) implies (not temLivro?(X, devolver(I, ES))) .
+}
+
+-- Lema por indução em ES. Se x não tem empréstimos, devolver um livro
+-- não lhe dá nenhum. Basta provar o consequente sob essa premissa.
+-- L0  Coleção vazia.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op lid : -> LivroId .
+  red lemaSemEmprestimo(x, lid, semEmprestimo) .
+close
+
+-- Na coleção não vazia, a premissa implica x diferente do usuário do
+-- par destacado e ausência de x no restante es. A HI vale para es.
+-- L1  A devolução descarta o par.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op uid : -> UsuarioId .
+  op lid : -> LivroId .
+  op es : -> ConjuntoEmprestimos .
+  eq (x == uid) = false .
+  eq temLivro?(x, es) = false .
+  eq temLivro?(x, devolver(lid, es)) = false .  -- HI estrutural
+  red lemaSemEmprestimo(x, lid, emprestar(lid, uid) es) .
+close
+
+-- L2  A devolução mantém o par.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op uid : -> UsuarioId .
+  ops lid outro : -> LivroId .
+  op es : -> ConjuntoEmprestimos .
+  eq (lid == outro) = false .
+  eq (x == uid) = false .
+  eq temLivro?(x, es) = false .
+  eq temLivro?(x, devolver(lid, es)) = false .  -- HI estrutural
+  red lemaSemEmprestimo(x, lid, emprestar(outro, uid) es) .
+close
+
+-- Indução no número de operações a partir de bibliotecaVazia.
+-- x é o usuário observado, que pode diferir do usuário da operação.
+-- A HI é a implicação para x, us e es antes da operação. Nos casos
+-- 3d e 5d, usamos sua expansão por BOOL para que a reescrita a reconheça
+-- depois que as consultas sobre a nova coleção forem simplificadas.
+-- Base  Nenhum usuário possui um exemplar.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  red invCadastro(x, bibliotecaVazia) .
+close
+
+-- 1  Registrar livro não modifica us nem es.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op a : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op l : -> Livro .
+  eq (temLivro?(x, es) implies pertence?(x, us)) = true .
+  red invCadastro(x, registrarLivro(l, biblioteca(a, us, es))) .
+close
+
+-- 2a  Exemplar indisponível.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op a : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+  eq disponivel?(lid, biblioteca(a, us, es)) = false .
+  eq (temLivro?(x, es) implies pertence?(x, us)) = true .
+  red invCadastro(x, removerLivro(lid, biblioteca(a, us, es))) .
+close
+
+-- 2b  Exemplar disponível. Só o acervo muda.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op a : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+  eq disponivel?(lid, biblioteca(a, us, es)) = true .
+  eq (temLivro?(x, es) implies pertence?(x, us)) = true .
+  red invCadastro(x, removerLivro(lid, biblioteca(a, us, es))) .
+close
+
+-- 3a  ID repetido.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op a : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op u : -> Usuario .
+  eq pertence?(id(u), us) = true .
+  eq (temLivro?(x, es) implies pertence?(x, us)) = true .
+  red invCadastro(x, registrarUsuario(u, biblioteca(a, us, es))) .
+close
+
+-- 3b  ID novo e dados inválidos.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op a : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op u : -> Usuario .
+  eq pertence?(id(u), us) = false .
+  eq valido?(u) = false .
+  eq (temLivro?(x, es) implies pertence?(x, us)) = true .
+  red invCadastro(x, registrarUsuario(u, biblioteca(a, us, es))) .
+close
+
+-- 3c  Cadastro aceito. Observamos o próprio ID inserido.
+open PROVA-CADASTRO .
+  op a : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op u : -> Usuario .
+  eq pertence?(id(u), us) = false .
+  eq valido?(u) = true .
+  red invCadastro(id(u), registrarUsuario(u, biblioteca(a, us, es))) .
+close
+
+-- 3d  Cadastro aceito. Observamos outro ID.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op a : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op u : -> Usuario .
+  eq pertence?(id(u), us) = false .
+  eq valido?(u) = true .
+  eq (x == id(u)) = false .
+  eq ((temLivro?(x, es) and pertence?(x, us)) xor (temLivro?(x, es) xor true)) = true .
+  set trace on
+  red invCadastro(x, registrarUsuario(u, biblioteca(a, us, es))) .
+  set trace off
+close
+
+-- 4a  Usuário com empréstimo. Remoção bloqueada.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op a : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op uid : -> UsuarioId .
+  eq temLivro?(uid, es) = true .
+  eq (temLivro?(x, es) implies pertence?(x, us)) = true .
+  red invCadastro(x, removerUsuario(uid, biblioteca(a, us, es))) .
+close
+
+-- 4b  Remoção permitida e x sem empréstimos. Inclui x = uid.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op a : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op uid : -> UsuarioId .
+  eq temLivro?(uid, es) = false .
+  eq temLivro?(x, es) = false .
+  red invCadastro(x, removerUsuario(uid, biblioteca(a, us, es))) .
+close
+
+-- 4c  Remoção permitida e x com empréstimo.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op a : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op uid : -> UsuarioId .
+  eq temLivro?(uid, es) = false .
+  eq temLivro?(x, es) = true .
+  eq (uid == x) = false .  -- Consequência das duas consultas acima.
+  ceq pertence?(x, us) = true if temLivro?(x, es) .  -- HI
+  -- lemaPertenceRemover de colecao-usuarios-invariante.cafe
+  ceq pertence?(x, removerUsuario(uid, us)) = true
+    if pertence?(x, us) and not (uid == x) .
+  red invCadastro(x, removerUsuario(uid, biblioteca(a, us, es))) .
+close
+
+-- 5a  Exemplar indisponível.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op a : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+  eq disponivel?(lid, biblioteca(a, us, es)) = false .
+  eq (temLivro?(x, es) implies pertence?(x, us)) = true .
+  red invCadastro(x, emprestarLivro(lid, uid, biblioteca(a, us, es))) .
+close
+
+-- 5b  Exemplar disponível e usuário não cadastrado.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op a : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+  eq disponivel?(lid, biblioteca(a, us, es)) = true .
+  eq pertence?(uid, us) = false .
+  eq (temLivro?(x, es) implies pertence?(x, us)) = true .
+  red invCadastro(x, emprestarLivro(lid, uid, biblioteca(a, us, es))) .
+close
+
+-- 5c  Empréstimo aceito para x.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op a : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+  eq pertenceAcervo?(lid, a) = true .
+  eq emprestado?(lid, es) = false .
+  eq pertence?(x, us) = true .
+  -- lemaNaoEmprestadoNaoTemLivro de emprestimo-invariante.cafe
+  ceq temLivro?(x, lid, es) = false if not emprestado?(lid, es) .
+  red invCadastro(x, emprestarLivro(lid, x, biblioteca(a, us, es))) .
+close
+
+-- 5d  Empréstimo aceito para outro usuário.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op a : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+  eq pertenceAcervo?(lid, a) = true .
+  eq emprestado?(lid, es) = false .
+  eq pertence?(uid, us) = true .
+  -- lemaNaoEmprestadoNaoTemLivro de emprestimo-invariante.cafe
+  ceq temLivro?(uid, lid, es) = false if not emprestado?(lid, es) .
+  eq (x == uid) = false .
+  eq ((temLivro?(x, es) and pertence?(x, us)) xor (temLivro?(x, es) xor true)) = true .
+  red invCadastro(x, emprestarLivro(lid, uid, biblioteca(a, us, es))) .
+close
+
+-- 6a  O usuário não possui o exemplar.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op a : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+  eq temLivro?(uid, lid, es) = false .
+  eq (temLivro?(x, es) implies pertence?(x, us)) = true .
+  red invCadastro(x, devolverLivro(lid, uid, biblioteca(a, us, es))) .
+close
+
+-- 6b  Devolução aceita e x tinha algum empréstimo.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op a : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+  eq temLivro?(uid, lid, es) = true .
+  eq temLivro?(x, es) = true .
+  ceq pertence?(x, us) = true if temLivro?(x, es) .  -- HI
+  red invCadastro(x, devolverLivro(lid, uid, biblioteca(a, us, es))) .
+close
+
+-- 6c  Devolução aceita e x não tinha empréstimos.
+open PROVA-CADASTRO .
+  op x : -> UsuarioId .
+  op a : -> Acervo .
+  op us : -> ConjuntoUsuarios .
+  op es : -> ConjuntoEmprestimos .
+  op lid : -> LivroId .
+  op uid : -> UsuarioId .
+  eq temLivro?(uid, lid, es) = true .
+  eq temLivro?(x, es) = false .
+  -- lemaSemEmprestimo, provado em L0 a L2
+  ceq temLivro?(x, devolver(lid, es)) = false if not temLivro?(x, es) .
+  red invCadastro(x, devolverLivro(lid, uid, biblioteca(a, us, es))) .
+close
